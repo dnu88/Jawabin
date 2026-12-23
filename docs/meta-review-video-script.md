@@ -35,7 +35,7 @@ Bagian A, lalu:
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
 | 1 | Zoom ke baris akun: foto, `@username`, nama | `instagram_basic: Sosmio reads the username, name, profile picture and account ID` |
-| 2 | Buka **Automation → New rule**, buka pilihan **Account**, tunjukkan username, lalu **Cancel** | `The username lets the owner choose which account a rule applies to` |
+| 2 | Buka **Automation Content → New rule**, buka pilihan **Account**, tunjukkan username, lalu **Cancel** | `The username lets the owner choose which account a rule applies to` |
 
 ## Video 2 — `instagram_manage_comments`
 
@@ -59,7 +59,7 @@ Bagian A, lalu. Meta meminta pengiriman dan penerimaan pesan terlihat **dalam re
 | 2 | Di Sosmio buka **Conversation**, klik percakapannya | `instagram_manage_messages: Sosmio shows the incoming message` |
 | 3 | Ketik `We are open from 9 AM to 5 PM.`, klik **Send**, tunjukkan **Sent by you** | `The owner replies from Sosmio within the 24-hour window` |
 | 4 | Tunjukkan DM di Instagram pelanggan menerima balasan itu | `The customer receives the reply in Instagram` |
-| 5 | **Automation → New rule**: Name `Price question`, Reply to **Direct messages**, Reply with **Keyword**, Account akun demo, Keywords `price`, Reply `Our prices start at Rp50,000.`, nyalakan **Active**, **Save** | `Optional: the owner writes a keyword rule for common questions` |
+| 5 | **Automation Content → New rule**: Name `Price question`, Reply to **Direct messages**, Reply with **Keyword**, Account akun demo, Keywords `price`, Reply `Our prices start at Rp50,000.`, nyalakan **Active**, **Save** | `Optional: the owner writes a keyword rule for common questions` |
 | 6 | Pelanggan kirim `What is the price?`, tunjukkan balasan di Instagram dan label **Sent by a rule** di Sosmio | `The rule the owner wrote answers automatically` |
 | 7 | Matikan aturannya | `The owner can turn the rule off at any time` |
 

@@ -65,7 +65,7 @@ Replace the bracketed part first. Put credentials only in Meta's credential fiel
 >    page, click Reply, write an answer and click Send. The reply appears on Instagram.
 > 6. instagram_manage_messages: from another Instagram account, send a direct message to the connected account. Open Conversation,
 >    select it, write a reply and click Send. The reply arrives in Instagram.
-> 7. Optional: in Automation, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save.
+> 7. Optional: in Automation Content, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save.
 >    Send a message containing the keyword to receive the automatic reply.
 
 ## 3. Data handling questions: facts
