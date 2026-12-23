@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_ORIGIN = 'https://jawabin-kc75.vercel.app'
+DEFAULT_ORIGIN = 'https://sosmio.my.id'
 PAGES = ('/', '/privacy', '/terms', '/data-deletion', '/status')
 SB = 'https://transparencyreport.google.com/transparencyreport/api/v3/safebrowsing/status?'
 

@@ -11,15 +11,15 @@ const heading = computed(() => (isDeletion.value ? 'Penghapusan Data' : isPrivac
 const deletionSections = [
   {
     title: 'Hapus sendiri dari dalam aplikasi',
-    body: 'Masuk ke Jawabin, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
+    body: 'Masuk ke Sosmio, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
   },
   {
     title: 'Hanya memutuskan akun Instagram',
-    body: 'Kalau Anda hanya ingin Jawabin berhenti mengakses satu akun Instagram, buka Integrasi Akun lalu pilih Putuskan. Token akses dan komentar serta pesan dari akun itu dihapus, sedangkan akun Jawabin Anda tetap ada. Anda juga bisa mencabut akses Jawabin dari pengaturan akun Meta/Instagram Anda.',
+    body: 'Kalau Anda hanya ingin Sosmio berhenti mengakses satu akun Instagram, buka Integrasi Akun lalu pilih Putuskan. Token akses dan komentar serta pesan dari akun itu dihapus, sedangkan akun Sosmio Anda tetap ada. Anda juga bisa mencabut akses Sosmio dari pengaturan akun Meta/Instagram Anda.',
   },
   {
     title: 'Minta lewat email',
-    body: 'Kalau Anda tidak bisa masuk, kirim permintaan dari alamat email yang terdaftar ke danubudiarto88@gmail.com dengan subjek “Hapus data Jawabin”. Kami menghapus akun dan datanya paling lambat 30 hari setelah permintaan diverifikasi, lalu mengirim konfirmasi.',
+    body: 'Kalau Anda tidak bisa masuk, kirim permintaan dari alamat email yang terdaftar ke danubudiarto88@gmail.com dengan subjek “Hapus data Sosmio”. Kami menghapus akun dan datanya paling lambat 30 hari setelah permintaan diverifikasi, lalu mengirim konfirmasi.',
   },
   {
     title: 'Yang tidak bisa kami hapus',
@@ -51,7 +51,7 @@ const sections = computed(() =>
         },
         {
           title: 'Masa penyimpanan dan penghapusan',
-          body: 'Anda dapat memutuskan akun Instagram kapan saja dari halaman Integrasi Akun, dan menghapus akun Jawabin beserta seluruh datanya dari Pengaturan → Profil → Hapus akun, atau dengan menghubungi kami (lihat halaman Penghapusan Data). Setelah pemutusan, token akses dihapus sehingga Jawabin tidak bisa lagi membaca komentar atau pesan baru.',
+          body: 'Anda dapat memutuskan akun Instagram kapan saja dari halaman Integrasi Akun, dan menghapus akun Sosmio beserta seluruh datanya dari Pengaturan → Profil → Hapus akun, atau dengan menghubungi kami (lihat halaman Penghapusan Data). Setelah pemutusan, token akses dihapus sehingga Sosmio tidak bisa lagi membaca komentar atau pesan baru.',
         },
         {
           title: 'Kontak',
@@ -61,15 +61,15 @@ const sections = computed(() =>
     : [
         {
           title: 'Layanan',
-          body: 'Jawabin adalah alat bantu untuk membalas komentar dan pesan langsung pada akun Instagram profesional. Layanan disediakan apa adanya; Anda tetap bertanggung jawab atas isi balasan yang dijalankan atas nama akun Anda.',
+          body: 'Sosmio adalah alat bantu untuk membalas komentar dan pesan langsung pada akun Instagram profesional. Layanan disediakan apa adanya; Anda tetap bertanggung jawab atas isi balasan yang dijalankan atas nama akun Anda.',
         },
         {
           title: 'Akun dan keamanan',
-          body: 'Anda wajib menjaga kerahasiaan kata sandi akun Jawabin dan kunci API penyedia AI milik Anda. Laporkan segera jika mencurigai akses tidak sah.',
+          body: 'Anda wajib menjaga kerahasiaan kata sandi akun Sosmio dan kunci API penyedia AI milik Anda. Laporkan segera jika mencurigai akses tidak sah.',
         },
         {
           title: 'Penggunaan yang dilarang',
-          body: 'Dilarang memakai Jawabin untuk spam, penipuan, meniru identitas pihak lain, menyebarkan konten melanggar hukum, atau melanggar Ketentuan Platform Meta.',
+          body: 'Dilarang memakai Sosmio untuk spam, penipuan, meniru identitas pihak lain, menyebarkan konten melanggar hukum, atau melanggar Ketentuan Platform Meta.',
         },
         {
           title: 'Ketersediaan',
@@ -92,13 +92,13 @@ const sections = computed(() =>
     <div class="flex items-center justify-between gap-3">
       <RouterLink class="flex items-center gap-2" to="/">
         <span class="grid h-9 w-9 place-items-center rounded-xl bg-neutral-900 font-bold text-white">J</span>
-        <span class="text-lg font-semibold">Jawabin</span>
+        <span class="text-lg font-semibold">Sosmio</span>
       </RouterLink>
       <RouterLink class="link text-sm" to="/">Kembali</RouterLink>
     </div>
 
     <h1 class="mt-8 text-2xl font-semibold">{{ heading }}</h1>
-    <p class="mt-2 text-sm text-neutral-500">Diperbarui 23 Desember 2026 · Berlaku untuk jawabin-kc75.vercel.app</p>
+    <p class="mt-2 text-sm text-neutral-500">Diperbarui 23 Desember 2026 · Berlaku untuk sosmio.my.id</p>
 
     <div class="mt-6 space-y-5">
       <section v-for="section in sections" :key="section.title">

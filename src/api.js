@@ -7,9 +7,9 @@ import { reactive } from 'vue'
 import { authEnabled, saveAuthenticatedName, updatePassword } from './auth'
 import { request } from './server'
 
-const KEY = 'jawabin-mock'
+const KEY = 'jawabin-mock' // former name, kept so saved demo data survives
 const VERSION = 5
-export const API_BASE = 'https://api.jawabin.example'
+export const API_BASE = 'https://api.sosmio.example'
 const wait = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function seedUsage() {
@@ -49,10 +49,10 @@ function randomId(length) {
 }
 
 function seedWebhookLogs() {
-  const url = 'https://toko.example.com/hooks/jawabin'
+  const url = 'https://toko.example.com/hooks/sosmio'
   const payloads = [
     { platform: 'instagram', type: 'comment', accountId: 'acc_001', data: { status: 'pending', comment: { text: 'Harganya berapa kak?' } } },
-    { platform: 'jawabin', type: 'schedule', accountId: 'acc_001', data: { id: 'sch_104', status: 'success' } },
+    { platform: 'sosmio', type: 'schedule', accountId: 'acc_001', data: { id: 'sch_104', status: 'success' } },
     { platform: 'tiktok', type: 'comment', accountId: 'acc_002', data: { status: 'resolved', comment: { text: 'Ready stok?' } } },
     { platform: 'instagram', type: 'chat', accountId: 'acc_001', data: { message: { text: 'Bisa COD?' } } },
   ]
@@ -106,7 +106,7 @@ function seed() {
     phone: '',
     addon: { account: 5, operator: 2, storage: 10, twitter: 0 },
     api: { accessKey: 'jwb_access_' + randomId(16), secretKey: 'jwb_secret_' + randomId(32) },
-    webhooks: [{ url: 'https://toko.example.com/hooks/jawabin', token: 'rahasia-toko' }],
+    webhooks: [{ url: 'https://toko.example.com/hooks/sosmio', token: 'rahasia-toko' }],
     webhookLogs: seedWebhookLogs(),
     activities: seedActivities(),
     accounts: [{ _id: 'acc1', platform: 'instagram', username: 'toko.contoh', name: 'Toko Contoh', picture: '', createdAt: hoursAgo(240) }],
@@ -303,7 +303,7 @@ export async function getTransactions({ page, limit, search }) {
 
 export async function redeemCode(code) {
   await wait(700)
-  if (code != 'JAWABIN30') throw new Error(code == 'USED' ? 'code has used' : 'invalid code')
+  if (code != 'SOSMIO30') throw new Error(code == 'USED' ? 'code has used' : 'invalid code')
   db.plan = 'premium'
   db.expiredAt = new Date(Date.now() + 30 * 86400 * 1000).toISOString()
   sync()

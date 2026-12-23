@@ -3,22 +3,22 @@
      if the deployment moves to a custom domain. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://jawabin-kc75.vercel.app/</loc>
+    <loc>https://sosmio.my.id/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://jawabin-kc75.vercel.app/privacy</loc>
+    <loc>https://sosmio.my.id/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://jawabin-kc75.vercel.app/terms</loc>
+    <loc>https://sosmio.my.id/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://jawabin-kc75.vercel.app/data-deletion</loc>
+    <loc>https://sosmio.my.id/data-deletion</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

@@ -73,7 +73,7 @@ async function google() {
     <header class="w-full max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 py-4">
       <RouterLink to="/" class="flex items-center gap-2">
         <span class="size-8 rounded-xl bg-base-content text-base-100 flex items-center justify-center text-sm font-bold">J</span>
-        <span class="text-lg font-semibold tracking-tight">Jawabin</span>
+        <span class="text-lg font-semibold tracking-tight">Sosmio</span>
       </RouterLink>
       <div class="flex items-center gap-1" role="group" aria-label="Language">
         <button
@@ -155,7 +155,7 @@ async function google() {
     </main>
 
     <footer class="w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-6 text-sm text-base-content/60">
-      <span>© Jawabin · Danu Budiarto</span>
+      <span>© Sosmio · Danu Budiarto</span>
       <RouterLink class="link" to="/privacy">{{ t('auth.privacy') }}</RouterLink>
       <RouterLink class="link" to="/terms">{{ t('auth.terms') }}</RouterLink>
     </footer>

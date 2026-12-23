@@ -26,7 +26,7 @@ it('persists all accounts via ownership-guarded atomic RPC before subscribing or
 it('rejects an ownership conflict in ANY account before subscriptions or success logs', async () => {
   mocks.rpc.mockResolvedValue({ data: null, error: { code: '42501', message: 'owned by another user; sensitive detail' } })
   const result = await instagramCallback(callback())
-  expect(new URL(result.headers.get('location')).searchParams.get('error')).toMatch(/another Jawabin user/)
+  expect(new URL(result.headers.get('location')).searchParams.get('error')).toMatch(/another Sosmio user/)
   expect(mocks.subscribe).not.toHaveBeenCalled()
   expect(mocks.log).not.toHaveBeenCalled()
 })

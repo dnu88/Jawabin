@@ -51,7 +51,7 @@ test('the sidebar and settings only offer pages that work', async ({ page }) => 
 
   await page.goto('/user/setting/ai')
   await expect(page.locator('#ai-key')).toBeVisible()
-  await expect(page.getByText(/token jawabin/i)).toHaveCount(0)
+  await expect(page.getByText(/token sosmio/i)).toHaveCount(0)
 })
 
 test('a phone can reach the account page and log out', async ({ page }) => {

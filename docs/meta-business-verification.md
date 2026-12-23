@@ -5,7 +5,7 @@ untuk messaging biasanya diproses, dan antreannya harian — jadi ini yang palin
 
 ## Kenyataan yang harus dijawab dulu
 
-Jawabin dijalankan sebagai **pengembang independen** (Danu Budiarto), bukan badan usaha berbadan
+Sosmio dijalankan sebagai **pengembang independen** (Danu Budiarto), bukan badan usaha berbadan
 hukum. Meta punya dua jalur dan pilihannya menentukan dokumen:
 
 - **Punya badan usaha** (PT/CV/UD dengan NIB): pilih verifikasi badan usaha, unggah NIB + akta, dan
@@ -25,10 +25,10 @@ Nilai-nilai ini sudah terpasang di halaman publik dan sebaiknya dipakai apa adan
 - Nama operator: **Danu Budiarto**
 - Negara: **Indonesia**
 - Kontak: **danubudiarto88@gmail.com**
-- Situs: `https://jawabin-kc75.vercel.app`
-- Kebijakan privasi: `https://jawabin-kc75.vercel.app/privacy`
-- Ketentuan layanan: `https://jawabin-kc75.vercel.app/terms`
-- Instruksi penghapusan data: `https://jawabin-kc75.vercel.app/data-deletion`
+- Situs: `https://sosmio.my.id`
+- Kebijakan privasi: `https://sosmio.my.id/privacy`
+- Ketentuan layanan: `https://sosmio.my.id/terms`
+- Instruksi penghapusan data: `https://sosmio.my.id/data-deletion`
 
 Meta mencocokkan nama dan alamat pada dokumen dengan yang diisi. Isi nama dan alamat
 persis seperti di NIB, bukan nama merek.

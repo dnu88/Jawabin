@@ -39,7 +39,7 @@ async function save() {
 // Payload examples use made-up data.
 const fields = ['platform', 'type', 'accountId', 'data', 'raw']
 const examples = {
-  schedule: { platform: 'jawabin', type: 'schedule', accountId: 'acc_001', data: { id: 'sch_104', status: 'error', errorMessage: 'invalid access token' } },
+  schedule: { platform: 'sosmio', type: 'schedule', accountId: 'acc_001', data: { id: 'sch_104', status: 'error', errorMessage: 'invalid access token' } },
   comment: {
     platform: 'instagram', type: 'comment', accountId: 'acc_001',
     data: {

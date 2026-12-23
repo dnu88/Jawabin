@@ -57,7 +57,7 @@ export async function instagramCallback(url) {
     // SQL also guards ON CONFLICT, so a concurrent callback cannot steal a row.
     const { error } = await db().rpc('connect_instagram_accounts', { p_user_id: userId, p_accounts: accounts })
     if (error) throw new HttpError(400, error.code === '42501'
-      ? 'this Instagram account is connected to another Jawabin user'
+      ? 'this Instagram account is connected to another Sosmio user'
       : error.code === 'P0002'
         ? 'switching Instagram login methods is not supported yet; your existing connection is unchanged'
         : 'Instagram accounts could not be saved; please connect again')

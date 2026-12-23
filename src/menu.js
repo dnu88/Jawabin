@@ -81,7 +81,7 @@ export function visibleSidebar(signedIn = false) {
 }
 
 export const supportLinks = [
-  { key: 'support', path: 'mailto:danubudiarto88@gmail.com?subject=Jawabin', icon: 'mingcute:mail-line' },
+  { key: 'support', path: 'mailto:danubudiarto88@gmail.com?subject=Sosmio', icon: 'mingcute:mail-line' },
   { key: 'privacy', path: '/privacy', icon: 'mingcute:shield-line' },
   { key: 'terms', path: '/terms', icon: 'mingcute:document-3-line' },
 ]

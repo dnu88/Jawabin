@@ -1,4 +1,4 @@
-# Setup Jawabin
+# Setup Sosmio (sebelumnya Jawabin)
 
 Tanpa env Supabase, aplikasi berjalan dalam **mode demo** (data lokal browser).
 Status bukti dan gate migrasi: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login-migration.md).
@@ -13,7 +13,7 @@ RLS, policy profil milik sendiri, grant update hanya nama, trigger signup, const
 kanal/arah pesan, dan partial unique index pesan. Eksekusi manual belum tentu tampil
 pada migration history; **jangan jalankan ulang hanya karena history kosong**.
 
-- Auth Site URL dan redirect yang tersimpan: `https://jawabin-kc75.vercel.app`.
+- Auth Site URL: `https://sosmio.my.id`. Redirect yang diizinkan: domain itu dan `https://jawabin-kc75.vercel.app` (2026-12-23).
 - Signup UI nyata membuat profil Danu dengan paket `free`; email dikonfirmasi pengguna,
   lalu login dan akses API terautentikasi berhasil.
 - Migrasi `0005_instagram_unified_login.sql` **sudah diterapkan** (2026-11-15, dalam transaksi);
@@ -32,7 +32,8 @@ dan service-role key melalui dashboard tanpa menyalinnya ke chat/log/dokumen.
 
 ## 2. Vercel dan env
 
-Target: `dnu88s-projects/jawabin-kc75`, URL `https://jawabin-kc75.vercel.app`.
+Target: `dnu88s-projects/jawabin-kc75`, URL utama `https://sosmio.my.id`; `https://jawabin-kc75.vercel.app` tetap aktif.
+DNS di Sumopod: dua record A `@` ke `216.198.79.1` dan `64.29.17.1`.
 Deployment Unified `dpl_97ZN7bB64mHeSJUPGFMC7fRx5ub3` READY (lihat audit).
 
 | Env | Penggunaan |
@@ -87,7 +88,8 @@ Konfigurasi eksternal sudah dibaca ulang:
 - CUSTOM **Jawabin Comments DM Testing**, General, System-user access token,
   expiry 60 hari, hanya Instagram accounts wajib; Pages, ads, katalog, pixel tidak dipilih.
 - Config `2478745309323339`; setup menunjukkan **Instagram Login Compatible Selected**.
-- Redirect tepat: `https://jawabin-kc75.vercel.app/api/instagram/callback` tersimpan.
+- Redirect tersimpan: `https://jawabin-kc75.vercel.app/api/instagram/callback`. **Belum ditambahkan (pemilik):**
+  `https://sosmio.my.id/api/instagram/callback`; tanpa itu, hubungkan Instagram dari domain baru ditolak Meta.
 
 OAuth Unified `@danubudiarto` dan langganan webhook app sudah lolos (lihat audit);
 komentar dan DM nyata yang masuk sudah terbukti (2026-11-16 dan 2026-12-23).
@@ -101,7 +103,7 @@ untuk `comments,messages`, diikuti readback. Periksa kepemilikan semua akun sebe
 write/subscription; token terenkripsi dan metadata internal tidak dikirim ke browser.
 
 Setelah gate tes/migrasi/deploy hijau, verifikasi OAuth dan subscription secara terpisah.
-Callback webhook yang nantinya diperlukan: `https://jawabin-kc75.vercel.app/api/webhook/meta`,
+Callback webhook yang aktif: `https://jawabin-kc75.vercel.app/api/webhook/meta` (tetap jalan setelah pindah domain),
 verify token harus cocok dengan env server. Simpan dan baca ulang konfigurasi sebelum
 mengklaim webhook aktif. Tester/Standard access tidak menjamin event komentar terkirim:
 dokumentasi persyaratan Live/Advanced masih perlu diselesaikan, bukan alasan mengubah app ke Live.
@@ -127,9 +129,9 @@ menampilkan setiap migrasi yang diharapkan. Tanpa prasyarat, hasil skipped bukan
 Instruksi tes SQL migrasi dan gate review ada di audit; hasil Unified terbaru masih pending.
 
 ```sh
-curl --fail-with-body https://jawabin-kc75.vercel.app/api/health
+curl --fail-with-body https://sosmio.my.id/api/health
 # Tanpa Authorization harus 401; jangan cetak JWT ke terminal/log.
-curl -s -o /dev/null -w '%{http_code}\n' https://jawabin-kc75.vercel.app/api/chats
+curl -s -o /dev/null -w '%{http_code}\n' https://sosmio.my.id/api/chats
 ```
 
 Login melalui UI, lalu lihat Network untuk `/api/profile`, `/api/dashboard`, `/api/chats`:

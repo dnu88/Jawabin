@@ -15,7 +15,7 @@ export async function putAi(user, body) {
   const type = String(body.type || '')
   const model = String(body.model || '').trim()
   let token = String(body.token || '').trim()
-  if (body.isProvided) throw new HttpError(400, 'Jawabin tokens are not available yet, use your own API key')
+  if (body.isProvided) throw new HttpError(400, 'Sosmio tokens are not available yet, use your own API key')
   if (!providerTypes.includes(type)) throw new HttpError(400, 'unknown provider')
   if (!model) throw new HttpError(400, 'model is required')
   const url = ['openai', '9router'].includes(type) && body.url ? await checkEndpoint(String(body.url)) : ''

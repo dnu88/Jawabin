@@ -1,7 +1,7 @@
 {
   "activity": {
     "title": "Riwayat aktivitas",
-    "hintOperator": "Apa saja yang Anda lakukan di Jawabin",
+    "hintOperator": "Apa saja yang Anda lakukan di Sosmio",
     "empty": "Belum ada yang tercatat",
     "ttl": "Berisi tindakan yang dilakukan dari akun ini.",
     "account": {
@@ -75,7 +75,7 @@
       "accounts": "Akun",
       "type": "Tipe",
       "model": "Model",
-      "provided": "Token Jawabin",
+      "provided": "Token Sosmio",
       "scheduleAt": "Dijadwalkan",
       "plan": "Paket",
       "month": "Bulan",
@@ -105,7 +105,7 @@
       "setting": "Pengaturan",
       "webhook": "Webhook",
       "billing": "Pembayaran",
-      "oauth": "Login dengan Jawabin"
+      "oauth": "Login dengan Sosmio"
     },
     "menu": {
       "dashboard": "Dashboard",
@@ -196,10 +196,10 @@
       "billing_buy_addon_twitter": "Memulai pembelian add-on X (Twitter)",
       "billing_buy_addon_storage": "Memulai pembelian add-on storage",
       "billing_cancel_transaction": "Membatalkan transaksi",
-      "oauth_create_app": "Membuat aplikasi Login dengan Jawabin",
-      "oauth_update_app": "Mengubah aplikasi Login dengan Jawabin",
+      "oauth_create_app": "Membuat aplikasi Login dengan Sosmio",
+      "oauth_update_app": "Mengubah aplikasi Login dengan Sosmio",
       "oauth_rotate_secret": "Membuat client secret aplikasi baru",
-      "oauth_delete_app": "Menghapus aplikasi Login dengan Jawabin",
+      "oauth_delete_app": "Menghapus aplikasi Login dengan Sosmio",
       "oauth_authorize": "Menjawab permintaan akses aplikasi",
       "oauth_revoke": "Memutuskan aplikasi"
     }
@@ -214,11 +214,11 @@
         "subtitle": "Bayar langsung ke penyedianya. Gemini, OpenAI, DeepSeek dan lainnya."
       },
       "provided": {
-        "title": "Token Jawabin",
-        "subtitle": "Tanpa key. Beli token dari Jawabin, berjalan di Gemini."
+        "title": "Token Sosmio",
+        "subtitle": "Tanpa key. Beli token dari Sosmio, berjalan di Gemini."
       },
       "key": "API key",
-      "alert": "Token hanya berlaku di Jawabin dan tidak menambah saldo OpenAI atau platform lain.",
+      "alert": "Token hanya berlaku di Sosmio dan tidak menambah saldo OpenAI atau platform lain.",
       "empty": "Saat saldo habis, balasan dan filter AI berhenti sampai kamu membeli lagi.",
       "balance": "Saldo",
       "tokens": "{n} token",
@@ -234,7 +234,7 @@
       "getApiKey": "Ambil key di {provider}",
       "show": "Tampilkan key",
       "hide": "Sembunyikan key",
-      "test": "Jawabin mencoba key ini sekali sebelum menyimpannya, jadi ada sedikit token yang terpakai.",
+      "test": "Sosmio mencoba key ini sekali sebelum menyimpannya, jadi ada sedikit token yang terpakai.",
       "toast": "Penyedia AI tersambung",
       "button": "Simpan"
     },
@@ -266,7 +266,7 @@
       "accessKey": "Access key",
       "secretKey": "Secret key",
       "keys": "Key",
-      "keysHint": "Pakai untuk memanggil Jawabin dari aplikasi atau server kamu. Jaga secret key tetap rahasia.",
+      "keysHint": "Pakai untuk memanggil Sosmio dari aplikasi atau server kamu. Jaga secret key tetap rahasia.",
       "copy": "Salin",
       "copied": "{label} tersalin",
       "show": "Tampilkan secret key",
@@ -322,7 +322,7 @@
       }
     },
     "create": {
-      "message": "Kamu belum punya key. Buat sepasang untuk memanggil Jawabin sebagai operator ini, terpisah dari key pemilik akun.",
+      "message": "Kamu belum punya key. Buat sepasang untuk memanggil Sosmio sebagai operator ini, terpisah dari key pemilik akun.",
       "button": "Buat key",
       "toast": "Key berhasil dibuat"
     },
@@ -352,11 +352,11 @@
     "disconnect": "Putuskan",
     "empty": {
       "title": "Belum ada aplikasi terhubung",
-      "message": "Aplikasi yang kamu izinkan lewat Login dengan Jawabin muncul di sini, jadi kamu bisa memutuskannya kapan saja."
+      "message": "Aplikasi yang kamu izinkan lewat Login dengan Sosmio muncul di sini, jadi kamu bisa memutuskannya kapan saja."
     },
     "alert": {
       "title": "Putuskan aplikasi ini?",
-      "message": "{name} langsung kehilangan akses ke akun Jawabin kamu. Aplikasi harus meminta izin lagi untuk terhubung."
+      "message": "{name} langsung kehilangan akses ke akun Sosmio kamu. Aplikasi harus meminta izin lagi untuk terhubung."
     },
     "toast": "Aplikasi diputuskan",
     "section": {
@@ -390,7 +390,7 @@
     "noSecret": "Aplikasi publik tidak punya secret. Aplikasi ini membuktikan dirinya dengan PKCE.",
     "empty": {
       "title": "Belum ada aplikasi",
-      "message": "Buat aplikasi agar orang bisa masuk ke produkmu dengan akun Jawabin mereka dan memakai Public API atas nama mereka."
+      "message": "Buat aplikasi agar orang bisa masuk ke produkmu dengan akun Sosmio mereka dan memakai Public API atas nama mereka."
     },
     "type": {
       "confidential": {
@@ -403,7 +403,7 @@
       }
     },
     "endpoint": {
-      "title": "Login dengan Jawabin",
+      "title": "Login dengan Sosmio",
       "subtitle": "OAuth 2.0 dengan PKCE. Access token berupa JWT untuk Public API lewat Authorization: Bearer.",
       "authorize": "Halaman izin",
       "token": "Token",
@@ -425,7 +425,7 @@
       },
       "description": {
         "label": "Deskripsi (opsional)",
-        "placeholder": "Apa yang dilakukan aplikasi ini dengan Jawabin"
+        "placeholder": "Apa yang dilakukan aplikasi ini dengan Sosmio"
       },
       "website": {
         "label": "Website (opsional)"
@@ -453,7 +453,7 @@
     },
     "secret": {
       "title": "Client Secret",
-      "warning": "Salin client secret sekarang. Jawabin hanya menyimpan sidik jarinya, jadi secret ini tidak bisa ditampilkan lagi.",
+      "warning": "Salin client secret sekarang. Sosmio hanya menyimpan sidik jarinya, jadi secret ini tidak bisa ditampilkan lagi.",
       "done": "Sudah kusalin"
     },
     "rotate": {
@@ -469,17 +469,17 @@
     },
     "unverified": "Belum diverifikasi",
     "verify": {
-      "hint": "Pengguna melihat peringatan di halaman izin sampai Jawabin memverifikasi aplikasi ini. Kirim permintaan ke CS; tim kami akan memeriksa aplikasi dan website-nya.",
+      "hint": "Pengguna melihat peringatan di halaman izin sampai Sosmio memverifikasi aplikasi ini. Kirim permintaan ke CS; tim kami akan memeriksa aplikasi dan website-nya.",
       "button": "Ajukan verifikasi",
-      "message": "Halo Jawabin, saya ingin mengajukan verifikasi aplikasi Login dengan Jawabin.\n\nAplikasi: {name}\nClient ID: {clientId}\nWebsite: {website}\nAkun Jawabin: {email}"
+      "message": "Halo Sosmio, saya ingin mengajukan verifikasi aplikasi Login dengan Sosmio.\n\nAplikasi: {name}\nClient ID: {clientId}\nWebsite: {website}\nAkun Sosmio: {email}"
     },
     "disabled": {
       "badge": "Dinonaktifkan",
-      "title": "Jawabin menonaktifkan aplikasi ini",
+      "title": "Sosmio menonaktifkan aplikasi ini",
       "message": "Semua yang terhubung sudah diputus, dan aplikasi ini tidak bisa lagi dipakai untuk login. Aplikasi ini tidak bisa diubah atau dihapus.",
       "reason": "Alasan: {reason}",
       "button": "Hubungi CS",
-      "support": "Halo Jawabin, aplikasi Login dengan Jawabin saya dinonaktifkan dan saya ingin tahu lebih lanjut.\n\nAplikasi: {name}\nClient ID: {clientId}\nAkun Jawabin: {email}"
+      "support": "Halo Sosmio, aplikasi Login dengan Sosmio saya dinonaktifkan dan saya ingin tahu lebih lanjut.\n\nAplikasi: {name}\nClient ID: {clientId}\nAkun Sosmio: {email}"
     }
   },
   "setting": {
@@ -522,14 +522,14 @@
       "session": "Perangkat yang masuk ke akunmu",
       "transaction": "Pembayaran dan invoice",
       "redeem": "Pakai kode promo atau hadiah",
-      "notification": "Hal yang diberitahukan Jawabin",
+      "notification": "Hal yang diberitahukan Sosmio",
       "ai": "Sambungkan model AI untuk menulis balasan",
       "api": "Key untuk API publik",
       "webhook": "Event yang dikirim ke servermu",
       "tikwm": "Key yang dipakai riset TikTok",
       "activity": "Jejak perubahan dan balasan dari akunmu",
       "connected_app": "Aplikasi yang kamu izinkan memakai akunmu",
-      "developer": "Aplikasi yang memakai Login dengan Jawabin"
+      "developer": "Aplikasi yang memakai Login dengan Sosmio"
     },
     "twofactor": {
       "title": "2FA",
@@ -555,7 +555,7 @@
         },
         "code": {
           "title": "Masukkan kode",
-          "subtitle": "Ketik kode 6 digit yang muncul di aplikasi untuk Jawabin."
+          "subtitle": "Ketik kode 6 digit yang muncul di aplikasi untuk Sosmio."
         }
       },
       "button": {
@@ -745,8 +745,8 @@
     },
     "alert": {
       "title": "Keluarkan sesi ini?",
-      "message": "Ini perangkat yang sedang kamu pakai, jadi kamu akan keluar dari Jawabin.",
-      "other": "Perangkat itu akan langsung keluar dari Jawabin."
+      "message": "Ini perangkat yang sedang kamu pakai, jadi kamu akan keluar dari Sosmio.",
+      "other": "Perangkat itu akan langsung keluar dari Sosmio."
     },
     "toast": "Sesi berhasil dikeluarkan",
     "current": "Perangkat ini",
@@ -858,11 +858,11 @@
     "title": "Webhook",
     "form": {
       "title": "Endpoint",
-      "subtitle": "Jawabin mengirim POST berisi JSON ke setiap URL ini untuk setiap event.",
-      "alert": "Setiap token dikirim di header x-token URL-nya masing-masing, jadi server kamu bisa memastikan request datang dari Jawabin.",
+      "subtitle": "Sosmio mengirim POST berisi JSON ke setiap URL ini untuk setiap event.",
+      "alert": "Setiap token dikirim di header x-token URL-nya masing-masing, jadi server kamu bisa memastikan request datang dari Sosmio.",
       "url": {
         "label": "URL",
-        "placeholder": "https://server-kamu.com/jawabin"
+        "placeholder": "https://server-kamu.com/sosmio"
       },
       "token": {
         "label": "Token",
@@ -873,14 +873,14 @@
       "add": "Tambah URL",
       "remove": "Hapus URL",
       "duplicate": "Setiap URL hanya bisa ditambahkan sekali",
-      "test": "Saat disimpan, Jawabin mengirim event uji ke setiap URL. Semuanya harus menjawab dengan status 2xx, kalau tidak pengaturan tidak tersimpan. Hapus semua URL untuk berhenti mengirim.",
+      "test": "Saat disimpan, Sosmio mengirim event uji ke setiap URL. Semuanya harus menjawab dengan status 2xx, kalau tidak pengaturan tidak tersimpan. Hapus semua URL untuk berhenti mengirim.",
       "example": {
         "title": "Payload",
         "subtitle": "Setiap event punya bentuk yang sama.",
         "fields": {
-          "platform": "instagram, facebook, threads, tiktok, linkedin, atau jawabin untuk jadwal",
+          "platform": "instagram, facebook, threads, tiktok, linkedin, atau sosmio untuk jadwal",
           "type": "comment, chat atau schedule",
-          "accountId": "Akun Jawabin pemilik event",
+          "accountId": "Akun Sosmio pemilik event",
           "data": "Komentar, pesan atau hasil jadwal",
           "raw": "Hanya comment dan chat: event persis seperti yang dikirim platform"
         },

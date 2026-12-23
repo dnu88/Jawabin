@@ -1,4 +1,4 @@
-# Jawabin — kondisi sekarang dan rencana lanjutan
+# Sosmio (sebelumnya Jawabin) — kondisi sekarang dan rencana lanjutan
 
 Status rilis: komentar masuk, balasan komentar manual, DM masuk, serta balasan DM otomatis (kata kunci) dan manual terbukti di Instagram. Balasan komentar otomatis dan AI belum. Hasil probe HTTP tidak menggantikan verifikasi browser, akun reviewer, atau persetujuan Meta. Lihat `docs/meta-app-review.md`. Sembilan halaman pengaturan demo kini tidak tersedia lewat URL langsung di mode Supabase; ini bukan implementasi 2FA atau sesi produksi.
 
@@ -9,8 +9,8 @@ Diagnostik webhook (dirilis di `fc5158a`): log masuk handler dipisahkan dari has
 
 ## Ringkasan
 
-Jawabin adalah aplikasi web untuk mengelola dan membalas komentar media sosial secara otomatis.
-Tampilan dan teksnya direkonstruksi dari bundle publik Repliz (`repliz.com`), dengan merek diganti menjadi Jawabin.
+Sosmio adalah aplikasi web untuk mengelola dan membalas komentar media sosial secara otomatis.
+Tampilan dan teksnya direkonstruksi dari bundle publik Repliz (`repliz.com`), dengan merek diganti menjadi Jawabin, lalu Sosmio.
 
 Alur inti sudah ditulis ujung ke ujung: **login → hubungkan Instagram → komentar masuk → dibalas aturan atau AI**.
 Onboarding hosted Supabase + Vercel **sudah diverifikasi** (signup, konfirmasi email, login,
@@ -537,9 +537,10 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 
 ### 4. Sebelum membuka pendaftaran ke umum
 
-- **Keputusan pemilik 2026-12-23**: rilis awal gratis; domain dibeli lewat Cloudflare.
-- **Nama (perlu keputusan)**: `jawabin.com`, `.app`, dan `.id` sudah terdaftar. `jawabin.app` menampilkan produk sejenis bernama
-  sama ("Unified Comment Manager", segera hadir). Pastikan pemiliknya sebelum membeli domain, mengurus NIB, atau submit ke Meta.
+- **Keputusan pemilik 2026-12-23**: rilis awal gratis; domain dibeli di Sumopod.
+- **Nama dan domain (selesai 2026-12-23)**: nama resmi **Sosmio**, domain `sosmio.my.id`. Alasan ganti: `jawabin.app` menampilkan
+  produk sejenis bernama sama. Nama lama sengaja tersisa di repo, project Vercel, env tes, kunci penyimpanan demo, dan app Meta.
+- **Sisa pindah domain (pemilik)**: tambah redirect OAuth, URL legal, dan nama tampilan di dashboard Meta (`SETUP.md`).
 
 - **Rate limit**: ada di kode (`server/ratelimit.js`, migrasi 0006, teruji di PostgreSQL lokal termasuk request
   serentak). **Aktif di hosted**: migrasi 0006 sudah diterapkan dan dibaca ulang.

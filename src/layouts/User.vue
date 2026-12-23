@@ -71,9 +71,9 @@ const tabs = [
         :class="collapsed ? 'w-16' : 'w-64'"
       >
         <div class="h-14 shrink-0 flex items-center" :class="collapsed ? 'justify-center' : 'justify-between pl-5 pr-3'">
-          <RouterLink to="/user/dashboard" class="flex items-center gap-2" :aria-label="collapsed ? 'Jawabin' : undefined">
+          <RouterLink to="/user/dashboard" class="flex items-center gap-2" :aria-label="collapsed ? 'Sosmio' : undefined">
             <span class="size-6 shrink-0 rounded-bubble [--bubble-r:0.5rem] bg-base-content text-base-100 flex items-center justify-center text-xs font-bold">J</span>
-            <span v-if="!collapsed" class="font-semibold tracking-tight">Jawabin</span>
+            <span v-if="!collapsed" class="font-semibold tracking-tight">Sosmio</span>
           </RouterLink>
           <button
             v-if="!collapsed"

@@ -1,7 +1,7 @@
 {
   "activity": {
     "title": "Activity history",
-    "hintOperator": "What you did in Jawabin",
+    "hintOperator": "What you did in Sosmio",
     "empty": "Nothing recorded yet",
     "ttl": "Actions taken from this account.",
     "account": {
@@ -75,7 +75,7 @@
       "accounts": "Accounts",
       "type": "Type",
       "model": "Model",
-      "provided": "Jawabin tokens",
+      "provided": "Sosmio tokens",
       "scheduleAt": "Scheduled at",
       "plan": "Plan",
       "month": "Months",
@@ -105,7 +105,7 @@
       "setting": "Settings",
       "webhook": "Webhook",
       "billing": "Billing",
-      "oauth": "Login with Jawabin"
+      "oauth": "Login with Sosmio"
     },
     "menu": {
       "dashboard": "Dashboard",
@@ -196,10 +196,10 @@
       "billing_buy_addon_twitter": "Started an X (Twitter) add-on purchase",
       "billing_buy_addon_storage": "Started a storage add-on purchase",
       "billing_cancel_transaction": "Canceled a transaction",
-      "oauth_create_app": "Created a Login with Jawabin app",
-      "oauth_update_app": "Edited a Login with Jawabin app",
+      "oauth_create_app": "Created a Login with Sosmio app",
+      "oauth_update_app": "Edited a Login with Sosmio app",
       "oauth_rotate_secret": "Made a new app client secret",
-      "oauth_delete_app": "Deleted a Login with Jawabin app",
+      "oauth_delete_app": "Deleted a Login with Sosmio app",
       "oauth_authorize": "Answered an app access request",
       "oauth_revoke": "Disconnected an app"
     }
@@ -214,11 +214,11 @@
         "subtitle": "Pay the provider directly. Gemini, OpenAI, DeepSeek and more."
       },
       "provided": {
-        "title": "Jawabin tokens",
-        "subtitle": "No key needed. Buy tokens from Jawabin, it runs on Gemini."
+        "title": "Sosmio tokens",
+        "subtitle": "No key needed. Buy tokens from Sosmio, it runs on Gemini."
       },
       "key": "API key",
-      "alert": "Tokens only work on Jawabin and don't add balance to OpenAI or other platforms.",
+      "alert": "Tokens only work on Sosmio and don't add balance to OpenAI or other platforms.",
       "empty": "When the balance reaches 0, AI replies and filters stop until you buy more.",
       "balance": "Balance",
       "tokens": "{n} tokens",
@@ -234,7 +234,7 @@
       "getApiKey": "Get a key from {provider}",
       "show": "Show key",
       "hide": "Hide key",
-      "test": "Jawabin tries this key once before saving it, which uses a few tokens.",
+      "test": "Sosmio tries this key once before saving it, which uses a few tokens.",
       "toast": "AI provider connected",
       "button": "Save"
     },
@@ -266,7 +266,7 @@
       "accessKey": "Access key",
       "secretKey": "Secret key",
       "keys": "Keys",
-      "keysHint": "Use them to call Jawabin from your own app or server. Keep the secret key private.",
+      "keysHint": "Use them to call Sosmio from your own app or server. Keep the secret key private.",
       "copy": "Copy",
       "copied": "{label} copied",
       "show": "Show secret key",
@@ -322,7 +322,7 @@
       }
     },
     "create": {
-      "message": "You don't have keys yet. Create a pair to call Jawabin as this operator, separate from the owner's keys.",
+      "message": "You don't have keys yet. Create a pair to call Sosmio as this operator, separate from the owner's keys.",
       "button": "Create keys",
       "toast": "Keys created"
     },
@@ -352,11 +352,11 @@
     "disconnect": "Disconnect",
     "empty": {
       "title": "No connected apps",
-      "message": "Apps you allow with Login with Jawabin show up here, so you can disconnect them anytime."
+      "message": "Apps you allow with Login with Sosmio show up here, so you can disconnect them anytime."
     },
     "alert": {
       "title": "Disconnect this app?",
-      "message": "{name} loses access to your Jawabin account right away. It has to ask again to reconnect."
+      "message": "{name} loses access to your Sosmio account right away. It has to ask again to reconnect."
     },
     "toast": "App disconnected",
     "section": {
@@ -390,7 +390,7 @@
     "noSecret": "Public apps have no secret. They prove themselves with PKCE.",
     "empty": {
       "title": "No apps yet",
-      "message": "Create an app to let people sign in to your product with their Jawabin account and use the Public API on their behalf."
+      "message": "Create an app to let people sign in to your product with their Sosmio account and use the Public API on their behalf."
     },
     "type": {
       "confidential": {
@@ -403,7 +403,7 @@
       }
     },
     "endpoint": {
-      "title": "Login with Jawabin",
+      "title": "Login with Sosmio",
       "subtitle": "OAuth 2.0 with PKCE. Access tokens are JWTs for the Public API with Authorization: Bearer.",
       "authorize": "Authorize page",
       "token": "Token",
@@ -425,7 +425,7 @@
       },
       "description": {
         "label": "Description (optional)",
-        "placeholder": "What the app does with Jawabin"
+        "placeholder": "What the app does with Sosmio"
       },
       "website": {
         "label": "Website (optional)"
@@ -453,7 +453,7 @@
     },
     "secret": {
       "title": "Client Secret",
-      "warning": "Copy the client secret now. Jawabin keeps only a fingerprint of it, so it can't be shown again.",
+      "warning": "Copy the client secret now. Sosmio keeps only a fingerprint of it, so it can't be shown again.",
       "done": "I've copied it"
     },
     "rotate": {
@@ -469,17 +469,17 @@
     },
     "unverified": "Unverified",
     "verify": {
-      "hint": "People see a warning on the consent page until Jawabin verifies the app. Send a request to customer service; they'll check the app and its website.",
+      "hint": "People see a warning on the consent page until Sosmio verifies the app. Send a request to customer service; they'll check the app and its website.",
       "button": "Request verification",
-      "message": "Hello Jawabin, I'd like to request verification for my Login with Jawabin app.\n\nApp: {name}\nClient ID: {clientId}\nWebsite: {website}\nJawabin account: {email}"
+      "message": "Hello Sosmio, I'd like to request verification for my Login with Sosmio app.\n\nApp: {name}\nClient ID: {clientId}\nWebsite: {website}\nSosmio account: {email}"
     },
     "disabled": {
       "badge": "Disabled",
-      "title": "Jawabin disabled this app",
+      "title": "Sosmio disabled this app",
       "message": "Everyone connected to it was disconnected, and it can't sign people in anymore. It can't be changed or deleted.",
       "reason": "Reason: {reason}",
       "button": "Contact support",
-      "support": "Hello Jawabin, my Login with Jawabin app was disabled and I'd like to know more.\n\nApp: {name}\nClient ID: {clientId}\nJawabin account: {email}"
+      "support": "Hello Sosmio, my Login with Sosmio app was disabled and I'd like to know more.\n\nApp: {name}\nClient ID: {clientId}\nSosmio account: {email}"
     }
   },
   "setting": {
@@ -522,14 +522,14 @@
       "session": "Devices signed in to your account",
       "transaction": "Payments and invoices",
       "redeem": "Use a promo or gift code",
-      "notification": "What Jawabin tells you about",
+      "notification": "What Sosmio tells you about",
       "ai": "Connect an AI model to write replies",
       "api": "Keys for the public API",
       "webhook": "Events sent to your server",
       "tikwm": "The key TikTok research runs on",
       "activity": "A trail of changes and replies from your account",
       "connected_app": "Apps you allowed to use your account",
-      "developer": "Apps that sign people in with Jawabin"
+      "developer": "Apps that sign people in with Sosmio"
     },
     "twofactor": {
       "title": "2FA",
@@ -555,7 +555,7 @@
         },
         "code": {
           "title": "Enter the code",
-          "subtitle": "Type the 6-digit code the app shows for Jawabin."
+          "subtitle": "Type the 6-digit code the app shows for Sosmio."
         }
       },
       "button": {
@@ -745,8 +745,8 @@
     },
     "alert": {
       "title": "Sign out this session?",
-      "message": "This is the device you are using now, so you will be signed out of Jawabin.",
-      "other": "That device will be signed out of Jawabin right away."
+      "message": "This is the device you are using now, so you will be signed out of Sosmio.",
+      "other": "That device will be signed out of Sosmio right away."
     },
     "toast": "Session signed out",
     "current": "This device",
@@ -858,11 +858,11 @@
     "title": "Webhook",
     "form": {
       "title": "Endpoints",
-      "subtitle": "Jawabin sends a POST with a JSON body to each of these URLs for every event.",
-      "alert": "Each token goes in the x-token header of its own URL, so your server can check the request came from Jawabin.",
+      "subtitle": "Sosmio sends a POST with a JSON body to each of these URLs for every event.",
+      "alert": "Each token goes in the x-token header of its own URL, so your server can check the request came from Sosmio.",
       "url": {
         "label": "URL",
-        "placeholder": "https://your-server.com/jawabin"
+        "placeholder": "https://your-server.com/sosmio"
       },
       "token": {
         "label": "Token",
@@ -878,9 +878,9 @@
         "title": "Payload",
         "subtitle": "Every event has the same shape.",
         "fields": {
-          "platform": "instagram, facebook, threads, tiktok, linkedin, or jawabin for schedules",
+          "platform": "instagram, facebook, threads, tiktok, linkedin, or sosmio for schedules",
           "type": "comment, chat or schedule",
-          "accountId": "The Jawabin account the event belongs to",
+          "accountId": "The Sosmio account the event belongs to",
           "data": "The comment, the message or the schedule result",
           "raw": "Comment and chat only: the event as the platform sent it"
         },
