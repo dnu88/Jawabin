@@ -106,7 +106,8 @@ Internal: DMs did not arrive in November and the cause was never established. AI
    and message permissions, and `pages_show_list` with `pages_read_user_content` for `instagram_basic`. Sosmio does not request or use
    them, and its current token works without them. Check whether the dashboard forces them. Do not add them just in case: unneeded
    permissions are a common reason for rejection.
-5. **Access verification.** Meta may also ask for this because Sosmio serves other businesses (Tech Provider).
+5. **Access verification is not needed.** Meta's [page](https://developers.facebook.com/docs/development/release/access-verification)
+   says it is no longer required (read 2026-12-24). Business verification still is.
 6. **Reference text mismatch.** Meta's entry for `instagram_manage_comments` describes publishing a photo, which belongs to another
    permission. Follow whatever the submission form itself asks.
 7. **Legal pages are only in Indonesian.** Add English versions when the NIB name and address are added.
