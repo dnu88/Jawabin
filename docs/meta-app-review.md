@@ -1,20 +1,115 @@
-# Sosmio (Meta app "Jawabin Testing") — reviewer packet (draft, not submitted)
+# Sosmio (Meta app "Jawabin Testing") — App Review packet
 
-**Target:** https://sosmio.my.id · Meta app `1128649916573434` · Unified Login. Prepare evidence in Development mode. App Review, permission approval and the owner's decision to switch Live are separate steps.
+**Status:** draft, not submitted. **Target:** https://sosmio.my.id · Meta app `1128649916573434` · Facebook Login for Business
+(system-user token, Instagram account asset). Video script: [`meta-review-video-script.md`](meta-review-video-script.md).
+Submission and any launch each need the owner's explicit approval.
 
-## English answers for the review form
+Requirements below were read from Meta's documentation on 2026-12-24:
+[submission guide](https://developers.facebook.com/docs/app-review/submission-guide),
+[permissions](https://developers.facebook.com/docs/permissions),
+[Instagram App Review](https://developers.facebook.com/docs/instagram-platform/app-review).
 
-| Permission | Intended use | Evidence currently documented |
-| --- | --- | --- |
-| `instagram_basic` | Identify the connected professional account on Account Integration and match incoming events to it. | Account check recorded a username, the expected app ID and a subscription to `comments,messages`. This is configuration evidence, not proof of message delivery. |
-| `instagram_manage_comments` | Show comments on the connected account's media and let the operator reply as that account. | **Real:** on 2026-11-16, delivery 6 (`comment:stored`, HTTP 200) persisted a comment from another account. A manual reply through Sosmio (then named Jawabin) set it to `resolved` without error; the reply was visible on Instagram. This does not demonstrate an automatic reply. |
-| `instagram_manage_messages` | Show inbound DMs in Conversations and respond within the messaging window, manually or by an operator's rule. | **Real:** on 2026-12-23, delivery 22 (`message:stored`, HTTP 200) persisted a DM from another account. A keyword rule replied about four seconds later without an API error, and the owner confirmed the test worked. A manual reply from Conversations was also sent the same day without an API error and confirmed by the owner. |
+## 1. Answers to paste
 
-Reviewer note: *We have verified real comment delivery with a manual reply, and real direct message delivery with both a keyword-rule reply and a manual reply.* Internal: DMs did not arrive in November and the cause was never established; the tester status of the December sender is not recorded.
+### App description
 
-## Owner checklist before review
+> Sosmio is a web app for small businesses that sell through Instagram. The business owner signs in to Sosmio, connects their own
+> Instagram professional account, and sees the comments and direct messages customers send to it in one inbox. The owner replies by
+> hand, or writes rules that answer common questions such as price or opening hours. Sosmio does not contact people who have not
+> commented on or messaged the business, and it does not sell data or use it for advertising.
 
-1. Run `python3 scripts/review-readiness.py`. On 2026-11-18 the public probe passed 9/9; Google returned Safe Browsing code 1 for the former host (`jawabin-kc75.vercel.app`). Exit 0 means only that the listed responses matched at that time. In a signed-out browser open the [home](https://sosmio.my.id/), [privacy](https://sosmio.my.id/privacy), [terms](https://sosmio.my.id/terms), [deletion instructions](https://sosmio.my.id/data-deletion) and [status](https://sosmio.my.id/status) URLs directly. Verify the intended content, not a login screen, blank page or shared SPA shell. Stop on a browser warning. In the same day's signed-out Chrome check, home and all three legal pages rendered their intended text, but `/status` opened `/login` after HTTP 200. Do not list it as a public status page unless that changes and is reverified.
-2. Verify the dedicated reviewer login can access the test account unaided. Supply credentials only through Meta's private reviewer fields; keep passwords, tokens, OAuth callback parameters and unrelated customer data out of this packet and recordings.
-3. Record consent → connected account → new real comment → Comments → manual reply → reply visible on Instagram. For messaging, first confirm sender eligibility, account messaging settings and current app/account subscriptions. With the owner's agreement, send a uniquely identifiable DM from a different eligible account; correlate its timestamp with request logs, delivery ledger and conversation. Record both the real inbound message and a reply visible to the sender. If absent, keep the messaging evidence open; do not replace it with a demo.
-4. In Meta's dashboard verify the contact email, icon, category, current legal URLs, requested access for each permission and any business-verification requirement. Match each claim to its recording. Obtain owner authorization separately for submission and for any later public launch. This packet performs neither.
+### `instagram_basic`
+
+> Sosmio uses instagram_basic to read the ID, username, name and profile picture of the Instagram professional account the owner
+> connects. They are used on the Account Integration page, so the owner can confirm the right account is connected, and in the rule
+> form, where the owner chooses which account a rule applies to. The account ID is also used to match incoming comments and messages
+> to the correct account. Without this permission the owner could not tell which account is connected.
+
+### `instagram_manage_comments`
+
+> Sosmio uses instagram_manage_comments to show the comments customers leave on the connected account's posts and to publish the
+> owner's replies. On the Comment page the owner reads a new comment, clicks Reply, writes an answer and clicks Send; the reply
+> appears on Instagram under that comment. The owner can also write a rule that replies to comments containing a chosen keyword.
+> Sosmio only handles comments on the connected account's own content. It does not hide or delete comments on Instagram.
+
+### `instagram_manage_messages`
+
+> Sosmio uses instagram_manage_messages to show direct messages customers send to the connected account and to send the owner's
+> replies. On the Conversation page the owner opens a conversation, reads the message and replies. The owner can also write a keyword
+> rule that answers common questions, and can turn it off at any time. Sosmio only replies to people who messaged the business first,
+> and the reply box is disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
+
+### `public_profile`
+
+Meta's Facebook Login for Business page says Advanced Access to `public_profile` is required before external users can log in. If
+the dashboard asks for a reason:
+
+> Sosmio uses public_profile only as part of Facebook Login for Business, so a business owner can authorize Sosmio to access the
+> Instagram professional account they choose.
+
+### If asked about AI
+
+> AI replies are optional and off by default. They run only if the owner adds their own API key for an AI provider and writes an AI
+> rule. The text of the message being answered is then sent to the provider the owner selected.
+
+## 2. Reviewer instructions to paste
+
+Replace the bracketed part first. Put credentials only in Meta's credential fields, never in this file.
+
+> 1. Open https://sosmio.my.id/login and select "en" at the top right for English.
+> 2. Log in with the Sosmio test credentials provided. This is an email and password login, not a Meta login.
+> 3. Open Account Integration. The Instagram account @[demo account] is already connected. To test the permission flow, click
+>    Connect Instagram and choose a business and an Instagram professional account you manage.
+> 4. instagram_basic: the username, name and profile picture appear on Account Integration.
+> 5. instagram_manage_comments: from another Instagram account, comment on a post of the connected account. Open Comment, reload the
+>    page, click Reply, write an answer and click Send. The reply appears on Instagram.
+> 6. instagram_manage_messages: from another Instagram account, send a direct message to the connected account. Open Conversation,
+>    select it, write a reply and click Send. The reply arrives in Instagram.
+> 7. Optional: in Automation, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save.
+>    Send a message containing the keyword to receive the automatic reply.
+
+## 3. Data handling questions: facts
+
+Meta may ask these after business verification. The owner answers; these are the facts to answer from.
+
+| Topic | Fact |
+| --- | --- |
+| Responsible person | Danu Budiarto, Indonesia. Use the name and address exactly as printed on the NIB |
+| Database and login | Supabase, region Tokyo, Japan (`ap-northeast-1`) |
+| Application hosting | Vercel; the API answered from Washington, D.C. (`iad1`) on 2026-12-24 |
+| Account email | Resend sends confirmation and reset emails to Sosmio users; no Instagram data |
+| AI provider | Only if the owner of an account configures one with their own key; none is configured today |
+| Security | Instagram tokens and AI keys encrypted; per-user database access rules; HTTPS |
+| Deletion | Self-service in Settings → Profile, or by email within 30 days: https://sosmio.my.id/data-deletion |
+| Sale or advertising use | None |
+
+Do not guess answers about requests from public authorities or formal security certification; the owner must answer those.
+
+## 4. Evidence so far
+
+| Permission | Real evidence |
+| --- | --- |
+| `instagram_basic` | Account connected through `sosmio.my.id` on 2026-12-23; username and scopes read back. |
+| `instagram_manage_comments` | 2026-11-16, delivery 6: comment from another account stored; manual reply visible on Instagram. **Automatic comment reply is not proven**, so the video shows only the manual reply. |
+| `instagram_manage_messages` | 2026-12-23, delivery 22: DM stored, keyword rule replied in about four seconds, and a manual reply was sent, all confirmed by the owner. |
+
+Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider.
+
+## 5. Open before submission
+
+1. **Business verification.** Waiting for the NIB, then Meta. See [`meta-business-verification.md`](meta-business-verification.md).
+2. **Demo account.** Reviewers need a working login. The owner's account holds real customers' DMs, so do not share it. One Instagram
+   account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account.
+3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
+   The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
+4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment
+   and message permissions, and `pages_show_list` with `pages_read_user_content` for `instagram_basic`. Sosmio does not request or use
+   them, and its current token works without them. Check whether the dashboard forces them. Do not add them just in case: unneeded
+   permissions are a common reason for rejection.
+5. **Access verification.** Meta may also ask for this because Sosmio serves other businesses (Tech Provider).
+6. **Reference text mismatch.** Meta's entry for `instagram_manage_comments` describes publishing a photo, which belongs to another
+   permission. Follow whatever the submission form itself asks.
+7. **Legal pages are only in Indonesian.** Add English versions when the NIB name and address are added.
+8. **Safe Browsing.** Run `python3 scripts/review-readiness.py` right before submitting. The new domain was still code 6 (no verdict)
+   on 2026-12-23. Stop if any browser warning appears.
+9. **Do not change app settings after submitting**; Meta says that may require another review.

@@ -530,9 +530,9 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 | URL instruksi penghapusan data | Ada: `/data-deletion` — isi di App settings → Basic → Data deletion instructions URL |
 | Hapus data mandiri | Ada di kode: Pengaturan → Profil → Hapus akun |
 | Ikon aplikasi 1024×1024, kategori, email kontak | Pemilik |
-| Verifikasi bisnis | Pemilik; NIB perorangan (usaha Sosmio, KBLI 58290) sedang diurus (`docs/meta-business-verification.md`) |
-| Deskripsi pemakaian tiap izin | Draf: `docs/meta-app-review.md` |
-| Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Pemilik, setelah langkah 2 berhasil |
+| Verifikasi bisnis | Pemilik; NIB perorangan (usaha Sosmio, KBLI 58290) menunggu verifikasi petugas OSS (`docs/meta-business-verification.md`) |
+| Deskripsi pemakaian tiap izin | Siap salin: `docs/meta-app-review.md`; hal terbuka ada di bagian 5 |
+| Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Naskah siap: `docs/meta-review-video-script.md`; menunggu akun demo dan rekaman pemilik |
 | Domain bersih dari peringatan browser | Bersih per 2026-12-23, pernah naik turun (langkah 1); peninjau Meta tidak akan melewati interstitial |
 
 ### 4. Sebelum membuka pendaftaran ke umum
@@ -555,7 +555,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 - **Paket dan pembayaran** (rencana langkah 5) kalau layanan ini berbayar; tanpa itu semua pengguna gratis
   dan tanpa batas.
 - **Email**: Resend terpasang 2026-12-23 (30 per jam, 100 per hari di paket gratis; lihat `SETUP.md`). Email reset
-  sudah diterima dengan pengirim Sosmio; folder tujuannya (kotak masuk/spam) dan email konfirmasi pendaftaran belum dipastikan.
+  sudah diterima dengan pengirim Sosmio; di kotak masuk. Email konfirmasi pendaftaran belum dipastikan.
 
 ## Sebelum rilis ke publik
 

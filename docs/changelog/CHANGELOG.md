@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — naskah video dan formulir App Review
+
+- `docs/meta-review-video-script.md`: tiga video (satu per izin) dengan caption bahasa Inggris.
+- `docs/meta-app-review.md`: jawaban formulir, instruksi peninjau, fakta penanganan data, dan hal yang masih terbuka.
+- Belum diajukan ke Meta. Menunggu NIB, verifikasi bisnis, akun demo, dan rekaman.
+
 ## 2026-12-23 — logo Sosmio
 
 - Logo "J" diganti "S" di halaman publik, halaman masuk, halaman legal, sidebar, dan ikon tab (`src/components/Logo.vue`, `public/favicon.svg`).
@@ -9,7 +15,7 @@
 
 - Supabase mengirim email dari `noreply@sosmio.my.id` lewat Resend; batas naik dari 2 menjadi 30 email per jam.
 - Email konfirmasi dan reset kata sandi memakai bahasa Indonesia dan nama Sosmio (salinan di `supabase/email/`).
-- Email reset diterima pemilik dengan pengirim Sosmio. Folder tujuan dan email konfirmasi pendaftaran belum dipastikan.
+- Email reset diterima pemilik dengan pengirim Sosmio. Emailnya masuk ke kotak masuk; email konfirmasi pendaftaran belum dipastikan.
 
 ## 2026-12-23 — nama Sosmio dan domain sendiri
 

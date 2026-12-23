@@ -179,4 +179,5 @@ penyedia Google aktif di Supabase (**Authentication → Providers → Google**);
 
 ## App Review Meta
 
-Draf deskripsi izin dan urutan rekaman layar: [`docs/meta-app-review.md`](docs/meta-app-review.md).
+Jawaban formulir: [`docs/meta-app-review.md`](docs/meta-app-review.md). Naskah video:
+[`docs/meta-review-video-script.md`](docs/meta-review-video-script.md).
