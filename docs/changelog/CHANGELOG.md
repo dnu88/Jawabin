@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — email lewat Resend
+
+- Supabase mengirim email dari `noreply@sosmio.my.id` lewat Resend; batas naik dari 2 menjadi 30 email per jam.
+- Email konfirmasi dan reset kata sandi memakai bahasa Indonesia dan nama Sosmio (salinan di `supabase/email/`).
+- Belum terbukti: email nyata lewat Resend sampai di kotak masuk.
+
 ## 2026-12-23 — nama Sosmio dan domain sendiri
 
 - Nama yang dilihat pengguna, halaman legal, metadata, sitemap, dan robots memakai **Sosmio** dan `sosmio.my.id`.

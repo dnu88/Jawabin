@@ -162,7 +162,7 @@ Belum dijalankan atau belum dinyatakan selesai:
 - Panggilan ke penyedia AI.
 - Nama pengirim DM diambil lewat `GET /{IGSID}?fields=username` setelah balasan terkirim, atau saat percakapan lama dibuka.
   **Terbukti** di production 2026-12-23. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
-- Reset kata sandi lewat email Supabase nyata: **terpakai** pemilik di `sosmio.my.id` 2026-12-23. SMTP sendiri belum dipasang.
+- Reset kata sandi lewat email Supabase nyata: **terpakai** pemilik di `sosmio.my.id` 2026-12-23, saat masih memakai SMTP bawaan. Pengiriman lewat Resend belum terbukti.
 
 ## Risiko yang perlu dicek lebih dulu
 
@@ -554,8 +554,8 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 - **Bantuan**: pengguna login mendapat email dukungan, privasi, dan ketentuan (`supportLinks`); `helpLinks` hanya untuk demo.
 - **Paket dan pembayaran** (rencana langkah 5) kalau layanan ini berbayar; tanpa itu semua pengguna gratis
   dan tanpa batas.
-- **Email (penghalang)**: dibaca 2026-12-23, SMTP kosong dan batasnya **2 email per jam** untuk konfirmasi dan reset kata sandi.
-  Pasang SMTP sendiri sebelum pendaftaran dibuka.
+- **Email**: Resend terpasang 2026-12-23 (30 per jam, 100 per hari di paket gratis; lihat `SETUP.md`). Selesai bila satu email
+  reset dan satu konfirmasi pendaftaran benar-benar diterima di kotak masuk.
 
 ## Sebelum rilis ke publik
 

@@ -165,9 +165,12 @@ Webhook Meta dan `/api/health` tidak dibatasi. **Selama migrasi ini belum dijala
 
 ## Email pendaftaran (SMTP)
 
-SMTP bawaan Supabase hanya mengirim beberapa email per jam dan tidak untuk produksi. Sebelum membuka pendaftaran:
-Supabase → **Authentication → Emails → SMTP Settings**, isi kredensial penyedia email (mis. Resend, Brevo, atau
-Amazon SES) dengan alamat pengirim dari domain sendiri, lalu naikkan batas di **Authentication → Rate Limits**.
+Terpasang 2026-12-23: Resend (`smtp.resend.com:465`, user `resend`), pengirim `Sosmio <noreply@sosmio.my.id>`, batas Supabase
+30 email per jam. Kuota gratis Resend 100 email per hari dan 3.000 per bulan. API key hanya ada di Supabase.
+
+- DNS di Sumopod: TXT `resend._domainkey` dan `_dmarc`, CNAME `rsend` dan `send`.
+- Teks email: `supabase/email/confirmation.html` dan `recovery.html`. File ini salinan; perubahan harus dipasang juga di
+  Supabase → **Authentication → Emails**. Subjek: "Konfirmasi email kamu di Sosmio" dan "Buat kata sandi baru untuk Sosmio".
 
 ## Tombol login Google
 
