@@ -7,6 +7,7 @@ import UiModal from '../../components/UiModal.vue'
 import RowSkeleton from '../../components/RowSkeleton.vue'
 import { t, te, formatDate, formatTime, formatDayLong } from '../../i18n'
 import { getActivities, getOperators } from '../../api'
+import { authEnabled } from '../../auth'
 import { showToast } from '../../toast'
 
 const moduleIcons = {
@@ -19,6 +20,8 @@ const moduleIcons = {
   oauth: 'mingcute:plugin-2-line', webhook: 'mingcute:webhook-line', billing: 'mingcute:bank-card-line',
 }
 const sourceIcons = { api: 'mingcute:web-line', oauth: 'mingcute:plugin-2-line', ai_assistant: 'mingcute:ai-line' }
+// The server only records these modules; the rest belong to demo-only pages.
+const moduleKeys = authEnabled ? ['account', 'comment', 'chat', 'automation', 'setting'] : Object.keys(moduleIcons)
 const hiddenDetails = ['count', 'platform', 'method']
 
 const empty = () => ({ module: '', source: '', status: '', period: '' })
@@ -30,8 +33,8 @@ const operators = ref([])
 const hasFilter = computed(() => !!(state.filter.module || state.filter.source || state.filter.status || state.filter.period))
 const filterGroups = computed(() => [
   { key: 'period', options: ['', '1', '7', '30'].map((value) => ({ value, label: t(`activity.period.${value || 'all'}`) })) },
-  { key: 'module', options: [{ value: '', label: t('activity.filter.all') }, ...Object.keys(moduleIcons).map((value) => ({ value, label: t(`activity.module.${value}`) }))] },
-  { key: 'source', options: [{ value: '', label: t('activity.filter.all') }, ...['web', 'api', 'oauth', 'ai_assistant'].map((value) => ({ value, label: t(`activity.source.${value}`) }))] },
+  { key: 'module', options: [{ value: '', label: t('activity.filter.all') }, ...moduleKeys.map((value) => ({ value, label: t(`activity.module.${value}`) }))] },
+  ...(authEnabled ? [] : [{ key: 'source', options: [{ value: '', label: t('activity.filter.all') }, ...['web', 'api', 'oauth', 'ai_assistant'].map((value) => ({ value, label: t(`activity.source.${value}`) }))] }]),
   { key: 'status', options: [{ value: '', label: t('activity.filter.all') }, ...['success', 'failed'].map((value) => ({ value, label: t(`activity.status.${value}`) }))] },
 ])
 

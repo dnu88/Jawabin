@@ -35,7 +35,7 @@ onMounted(async () => {
   try {
     await loadAi()
     const ai = user.config.ai || {}
-    Object.assign(state, { type: ai.type || 'gemini', url: ai.url || '', model: ai.model || '', isProvided: !!ai.isProvided })
+    Object.assign(state, { type: ai.type || 'gemini', url: ai.url || '', model: ai.model || '', isProvided: !authEnabled && !!ai.isProvided })
   } catch (error) {
     showToast(error.message, 'error')
   }
@@ -66,7 +66,7 @@ async function save() {
 
 <template>
   <Section icon="mingcute:ai-line" :title="t('ai.form.source')" :description="t('ai.form.sourceHint')">
-    <div class="w-full grid sm:grid-cols-2 grid-cols-1 gap-2" role="radiogroup">
+    <div v-if="!authEnabled" class="w-full grid sm:grid-cols-2 grid-cols-1 gap-2" role="radiogroup">
       <label
         v-for="source in sources"
         :key="source.key"

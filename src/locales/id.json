@@ -1,9 +1,9 @@
 {
   "activity": {
-    "title": "Log Aktivitas",
+    "title": "Riwayat aktivitas",
     "hintOperator": "Apa saja yang Anda lakukan di Jawabin",
-    "empty": "Belum ada aktivitas",
-    "ttl": "Disimpan 90 hari. Sesi yang dibuka tim support Jawabin tidak dicatat.",
+    "empty": "Belum ada yang tercatat",
+    "ttl": "Berisi tindakan yang dilakukan dari akun ini.",
     "account": {
       "all": "Semua",
       "owner": "Akun utama"
@@ -33,15 +33,15 @@
       "1": "24 jam",
       "7": "7 hari",
       "30": "30 hari",
-      "all": "90 hari"
+      "all": "Semua"
     },
     "filter": {
-      "button": "Filter",
-      "title": "Filter Aktivitas",
+      "button": "Saring",
+      "title": "Saring riwayat",
       "all": "Semua",
       "account": "Akun",
-      "period": "Periode",
-      "module": "Menu",
+      "period": "Rentang waktu",
+      "module": "Bagian",
       "source": "Dilakukan lewat",
       "status": "Status"
     },
@@ -130,17 +130,17 @@
       "auth_login_failed": "Gagal masuk dengan {method}",
       "auth_logout": "Keluar",
       "auth_verify_twofactor": "Memasukkan kode 2FA",
-      "account_connect": "Menghubungkan akun {platform}",
+      "account_connect": "Akun {platform} disambungkan",
       "account_reconnect": "Menghubungkan ulang akun {platform}",
-      "account_delete": "Menghapus akun",
+      "account_delete": "Akun diputuskan",
       "account_update_automation": "Mengubah automasi akun",
       "account_update_tag": "Mengubah tag akun",
       "account_rename_tag": "Mengganti nama tag akun",
       "account_remove_tag": "Menghapus tag akun",
-      "comment_reply": "Membalas komentar",
-      "comment_update_status": "Mengubah status komentar",
+      "comment_reply": "Balasan komentar dikirim",
+      "comment_update_status": "Status komentar diganti",
       "comment_delete": "Menghapus komentar",
-      "chat_send_message": "Mengirim pesan",
+      "chat_send_message": "Balasan DM dikirim",
       "contact_update": "Mengubah kontak",
       "contact_set_follow_up": "Memasang follow-up",
       "contact_remove_follow_up": "Menghapus follow-up",
@@ -155,9 +155,9 @@
       "schedule_retry": "Mencoba ulang jadwal",
       "schedule_delete": "Menghapus jadwal",
       "schedule_delete_many": "Menghapus {count} jadwal",
-      "automation_create": "Memasang automasi postingan",
-      "automation_update": "Mengubah automasi postingan",
-      "automation_delete": "Menghapus automasi postingan",
+      "automation_create": "Aturan balasan dibuat",
+      "automation_update": "Aturan balasan diedit",
+      "automation_delete": "Aturan balasan dihapus",
       "comment_sync_create": "Memulai sinkronisasi komentar",
       "comment_sync_update_status": "Menjeda atau melanjutkan sinkronisasi komentar",
       "comment_sync_delete": "Menghapus sinkronisasi komentar",
@@ -182,7 +182,7 @@
       "setting_update_notification": "Mengubah notifikasi",
       "setting_regenerate_api_key": "Membuat API key baru",
       "setting_update_tikwm": "Mengubah TikWM key",
-      "setting_update_ai": "Mengubah pengaturan AI",
+      "setting_update_ai": "Sambungan AI diperbarui",
       "setting_verify_phone": "Memverifikasi nomor HP",
       "setting_enable_twofactor": "Menyalakan 2FA",
       "setting_disable_twofactor": "Mematikan 2FA",
@@ -205,10 +205,10 @@
     }
   },
   "ai": {
-    "title": "AI",
+    "title": "Balasan AI",
     "form": {
-      "source": "Sumber",
-      "sourceHint": "Tempat balasan AI, filter AI dan deskripsi AI mendapat jawabannya.",
+      "source": "Penyedia AI",
+      "sourceHint": "Dipakai oleh aturan bertipe AI. Biaya ditagih langsung oleh penyedia yang kamu pilih.",
       "own": {
         "title": "API key sendiri",
         "subtitle": "Bayar langsung ke penyedianya. Gemini, OpenAI, DeepSeek dan lainnya."
@@ -227,37 +227,37 @@
       "model": "Model",
       "endpoint": "Endpoint",
       "placeholder": {
-        "key": "Tempel API key kamu",
-        "model": "Ketik nama model atau pilih di bawah",
+        "key": "Tempel key di sini",
+        "model": "Nama model, atau pilih saran di bawah",
         "endpoint": "https://…"
       },
-      "getApiKey": "Buka key {provider}",
+      "getApiKey": "Ambil key di {provider}",
       "show": "Tampilkan key",
       "hide": "Sembunyikan key",
-      "test": "Saat disimpan, Jawabin mengirim satu request uji dengan key dan model ini. Ini memakai sedikit token dan muncul di riwayat.",
-      "toast": "Pengaturan AI tersimpan",
+      "test": "Jawabin mencoba key ini sekali sebelum menyimpannya, jadi ada sedikit token yang terpakai.",
+      "toast": "Penyedia AI tersambung",
       "button": "Simpan"
     },
     "summary": {
-      "title": "Token terpakai",
-      "subtitle": "Sejak awal, dari semua fitur AI.",
+      "title": "Pemakaian token",
+      "subtitle": "Total sejak AI pertama kali disambungkan.",
       "total": "Total",
-      "validate": "Cek key",
-      "content": "Balasan, filter dan deskripsi",
-      "chat": "Balasan chat"
+      "validate": "Uji key",
+      "content": "Balasan komentar",
+      "chat": "Balasan DM"
     },
     "history": {
-      "title": "Riwayat penggunaan",
-      "subtitle": "Setiap request AI dan token yang dipakai.",
-      "empty": "Belum ada request AI",
+      "title": "Catatan permintaan",
+      "subtitle": "Isi permintaan ke AI beserta jumlah tokennya.",
+      "empty": "AI belum pernah dipakai",
       "tokens": "{n} token",
       "input": "Input",
       "output": "Output",
-      "raw": "Respons mentah",
+      "raw": "Data asli",
       "copy": "Salin JSON",
       "copied": "JSON tersalin",
       "model": "Model",
-      "none": "Tidak ada teks di respons ini"
+      "none": "AI tidak mengembalikan teks"
     }
   },
   "api": {
@@ -503,28 +503,31 @@
       "documentation": "Dokumentasi",
       "customerService": "Customer Service",
       "community": "Komunitas",
-      "changelog": "Changelog"
+      "changelog": "Changelog",
+      "support": "Hubungi kami",
+      "privacy": "Kebijakan privasi",
+      "terms": "Ketentuan layanan"
     },
-    "back": "Kembali ke pengaturan",
-    "pick": "Pilih pengaturan di sebelah kiri.",
+    "back": "Ke menu pengaturan",
+    "pick": "Buka salah satu menu untuk mulai mengatur.",
     "locked": "Tidak tersedia untuk operator",
     "group": {
-      "account": "Akun",
+      "account": "Akunmu",
       "preference": "Preferensi",
-      "integration": "Integrasi",
-      "help": "Bantuan"
+      "integration": "Sambungan",
+      "help": "Butuh bantuan?"
     },
     "hint": {
-      "profile": "Nama, nomor HP, password dan paket",
+      "profile": "Identitas dan keamanan akunmu",
       "session": "Perangkat yang masuk ke akunmu",
       "transaction": "Pembayaran dan invoice",
       "redeem": "Pakai kode promo atau hadiah",
       "notification": "Hal yang diberitahukan Jawabin",
-      "ai": "API key AI sendiri atau token Jawabin",
+      "ai": "Sambungkan model AI untuk menulis balasan",
       "api": "Key untuk API publik",
       "webhook": "Event yang dikirim ke servermu",
       "tikwm": "Key yang dipakai riset TikTok",
-      "activity": "Apa saja yang Anda dan operator lakukan",
+      "activity": "Jejak perubahan dan balasan dari akunmu",
       "connected_app": "Aplikasi yang kamu izinkan memakai akunmu",
       "developer": "Aplikasi yang memakai Login dengan Jawabin"
     },
@@ -602,10 +605,10 @@
     "toast": "Preferensi tersimpan"
   },
   "profile": {
-    "title": "Pengaturan Profil",
+    "title": "Profil",
     "section": {
       "phoneNumber": "Nomor Telepon",
-      "password": "Ubah Password",
+      "password": "Kata sandi",
       "plan": "Paket",
       "alert": "Verifikasi nomor telepon dan dapatkan akses selama 7 hari ke paket Premium"
     },
@@ -652,13 +655,13 @@
       }
     },
     "password": {
-      "title": "Ubah Password",
+      "title": "Ganti kata sandi",
       "form": {
         "password": {
-          "label": "Password Baru",
-          "placeholder": "Masukan password baru",
+          "label": "Kata sandi baru",
+          "placeholder": "Minimal 8 karakter",
           "validation": {
-            "required": "Password wajib diisi"
+            "required": "Isi kata sandi baru dulu"
           }
         }
       },
@@ -666,7 +669,7 @@
         "cancel": "Batal",
         "save": "Simpan"
       },
-      "toast": "Password berhasil diubah"
+      "toast": "Kata sandi baru sudah aktif"
     },
     "addon": {
       "information": "Limit Add-on Anda akan direset jika paket Gold tidak aktif selama 30 hari berturut-turut."
@@ -682,8 +685,8 @@
       "verify": "Verifikasi",
       "none": "Belum ada nomor HP"
     },
-    "passwordHint": "Password untuk masuk dengan email.",
-    "change": "Ubah",
+    "passwordHint": "Ganti secara berkala, minimal 8 karakter.",
+    "change": "Ganti",
     "plan": {
       "free": "Paket gratis",
       "until": "Aktif sampai {date}",
@@ -700,7 +703,7 @@
       "twitter": "Kredit X (Twitter)",
       "reset": "Limit direset pada"
     },
-    "emailHint": "Kamu masuk dengan email ini. Email tidak bisa diubah di sini.",
+    "emailHint": "Alamat ini dipakai untuk masuk dan belum bisa diganti.",
     "operatorHint": "Operator dari {owner}. Email hanya bisa diubah oleh pemilik akun."
   },
   "redeem": {

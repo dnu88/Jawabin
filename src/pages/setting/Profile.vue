@@ -151,7 +151,7 @@ const addonRows = computed(() => [
       </form>
     </Section>
 
-    <Section icon="mingcute:phone-line" :title="t('profile.section.phoneNumber')" :description="user.phone ? '' : t('profile.section.alert')">
+    <Section v-if="!authEnabled" icon="mingcute:phone-line" :title="t('profile.section.phoneNumber')" :description="user.phone ? '' : t('profile.section.alert')">
       <template #action>
         <span v-if="user.phone" class="flex items-center gap-1 text-xs font-medium">
           <Icon icon="mingcute:check-circle-fill" class="text-base" />
@@ -170,7 +170,7 @@ const addonRows = computed(() => [
       </template>
     </Section>
 
-    <Section icon="mingcute:safe-flash-line" :title="t('profile.section.plan')">
+    <Section v-if="!authEnabled" icon="mingcute:safe-flash-line" :title="t('profile.section.plan')">
       <template #action>
         <RouterLink to="/user/upgrade" class="btn btn-sm" :class="{ 'btn-primary': !hasPlan }">
           {{ hasPlan ? t('profile.plan.extend') : t('profile.plan.upgrade') }}
@@ -188,7 +188,7 @@ const addonRows = computed(() => [
       </div>
     </Section>
 
-    <Section icon="mingcute:add-circle-line" :title="t('profile.addonTitle')">
+    <Section v-if="!authEnabled" icon="mingcute:add-circle-line" :title="t('profile.addonTitle')">
       <dl class="w-full flex flex-col">
         <div v-for="row in addonRows" :key="row.key" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-base-200 last:border-b-0 text-sm">
           <dt class="text-base-content/70">{{ t(`profile.addonRows.${row.key}`) }}</dt>

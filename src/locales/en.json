@@ -1,9 +1,9 @@
 {
   "activity": {
-    "title": "Activity Log",
+    "title": "Activity history",
     "hintOperator": "What you did in Jawabin",
-    "empty": "No activity yet",
-    "ttl": "Kept for 90 days. Sessions opened by Jawabin support aren't recorded.",
+    "empty": "Nothing recorded yet",
+    "ttl": "Actions taken from this account.",
     "account": {
       "all": "Everyone",
       "owner": "Main account"
@@ -33,15 +33,15 @@
       "1": "24 hours",
       "7": "7 days",
       "30": "30 days",
-      "all": "90 days"
+      "all": "All"
     },
     "filter": {
-      "button": "Filter",
-      "title": "Filter Activity",
+      "button": "Narrow",
+      "title": "Narrow the history",
       "all": "All",
       "account": "Account",
-      "period": "Period",
-      "module": "Menu",
+      "period": "Time range",
+      "module": "Area",
       "source": "Done through",
       "status": "Status"
     },
@@ -130,17 +130,17 @@
       "auth_login_failed": "Failed to sign in with {method}",
       "auth_logout": "Signed out",
       "auth_verify_twofactor": "Entered the 2FA code",
-      "account_connect": "Connected a {platform} account",
+      "account_connect": "{platform} account linked",
       "account_reconnect": "Reconnected a {platform} account",
-      "account_delete": "Deleted an account",
+      "account_delete": "Account unlinked",
       "account_update_automation": "Changed an account's automation",
       "account_update_tag": "Changed an account's tags",
       "account_rename_tag": "Renamed an account tag",
       "account_remove_tag": "Removed an account tag",
-      "comment_reply": "Replied to a comment",
-      "comment_update_status": "Changed a comment's status",
+      "comment_reply": "Comment reply sent",
+      "comment_update_status": "Comment status updated",
       "comment_delete": "Deleted a comment",
-      "chat_send_message": "Sent a message",
+      "chat_send_message": "DM reply sent",
       "contact_update": "Updated a contact",
       "contact_set_follow_up": "Set a follow-up",
       "contact_remove_follow_up": "Removed a follow-up",
@@ -155,9 +155,9 @@
       "schedule_retry": "Retried a schedule",
       "schedule_delete": "Deleted a schedule",
       "schedule_delete_many": "Deleted {count} schedule | Deleted {count} schedules",
-      "automation_create": "Set up a post automation",
-      "automation_update": "Edited a post automation",
-      "automation_delete": "Deleted a post automation",
+      "automation_create": "Reply rule added",
+      "automation_update": "Reply rule changed",
+      "automation_delete": "Reply rule removed",
       "comment_sync_create": "Started a comment sync",
       "comment_sync_update_status": "Paused or resumed a comment sync",
       "comment_sync_delete": "Deleted a comment sync",
@@ -182,7 +182,7 @@
       "setting_update_notification": "Changed the notifications",
       "setting_regenerate_api_key": "Made a new API key",
       "setting_update_tikwm": "Changed the TikWM key",
-      "setting_update_ai": "Changed the AI settings",
+      "setting_update_ai": "AI connection updated",
       "setting_verify_phone": "Verified a phone number",
       "setting_enable_twofactor": "Turned on 2FA",
       "setting_disable_twofactor": "Turned off 2FA",
@@ -205,10 +205,10 @@
     }
   },
   "ai": {
-    "title": "AI",
+    "title": "AI replies",
     "form": {
-      "source": "Source",
-      "sourceHint": "Where AI replies, AI filters and AI captions get their answers.",
+      "source": "AI provider",
+      "sourceHint": "Used by rules of type AI. The provider you choose bills you directly.",
       "own": {
         "title": "Your own API key",
         "subtitle": "Pay the provider directly. Gemini, OpenAI, DeepSeek and more."
@@ -227,37 +227,37 @@
       "model": "Model",
       "endpoint": "Endpoint",
       "placeholder": {
-        "key": "Paste your API key",
-        "model": "Type a model name or pick one below",
+        "key": "Paste the key here",
+        "model": "Model name, or choose a suggestion below",
         "endpoint": "https://…"
       },
-      "getApiKey": "Open your {provider} keys",
+      "getApiKey": "Get a key from {provider}",
       "show": "Show key",
       "hide": "Hide key",
-      "test": "Saving sends one short test request with this key and model. It uses a few tokens and shows up in the history.",
-      "toast": "AI settings saved",
+      "test": "Jawabin tries this key once before saving it, which uses a few tokens.",
+      "toast": "AI provider connected",
       "button": "Save"
     },
     "summary": {
-      "title": "Tokens used",
-      "subtitle": "All time, across every AI feature.",
+      "title": "Token usage",
+      "subtitle": "Total since AI was first connected.",
       "total": "Total",
-      "validate": "Key checks",
-      "content": "Replies, filters and captions",
-      "chat": "Chat replies"
+      "validate": "Key tests",
+      "content": "Comment replies",
+      "chat": "DM replies"
     },
     "history": {
-      "title": "Usage history",
-      "subtitle": "Each AI request and the tokens it used.",
-      "empty": "No AI requests yet",
+      "title": "Request log",
+      "subtitle": "What was sent to the AI and how many tokens it took.",
+      "empty": "AI has not been used yet",
       "tokens": "{n} tokens",
       "input": "Input",
       "output": "Output",
-      "raw": "Raw response",
+      "raw": "Raw data",
       "copy": "Copy JSON",
       "copied": "JSON copied",
       "model": "Model",
-      "none": "No text in this response"
+      "none": "The AI returned no text"
     }
   },
   "api": {
@@ -503,28 +503,31 @@
       "documentation": "Documentation",
       "customerService": "Customer Service",
       "community": "Community",
-      "changelog": "Changelog"
+      "changelog": "Changelog",
+      "support": "Contact us",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service"
     },
-    "back": "Back to settings",
-    "pick": "Pick a setting on the left.",
+    "back": "To the settings menu",
+    "pick": "Open a section to get started.",
     "locked": "Not available for operators",
     "group": {
-      "account": "Account",
+      "account": "Your account",
       "preference": "Preferences",
-      "integration": "Integrations",
-      "help": "Help"
+      "integration": "Connections",
+      "help": "Need a hand?"
     },
     "hint": {
-      "profile": "Name, phone number, password and plan",
+      "profile": "Your identity and account security",
       "session": "Devices signed in to your account",
       "transaction": "Payments and invoices",
       "redeem": "Use a promo or gift code",
       "notification": "What Jawabin tells you about",
-      "ai": "Your own AI key or Jawabin tokens",
+      "ai": "Connect an AI model to write replies",
       "api": "Keys for the public API",
       "webhook": "Events sent to your server",
       "tikwm": "The key TikTok research runs on",
-      "activity": "What you and your operators did",
+      "activity": "A trail of changes and replies from your account",
       "connected_app": "Apps you allowed to use your account",
       "developer": "Apps that sign people in with Jawabin"
     },
@@ -602,10 +605,10 @@
     "toast": "Preferences saved"
   },
   "profile": {
-    "title": "Profile Setting",
+    "title": "Profile",
     "section": {
       "phoneNumber": "Phone Number",
-      "password": "Change Password",
+      "password": "Password",
       "plan": "Plan",
       "alert": "Verify your phone number and get 7-day access to the Premium plan"
     },
@@ -652,13 +655,13 @@
       }
     },
     "password": {
-      "title": "Change Password",
+      "title": "Update password",
       "form": {
         "password": {
-          "label": "New Password",
-          "placeholder": "Input new password",
+          "label": "New password",
+          "placeholder": "At least 8 characters",
           "validation": {
-            "required": "Password is required"
+            "required": "Enter a new password first"
           }
         }
       },
@@ -666,7 +669,7 @@
         "cancel": "Cancel",
         "save": "Save"
       },
-      "toast": "Password successfully changed"
+      "toast": "Your new password is active"
     },
     "addon": {
       "information": "Your Add-on limits will be reset if your Gold plan is inactive for 30 consecutive days."
@@ -682,8 +685,8 @@
       "verify": "Verify",
       "none": "No phone number yet"
     },
-    "passwordHint": "The password for signing in with your email.",
-    "change": "Change",
+    "passwordHint": "Change it from time to time. At least 8 characters.",
+    "change": "Update",
     "plan": {
       "free": "Free plan",
       "until": "Active until {date}",
@@ -700,7 +703,7 @@
       "twitter": "X (Twitter) credits",
       "reset": "Limits reset on"
     },
-    "emailHint": "You sign in with this email. It can’t be changed here.",
+    "emailHint": "You log in with this address. Changing it is not supported yet.",
     "operatorHint": "Operator of {owner}. The email can only be changed by the account owner."
   },
   "redeem": {

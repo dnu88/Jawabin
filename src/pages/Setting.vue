@@ -2,9 +2,9 @@
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
-import { t } from '../i18n'
-import { settingItems, visibleSettingItems, helpLinks } from '../menu'
-import { authEnabled } from '../auth'
+import { t, locale, setLocale } from '../i18n'
+import { settingItems, visibleSettingItems, helpLinks, supportLinks } from '../menu'
+import { authEnabled, signOut } from '../auth'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,8 +15,15 @@ const groups = computed(() =>
   ['account', 'preference', 'integration'].map((key) => ({
     key,
     items: items.value.filter((item) => item.group == key),
-  })),
+  })).filter((group) => group.items.length),
 )
+const links = authEnabled ? supportLinks : helpLinks
+
+// The sidebar holds these on desktop; phones have no sidebar.
+async function logout() {
+  await signOut().catch(() => {})
+  router.replace('/login')
+}
 
 const isIndex = computed(() => route.name == 'user-setting')
 const isActive = (path) => route.path.startsWith(path)
@@ -52,6 +59,14 @@ watch(() => route.name, openFirst)
     >
       <div class="px-4 lg:hidden text-lg font-bold">{{ t('feature.menu.setting') }}</div>
 
+      <div class="lg:hidden w-full flex flex-col gap-0.5 px-2">
+        <RouterLink to="/user/account" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-bubble [--bubble-r:0.625rem] hover:bg-base-200/70">
+          <Icon icon="mingcute:classify-2-line" class="shrink-0 text-lg" />
+          <span class="flex-1 min-w-0 text-sm font-medium truncate">{{ t('feature.menu.account') }}</span>
+          <Icon icon="mingcute:right-line" class="shrink-0 text-base-content/40" />
+        </RouterLink>
+      </div>
+
       <div v-for="group in groups" :key="group.key" class="w-full flex flex-col gap-0.5 px-2">
         <div class="px-3 pb-1 text-xs font-medium text-base-content/50">{{ t(`setting.group.${group.key}`) }}</div>
         <RouterLink
@@ -70,7 +85,7 @@ watch(() => route.name, openFirst)
       <div class="w-full flex flex-col gap-0.5 px-2">
         <div class="px-3 pb-1 text-xs font-medium text-base-content/50">{{ t('setting.group.help') }}</div>
         <a
-          v-for="link in helpLinks"
+          v-for="link in links"
           :key="link.key"
           :href="link.path"
           class="w-full flex items-center gap-3 px-3 py-2.5 rounded-bubble [--bubble-r:0.625rem] hover:bg-base-200/70 transition-colors"
@@ -79,6 +94,18 @@ watch(() => route.name, openFirst)
           <span class="flex-1 min-w-0 text-sm font-medium">{{ t(`setting.link.${link.key}`) }}</span>
           <Icon class="shrink-0 text-xs text-base-content/50" icon="mingcute:external-link-line" />
         </a>
+      </div>
+
+      <div class="lg:hidden w-full flex flex-col gap-0.5 px-2">
+        <div class="px-3 py-1.5 flex items-center gap-3 text-sm font-medium">
+          <Icon icon="mingcute:translate-2-line" class="shrink-0 text-lg" />
+          <span class="flex-1">{{ t('feature.sidebar.language') }}</span>
+          <button v-for="code in ['id', 'en']" :key="code" class="btn btn-xs uppercase" :class="{ 'btn-primary': locale == code }" @click="setLocale(code)">{{ code }}</button>
+        </div>
+        <button v-if="authEnabled" class="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-error cursor-pointer" @click="logout">
+          <Icon icon="mingcute:exit-line" class="shrink-0 text-lg" />
+          {{ t('auth.logout') }}
+        </button>
       </div>
     </nav>
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23 — persiapan pendaftaran publik
+
+- **Lupa kata sandi**: tautan di halaman masuk, email reset Supabase, dan halaman `/reset-password`. Link yang kedaluwarsa
+  kini dijelaskan di halaman masuk. Konfigurasi Supabase tidak diubah (redirect memakai origin yang sudah diizinkan).
+- Pengguna login tidak lagi melihat fitur yang belum ada: menu placeholder, verifikasi HP (menerima sembarang 6 angka),
+  paket, add-on, token Jawabin, notifikasi email, dan tautan bantuan kosong. Mode demo tidak berubah.
+- Di HP, Pengaturan memuat Integrasi Akun, bahasa, dan Keluar; tab bar tetap lima.
+- Percakapan menampilkan username pengirim dan label Lampiran untuk DM tanpa teks.
+- Teks Profil, Riwayat, AI, dan menu Pengaturan ditulis ulang. Kebijakan Privasi menyebut username pengirim.
+- Tes baru `tests/e2e/signed-in.spec.js` menjalankan aplikasi dengan login aktif dan respons Supabase tiruan.
+- Belum terbukti di layanan nyata: lookup username oleh Meta dan pengiriman email reset.
+
 ## 2026-12-23 — DM nyata terbukti (dokumentasi)
 
 - DM dari akun lain masuk lewat webhook Meta dan dibalas aturan kata kunci; pemilik mengonfirmasi hasilnya.

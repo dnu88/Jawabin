@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { visibleSettingItems } from './menu'
-import { authEnabled, authReady, session } from './auth'
+import { authEnabled, authReady, recovering, session } from './auth'
+import { openedBadLink } from './supabase'
 
 const Placeholder = () => import('./pages/Placeholder.vue')
 
@@ -33,6 +34,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: () => import('./pages/Home.vue') },
     { path: '/login', name: 'login', component: () => import('./pages/Login.vue') },
+    { path: '/reset-password', name: 'reset-password', component: () => import('./pages/ResetPassword.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('./pages/Legal.vue') },
     { path: '/terms', name: 'terms', component: () => import('./pages/Legal.vue') },
     { path: '/data-deletion', name: 'data-deletion', component: () => import('./pages/Legal.vue') },
@@ -64,9 +66,17 @@ const router = createRouter({
 // The public pages exist so a visitor can read who runs the service and what it
 // does before being asked for credentials.
 const PUBLIC = new Set(['home', 'login', 'privacy', 'terms', 'data-deletion'])
+let badLink = openedBadLink
 router.beforeEach(async (to) => {
-  if (!authEnabled) return to.name == 'login' ? '/' : true
+  if (!authEnabled) return ['login', 'reset-password'].includes(to.name) ? '/' : true
   await authReady
+  if (badLink) {
+    badLink = false
+    return { name: 'login', query: { link: 'expired' } }
+  }
+  // The link signs the person in, but its only purpose is choosing a new password.
+  if (recovering.value && session.value) return to.name == 'reset-password' || { name: 'reset-password' }
+  if (to.name == 'reset-password') return session.value ? '/user/setting/profile' : '/login'
   if (!session.value && !PUBLIC.has(to.name)) return { name: 'login', query: { next: to.fullPath } }
   if (session.value && to.name == 'login') return '/user/dashboard'
   return true

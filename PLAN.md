@@ -121,7 +121,7 @@ Sudah diuji (Playwright + skrip Node, dijalankan manual; **sekarang sudah ada di
 Tes otomatis di repo (sejak langkah 1 di bawah):
 
 ```
-npm test                 # Vitest unit (245 tes per 2026-12-23)
+npm test                 # Vitest unit (249 tes per 2026-12-23)
 npm run test:e2e         # Playwright demo tanpa kredensial
 npm run test:integration # Supabase lokal + stub Graph (butuh Docker/env)
 ```
@@ -160,7 +160,9 @@ Belum dijalankan atau belum dinyatakan selesai:
 - Balasan DM manual dan balasan komentar otomatis ke **API Meta sungguhan**
   (OAuth, langganan webhook, komentar dan DM masuk, balasan komentar manual, dan balasan DM kata kunci sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
 - Panggilan ke penyedia AI.
-- Nama pengirim DM: `participant_username` tidak pernah diisi, jadi Percakapan menampilkan ID angka (5 dari 5 chat, 2026-12-23).
+- Nama pengirim DM diambil lewat `GET /{IGSID}?fields=username` setelah balasan terkirim, atau saat percakapan lama dibuka.
+  Teruji dengan tiruan; jawaban Meta untuk token Unified **belum terbukti**. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
+- Reset kata sandi lewat email Supabase nyata (alur UI teruji dengan respons tiruan).
 
 ## Risiko yang perlu dicek lebih dulu
 
@@ -334,7 +336,7 @@ Urutan menurut manfaat:
 5. **API Publik** dan **Developer** (OAuth untuk pihak ketiga): paling besar, kerjakan terakhir atau tunda.
 
 Halaman yang belum disambungkan **sudah disembunyikan** dari menu pengaturan saat `authEnabled`:
-`src/menu.js` → `visibleSettingItems(true)` menyisakan Profil, Log Aktivitas, Notifikasi, dan AI, sementara mode demo tetap
+`src/menu.js` → `visibleSettingItems(true)` menyisakan Profil, Riwayat Aktivitas, dan AI (Notifikasi disembunyikan karena emailnya belum ada), sementara mode demo tetap
 menampilkan ketiga belas halaman. Tesnya di `tests/unit/menu.test.js`; rute lama kini
 menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, pindahkan key-nya keluar dari `mockSettingKeys`.
 
@@ -539,17 +541,20 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
   serentak). **Aktif di hosted**: migrasi 0006 sudah diterapkan dan dibaca ulang.
 - **Tulis ulang teks dan desain** yang berasal dari Repliz (risiko 7). Halaman login sudah ditulis dan ditata
   ulang, dan halaman publik memang buatan sendiri. Yang masih berasal dari Repliz: isi `src/locales/*.json`
-  (teks halaman pengaturan) dan tata letak shell aplikasi di balik login.
-- **`helpLinks`** di `src/menu.js` masih placeholder `#...`; saat ini hanya terlihat di mode demo.
+  (sebagian teks; yang tampil untuk pengguna login di Profil, Riwayat, AI, dan menu Pengaturan sudah ditulis ulang
+  2026-12-23) dan tata letak shell aplikasi di balik login.
+- **Halaman setengah jadi disembunyikan** untuk pengguna yang login: `visibleSidebar(true)` hanya memuat halaman yang ada,
+  Pengaturan hanya Profil/Riwayat/AI, dan bagian nomor HP, paket, add-on, serta token Jawabin hanya tampil di demo.
+  Saat membangun satu halaman, tambahkan key-nya ke `builtPages` di `src/menu.js`.
+- **Bantuan**: pengguna login mendapat email dukungan, privasi, dan ketentuan (`supportLinks`); `helpLinks` hanya untuk demo.
 - **Paket dan pembayaran** (rencana langkah 5) kalau layanan ini berbayar; tanpa itu semua pengguna gratis
   dan tanpa batas.
-- **Email**: SMTP bawaan Supabase dibatasi beberapa email per jam; pasang SMTP sendiri sebelum banyak
-  pendaftar.
+- **Email (penghalang)**: dibaca 2026-12-23, SMTP kosong dan batasnya **2 email per jam** untuk konfirmasi dan reset kata sandi.
+  Pasang SMTP sendiri sebelum pendaftaran dibuka.
 
 ## Sebelum rilis ke publik
 
 - Tulis ulang teks antarmuka dan sesuaikan desain (lihat risiko nomor 7).
-- Isi `helpLinks` di `src/menu.js`; sekarang masih placeholder `#...`.
 - Lolos App Review Meta dan ubah aplikasi ke mode Live.
 - Tambahkan rate limit pada rute `/api`, halaman Kebijakan Privasi dan Syarat Layanan (diminta Meta), serta
   alur hapus data pengguna.

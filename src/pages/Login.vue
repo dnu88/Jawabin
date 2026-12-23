@@ -3,19 +3,34 @@ import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
-import { signIn, signUp, signInWithGoogle } from '../auth'
+import { requestPasswordReset, signIn, signUp, signInWithGoogle } from '../auth'
 import { showToast } from '../toast'
 
 const route = useRoute()
 const router = useRouter()
 // The Google button only appears once the provider is really configured in Supabase.
 const googleEnabled = import.meta.env.VITE_GOOGLE_LOGIN == '1'
-const state = reactive({ mode: 'login', loading: false, show: false, name: '', email: '', password: '', error: '', notice: '' })
+const state = reactive({ mode: 'login', loading: false, show: false, name: '', email: '', password: '', error: '', notice: route.query.link == 'expired' ? t('auth.linkExpired') : '' })
 
 function toggleMode() {
   state.mode = state.mode == 'login' ? 'register' : 'login'
   state.error = ''
   state.notice = ''
+}
+
+async function forgot() {
+  if (state.loading) return
+  state.notice = ''
+  state.error = state.email.trim() ? '' : t('auth.reset.needEmail')
+  if (state.error) return
+  state.loading = true
+  try {
+    await requestPasswordReset(state.email.trim())
+    state.notice = t('auth.reset.sent')
+  } catch (error) {
+    state.error = error.message
+  }
+  state.loading = false
 }
 
 async function submit() {
@@ -37,7 +52,7 @@ async function submit() {
     } else {
       await signIn(state.email.trim(), state.password)
     }
-    router.replace(String(route.query.next || '/user/setting/profile'))
+    router.replace(String(route.query.next || '/user/dashboard'))
   } catch (error) {
     state.error = error.message
   }
@@ -106,6 +121,7 @@ async function google() {
             </button>
           </label>
           <span v-if="state.mode == 'register'" class="text-xs text-base-content/60">{{ t('auth.passwordHint') }}</span>
+          <button v-else type="button" class="link text-xs self-start" @click="forgot">{{ t('auth.reset.forgot') }}</button>
         </div>
 
         <span v-if="state.error" class="text-sm text-error" role="alert">{{ state.error }}</span>

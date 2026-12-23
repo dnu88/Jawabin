@@ -35,7 +35,7 @@ const sections = computed(() =>
     ? [
         {
           title: 'Data yang kami kumpulkan',
-          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut.',
+          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut, termasuk nama pengguna Instagram pengirimnya.',
         },
         {
           title: 'Cara kami memakai data',
@@ -98,7 +98,7 @@ const sections = computed(() =>
     </div>
 
     <h1 class="mt-8 text-2xl font-semibold">{{ heading }}</h1>
-    <p class="mt-2 text-sm text-neutral-500">Diperbarui 15 November 2026 · Berlaku untuk jawabin-kc75.vercel.app</p>
+    <p class="mt-2 text-sm text-neutral-500">Diperbarui 23 Desember 2026 · Berlaku untuk jawabin-kc75.vercel.app</p>
 
     <div class="mt-6 space-y-5">
       <section v-for="section in sections" :key="section.title">

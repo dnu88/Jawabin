@@ -4,7 +4,7 @@ const { client, query } = vi.hoisted(() => {
   const query = { update: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), single: vi.fn() }
   return { query, client: { from: vi.fn(() => query), auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: vi.fn() } } }
 })
-vi.mock('../../src/supabase', () => ({ supabase: client }))
+vi.mock('../../src/supabase', () => ({ openedRecovery: false, supabase: client }))
 const { updateProfileName, user } = await import('../../src/api')
 const { session, authReady } = await import('../../src/auth')
 await authReady

@@ -1,9 +1,11 @@
 import { ref } from 'vue'
-import { supabase } from './supabase'
+import { openedRecovery, supabase } from './supabase'
 import { user } from './api'
 
 export const authEnabled = !!supabase
 export const session = ref(null)
+// True from opening a reset link until a new password is saved.
+export const recovering = ref(authEnabled && openedRecovery)
 
 async function applySession(next) {
   session.value = next
@@ -54,6 +56,7 @@ export async function signInWithGoogle() {
 
 export async function signOut() {
   unwrap(await supabase.auth.signOut())
+  recovering.value = false
   session.value = null
 }
 
@@ -67,6 +70,12 @@ export async function saveAuthenticatedName(name) {
 
 export async function updatePassword(password) {
   unwrap(await supabase.auth.updateUser({ password }))
+  recovering.value = false
+}
+
+// Supabase answers the same way whether or not the address has an account.
+export async function requestPasswordReset(email) {
+  unwrap(await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }))
 }
 
 // After the server deleted the account: drop the local session without calling Supabase again.

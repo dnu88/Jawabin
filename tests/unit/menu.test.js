@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mockSettingKeys, settingItems, visibleSettingItems } from '../../src/menu.js'
+import { mockSettingKeys, settingItems, sidebarGroups, visibleSettingItems, visibleSidebar } from '../../src/menu.js'
 
 describe('setting menu', () => {
   it('keeps every entry unique and under /user/setting/', () => {
@@ -22,10 +22,17 @@ describe('setting menu', () => {
 
   it('hides the unwired pages once a real session is active', () => {
     const visible = visibleSettingItems(true)
-    expect(visible.map((item) => item.key)).toEqual(['profile', 'activity', 'notification', 'ai'])
+    expect(visible.map((item) => item.key)).toEqual(['profile', 'activity', 'ai'])
     for (const key of mockSettingKeys) {
       expect(visible.some((item) => item.key == key), key).toBe(false)
     }
+  })
+
+  it('offers a signed-in user only sidebar pages that exist', () => {
+    const { groups, extras } = visibleSidebar(true)
+    expect(groups.flatMap((group) => group.items.map((item) => item.key))).toEqual(['dashboard', 'comment', 'conversation', 'automation', 'account'])
+    expect(extras.map((item) => item.key)).toEqual(['setting'])
+    expect(visibleSidebar(false).groups).toBe(sidebarGroups)
   })
 
   it('never hides the AI settings page, which is wired to the server', () => {

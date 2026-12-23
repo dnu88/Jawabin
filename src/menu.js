@@ -68,7 +68,25 @@ export const settingItems = [
   { key: 'connected_app', group: 'account', path: '/user/setting/connected-app', icon: 'plugin-2' },
 ]
 
-// TODO: point these at the real Jawabin help resources.
+// Pages that exist. The rest of the sidebar is a placeholder, shown only in demo mode.
+const builtPages = ['dashboard', 'comment', 'conversation', 'automation', 'account', 'setting']
+
+export function visibleSidebar(signedIn = false) {
+  if (!signedIn) return { groups: sidebarGroups, extras: sidebarExtras }
+  const built = (items) => items.filter((item) => builtPages.includes(item.key))
+  return {
+    groups: sidebarGroups.map((group) => ({ ...group, items: built(group.items) })).filter((group) => group.items.length),
+    extras: built(sidebarExtras),
+  }
+}
+
+export const supportLinks = [
+  { key: 'support', path: 'mailto:danubudiarto88@gmail.com?subject=Jawabin', icon: 'mingcute:mail-line' },
+  { key: 'privacy', path: '/privacy', icon: 'mingcute:shield-line' },
+  { key: 'terms', path: '/terms', icon: 'mingcute:document-3-line' },
+]
+
+// Demo mode only; signed-in users get supportLinks.
 export const helpLinks = [
   { key: 'tutorial', path: '#tutorial', icon: 'mingcute:book-5-line' },
   { key: 'documentation', path: '#docs', icon: 'mingcute:document-3-line' },
@@ -81,7 +99,7 @@ export const helpLinks = [
 // session is active they are hidden from the settings menu, so demo rows never
 // look like the signed-in user's own data. Demo mode keeps showing all of them.
 export const mockSettingKeys = [
-  'session', 'twofactor', 'transaction',
+  'session', 'twofactor', 'transaction', 'notification',
   'api', 'developer', 'webhook', 'tikwm', 'redeem', 'connected_app',
 ]
 

@@ -5,8 +5,9 @@ import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
 import { user } from '../api'
 import { authEnabled, signOut } from '../auth'
-import { sidebarGroups, sidebarExtras } from '../menu'
+import { visibleSidebar } from '../menu'
 
+const { groups: sidebarGroups, extras: sidebarExtras } = visibleSidebar(authEnabled)
 const route = useRoute()
 const router = useRouter()
 
