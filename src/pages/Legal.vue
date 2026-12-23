@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import Logo from '../components/Logo.vue'
 
 const route = useRoute()
 const isPrivacy = computed(() => route.name === 'privacy')
@@ -91,7 +92,7 @@ const sections = computed(() =>
   <div class="mx-auto max-w-3xl px-4 py-10">
     <div class="flex items-center justify-between gap-3">
       <RouterLink class="flex items-center gap-2" to="/">
-        <span class="grid h-9 w-9 place-items-center rounded-xl bg-neutral-900 font-bold text-white">J</span>
+        <Logo class="size-9 text-base-content" />
         <span class="text-lg font-semibold">Sosmio</span>
       </RouterLink>
       <RouterLink class="link text-sm" to="/">Kembali</RouterLink>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { authEnabled } from '../auth'
+import Logo from '../components/Logo.vue'
 
 const lang = ref(localStorage.getItem('lang') || 'id')
 const setLang = (next) => {
@@ -71,7 +72,7 @@ const text = () => copy[lang.value]
   <div class="mx-auto max-w-3xl px-4 py-10">
     <header class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <span class="grid h-9 w-9 place-items-center rounded-xl bg-neutral-900 font-bold text-white">J</span>
+        <Logo class="size-9 text-base-content" />
         <span class="text-lg font-semibold">{{ text().kicker }}</span>
       </div>
       <div class="flex items-center gap-1 text-sm">

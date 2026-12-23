@@ -15,6 +15,16 @@ hukum. Meta punya dua jalur dan pilihannya menentukan dokumen:
   usaha **terdaftar** (registrasi/izin usaha, dokumen pajak terbitan pemerintah, atau rekening koran bisnis);
   **KTP tidak ada di daftar itu**. Catatan lama yang menyebut KTP cukup adalah keliru.
 
+**Keputusan pemilik 2026-12-23:** NIB perorangan atas nama Danu Budiarto, nama usaha **Sosmio**, KBLI utama **58290**
+(KBLI 2025, Penerbitan Perangkat Lunak Lainnya). Pemilik mengurus NIB dan verifikasi Meta.
+
+Hasil baca [OSS](https://oss.go.id/id/kbli/detail/0de3375f-b492-5462-a961-8f430081803e) 2026-12-23: kode dan uraiannya cocok
+(aplikasi siap pakai buatan sendiri, termasuk AI). Ruang lingkup "Seluruh" hanya menampilkan skala **Kecil/Menengah/Besar**; skala
+Kecil berisiko Menengah Rendah dan butuh Sertifikat Standar. Skala Mikro hanya tampil pada ruang lingkup PPMSE (perdagangan
+elektronik), yang bukan kegiatan Sosmio. Pilihan untuk usaha mikro harus dipastikan ke OSS.
+
+Setelah NIB terbit: samakan nama, alamat, dan telepon di website dengan NIB.
+
 Kalau keduanya belum ada, jangan mengarang data: verifikasi yang ditolak karena data tidak cocok
 lebih lambat daripada menunggu dokumen siap.
 

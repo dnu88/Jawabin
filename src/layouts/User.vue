@@ -6,6 +6,7 @@ import { t, locale, setLocale } from '../i18n'
 import { user } from '../api'
 import { authEnabled, signOut } from '../auth'
 import { visibleSidebar } from '../menu'
+import Logo from '../components/Logo.vue'
 
 const { groups: sidebarGroups, extras: sidebarExtras } = visibleSidebar(authEnabled)
 const route = useRoute()
@@ -72,7 +73,7 @@ const tabs = [
       >
         <div class="h-14 shrink-0 flex items-center" :class="collapsed ? 'justify-center' : 'justify-between pl-5 pr-3'">
           <RouterLink to="/user/dashboard" class="flex items-center gap-2" :aria-label="collapsed ? 'Sosmio' : undefined">
-            <span class="size-6 shrink-0 rounded-bubble [--bubble-r:0.5rem] bg-base-content text-base-100 flex items-center justify-center text-xs font-bold">J</span>
+            <Logo class="size-6 shrink-0 text-base-content" />
             <span v-if="!collapsed" class="font-semibold tracking-tight">Sosmio</span>
           </RouterLink>
           <button

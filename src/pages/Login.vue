@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
 import { requestPasswordReset, signIn, signUp, signInWithGoogle } from '../auth'
 import { showToast } from '../toast'
+import Logo from '../components/Logo.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +73,7 @@ async function google() {
   <div class="w-full min-h-dvh bg-base-100 flex flex-col">
     <header class="w-full max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 py-4">
       <RouterLink to="/" class="flex items-center gap-2">
-        <span class="size-8 rounded-xl bg-base-content text-base-100 flex items-center justify-center text-sm font-bold">J</span>
+        <Logo class="size-8 text-base-content" />
         <span class="text-lg font-semibold tracking-tight">Sosmio</span>
       </RouterLink>
       <div class="flex items-center gap-1" role="group" aria-label="Language">

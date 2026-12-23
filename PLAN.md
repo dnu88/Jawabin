@@ -162,7 +162,7 @@ Belum dijalankan atau belum dinyatakan selesai:
 - Panggilan ke penyedia AI.
 - Nama pengirim DM diambil lewat `GET /{IGSID}?fields=username` setelah balasan terkirim, atau saat percakapan lama dibuka.
   **Terbukti** di production 2026-12-23. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
-- Reset kata sandi lewat email Supabase nyata: **terpakai** pemilik di `sosmio.my.id` 2026-12-23, saat masih memakai SMTP bawaan. Pengiriman lewat Resend belum terbukti.
+- Reset kata sandi lewat email Supabase nyata: **terpakai** pemilik di `sosmio.my.id` 2026-12-23, saat masih memakai SMTP bawaan. Email lewat Resend diterima pemilik di hari yang sama.
 
 ## Risiko yang perlu dicek lebih dulu
 
@@ -530,7 +530,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 | URL instruksi penghapusan data | Ada: `/data-deletion` — isi di App settings → Basic → Data deletion instructions URL |
 | Hapus data mandiri | Ada di kode: Pengaturan → Profil → Hapus akun |
 | Ikon aplikasi 1024×1024, kategori, email kontak | Pemilik |
-| Verifikasi bisnis | Pemilik; belum ada NIB, buat NIB perorangan dulu (`docs/meta-business-verification.md`) |
+| Verifikasi bisnis | Pemilik; NIB perorangan (usaha Sosmio, KBLI 58290) sedang diurus (`docs/meta-business-verification.md`) |
 | Deskripsi pemakaian tiap izin | Draf: `docs/meta-app-review.md` |
 | Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Pemilik, setelah langkah 2 berhasil |
 | Domain bersih dari peringatan browser | Bersih per 2026-12-23, pernah naik turun (langkah 1); peninjau Meta tidak akan melewati interstitial |
@@ -540,7 +540,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 - **Keputusan pemilik 2026-12-23**: rilis awal gratis; domain dibeli di Sumopod.
 - **Nama dan domain (selesai 2026-12-23)**: nama resmi **Sosmio**, domain `sosmio.my.id`. Alasan ganti: `jawabin.app` menampilkan
   produk sejenis bernama sama. Nama lama sengaja tersisa di repo, project Vercel, env tes, kunci penyimpanan demo, dan app Meta.
-- **Sisa pindah domain (pemilik)**: redirect OAuth sudah terbukti; URL legal dan nama tampilan di dashboard Meta belum dikonfirmasi.
+- **Sisa pindah domain (pemilik)**: selesai. Redirect OAuth terbukti; nama tampilan dan URL legal dikonfirmasi pemilik 2026-12-23. Tersisa: unggah ikon `public/icon-1024.png`.
 
 - **Rate limit**: ada di kode (`server/ratelimit.js`, migrasi 0006, teruji di PostgreSQL lokal termasuk request
   serentak). **Aktif di hosted**: migrasi 0006 sudah diterapkan dan dibaca ulang.
@@ -554,8 +554,8 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 - **Bantuan**: pengguna login mendapat email dukungan, privasi, dan ketentuan (`supportLinks`); `helpLinks` hanya untuk demo.
 - **Paket dan pembayaran** (rencana langkah 5) kalau layanan ini berbayar; tanpa itu semua pengguna gratis
   dan tanpa batas.
-- **Email**: Resend terpasang 2026-12-23 (30 per jam, 100 per hari di paket gratis; lihat `SETUP.md`). Selesai bila satu email
-  reset dan satu konfirmasi pendaftaran benar-benar diterima di kotak masuk.
+- **Email**: Resend terpasang 2026-12-23 (30 per jam, 100 per hari di paket gratis; lihat `SETUP.md`). Email reset
+  sudah diterima dengan pengirim Sosmio; folder tujuannya (kotak masuk/spam) dan email konfirmasi pendaftaran belum dipastikan.
 
 ## Sebelum rilis ke publik
 

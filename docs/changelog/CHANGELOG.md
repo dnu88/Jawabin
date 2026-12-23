@@ -1,10 +1,15 @@
 # Changelog
 
+## 2026-12-23 — logo Sosmio
+
+- Logo "J" diganti "S" di halaman publik, halaman masuk, halaman legal, sidebar, dan ikon tab (`src/components/Logo.vue`, `public/favicon.svg`).
+- Ikon aplikasi Meta: `public/icon-1024.png` (1024×1024). Ikon layar utama iPhone: `public/apple-touch-icon.png`.
+
 ## 2026-12-23 — email lewat Resend
 
 - Supabase mengirim email dari `noreply@sosmio.my.id` lewat Resend; batas naik dari 2 menjadi 30 email per jam.
 - Email konfirmasi dan reset kata sandi memakai bahasa Indonesia dan nama Sosmio (salinan di `supabase/email/`).
-- Belum terbukti: email nyata lewat Resend sampai di kotak masuk.
+- Email reset diterima pemilik dengan pengirim Sosmio. Folder tujuan dan email konfirmasi pendaftaran belum dipastikan.
 
 ## 2026-12-23 — nama Sosmio dan domain sendiri
 
