@@ -32,10 +32,10 @@ const validId = (value) => typeof value === 'string' && /^\d+$/.test(value)
 const bearer = (token) => ({ authorization: `Bearer ${token}` })
 export const SCOPES = 'instagram_business_basic,instagram_business_manage_comments,instagram_business_manage_messages'
 
-async function call(url, options = {}) {
+async function call(url, { timeout = 15000, ...options } = {}) {
   let response
   try {
-    response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(15000) })
+    response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeout) })
   } catch {
     // Fetch errors may include the full URL (including OAuth credentials).
     throw new HttpError(502, 'Instagram did not answer')
@@ -341,4 +341,12 @@ export async function sendMessage(account, recipientId, text) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ recipient: { id: String(recipientId) }, message: { text } }),
   })
+}
+
+// Username of someone who wrote to us. Webhooks carry only the scoped id; Meta
+// answers this lookup only for people who messaged the account first.
+export async function participantUsername(account, participantId) {
+  const token = await accountToken(account)
+  const profile = await call(`${graph(account)}/${encodeURIComponent(participantId)}?fields=username`, { headers: bearer(token), timeout: 4000 })
+  return typeof profile.username === 'string' ? profile.username : ''
 }

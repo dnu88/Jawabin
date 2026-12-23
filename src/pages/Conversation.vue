@@ -52,7 +52,7 @@ async function open(id) {
     state.chat = data.chat
     state.messages = data.messages
     const row = state.list.find((item) => item._id == id)
-    if (row) row.unread = 0
+    if (row) Object.assign(row, { unread: 0, participant: data.chat.participant })
     await scrollDown()
   } catch (error) {
     showToast(error.message, 'error')
@@ -110,7 +110,7 @@ watch(() => state.page, (page) => loadList(page))
                 <span class="text-sm font-medium truncate">{{ item.participant }}</span>
                 <span class="ml-auto shrink-0 text-[11px] text-base-content/50">{{ formatRelative(item.lastMessageAt) }}</span>
               </span>
-              <span class="text-xs text-base-content/60 truncate">{{ item.lastMessageText }}</span>
+              <span class="text-xs text-base-content/60 truncate">{{ item.lastMessageText || t('chat.attachment') }}</span>
               <span class="flex items-center gap-1 mt-0.5">
                 <span v-if="item.unread" class="badge badge-primary badge-xs">{{ item.unread }}</span>
                 <span v-if="!item.canReply" class="badge badge-ghost badge-xs">{{ t('chat.closed') }}</span>
@@ -150,7 +150,7 @@ watch(() => state.page, (page) => loadList(page))
                 class="rounded-bubble [--bubble-r:0.875rem] px-3 py-2 text-sm whitespace-pre-wrap break-words"
                 :class="message.direction == 'out' ? 'bg-primary text-primary-content' : 'bg-base-200'"
               >
-                {{ message.text || '—' }}
+                {{ message.text || t('chat.attachment') }}
               </p>
               <span class="text-[11px] text-base-content/50">
                 {{ formatTime(message.createdAt) }}

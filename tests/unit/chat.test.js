@@ -118,9 +118,9 @@ vi.mock('@supabase/supabase-js', () => {
 })
 
 vi.mock('../../server/ai.js', () => ({ generate: vi.fn(), loadSettings: vi.fn(), logUsage: vi.fn() }))
-vi.mock('../../server/instagram.js', () => ({ sendMessage: vi.fn() }))
+vi.mock('../../server/instagram.js', () => ({ sendMessage: vi.fn(), participantUsername: vi.fn() }))
 
-const { sendMessage } = await import('../../server/instagram.js')
+const { participantUsername, sendMessage } = await import('../../server/instagram.js')
 const { generate, loadSettings, logUsage } = await import('../../server/ai.js')
 const { WINDOW_MS, MAX_TEXT_BYTES, textBytes, receiveMessage, windowOpen } = await import('../../server/chat.js')
 const { getChat, listChats, sendChatMessage } = await import('../../server/routes/chats.js')
@@ -199,6 +199,27 @@ describe('receiveMessage', () => {
     await receiveMessage(account, inbound({ message: { mid: 'mid-2', text: 'COD ke Bali?' } }))
     expect(state.chats).toHaveLength(1)
     expect(state.chats[0].unread).toBe(2)
+  })
+
+  it('names the sender once, after the reply went out', async () => {
+    state.rules = [keywordRule()]
+    participantUsername.mockImplementation(async () => {
+      expect(sendMessage).toHaveBeenCalledTimes(1)
+      return 'rina.pembeli'
+    })
+    await receiveMessage(account, inbound())
+    expect(state.chats[0].participant_username).toBe('rina.pembeli')
+    await receiveMessage(account, inbound({ message: { mid: 'mid-2', text: 'halo' } }))
+    expect(participantUsername).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the message and the reply when the name lookup fails', async () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    state.rules = [keywordRule()]
+    participantUsername.mockRejectedValue(new Error('User consent is required'))
+    expect((await receiveMessage(account, inbound())).replied).toBe(true)
+    expect(state.messages).toHaveLength(2)
+    spy.mockRestore()
   })
 
   it('ignores a delivery Meta sent twice', async () => {
@@ -358,6 +379,14 @@ describe('chat routes', () => {
     expect(body.messages.map((message) => message.text)).toEqual(['pertama', 'kedua'])
     expect(body.chat.unread).toBe(0)
     expect(state.chats[0].unread).toBe(0)
+  })
+
+  it('fills in a missing name when an older conversation is opened', async () => {
+    seedChat()
+    participantUsername.mockResolvedValue('rina.pembeli')
+    const body = await (await getChat(user, {}, null, 'chat-1')).json()
+    expect(body.chat.participant).toBe('rina.pembeli')
+    expect(state.chats[0].participant_username).toBe('rina.pembeli')
   })
 
   it('rejects an empty message', async () => {

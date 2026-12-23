@@ -1,7 +1,7 @@
 import { HttpError, json, pageParams, paged } from '../http.js'
 import { db, check } from '../db.js'
 import { sendMessage } from '../instagram.js'
-import { MAX_TEXT_BYTES, textBytes, windowOpen } from '../chat.js'
+import { MAX_TEXT_BYTES, nameChat, textBytes, windowOpen } from '../chat.js'
 
 const chatDoc = (row) => ({
   _id: row.id,
@@ -47,7 +47,8 @@ export async function listChats(user, _body, url) {
 
 // The thread plus the conversation header. Reading it clears the unread badge.
 export async function getChat(user, _body, _url, id) {
-  const chat = await ownChat(user, id)
+  const row = await ownChat(user, id)
+  const chat = await nameChat(row.accounts, row)
   const rows = check(
     await db().from('messages').select('*').eq('user_id', user.id).eq('chat_id', id).order('created_at', { ascending: false }).limit(100),
   )

@@ -2,7 +2,7 @@ import { HttpError } from './http.js'
 import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
 import { matchRule } from './autoreply.js'
-import { sendMessage } from './instagram.js'
+import { participantUsername, sendMessage } from './instagram.js'
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000
 // Meta: "Message text must be UTF-8 and be a 1000 bytes or less" — bytes, not characters.
@@ -38,6 +38,21 @@ async function insertMessage(row) {
 
 async function bumpChat(chatId, values) {
   check(await db().from('chats').update(values).eq('id', chatId))
+}
+
+// Fills in the sender's username once. Purely cosmetic, so a failed lookup is
+// logged and the conversation keeps showing the id until the next try.
+export async function nameChat(account, chat) {
+  if (chat.participant_username) return chat
+  try {
+    const username = await participantUsername(account, chat.participant_id || chat.platform_chat_id)
+    if (!username) return chat
+    await bumpChat(chat.id, { participant_username: username })
+    return { ...chat, participant_username: username }
+  } catch (error) {
+    console.warn('participant lookup failed', error.message)
+    return chat
+  }
 }
 
 // Stores an inbound DM and lets the chat rules answer it. Storage errors are
@@ -94,7 +109,8 @@ export async function receiveMessage(account, value) {
     // Read-modify-write on purpose: one writer per chat in practice, and a counter
     // is enough for the badge. A wrong count is cosmetic, a lost message is not.
     await bumpChat(chat.id, { unread: (chat.unread || 0) + 1 })
-    return { chat, replied: text ? await autoReplyChat(account, chat, { text, mid }) : false }
+    const replied = text ? await autoReplyChat(account, chat, { text, mid }) : false
+    return { chat: await nameChat(account, chat), replied } // after the reply, so it is never delayed
   } catch (error) {
     console.error('message reply failed', error.message)
     return { chat, replied: false }
