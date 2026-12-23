@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | `instagram_basic` | Identify the connected professional account on Account Integration and match incoming events to it. | Account check recorded a username, the expected app ID and a subscription to `comments,messages`. This is configuration evidence, not proof of message delivery. |
 | `instagram_manage_comments` | Show comments on the connected account's media and let the operator reply as that account. | **Real:** on 2026-11-16, delivery 6 (`comment:stored`, HTTP 200) persisted a comment from another account. A manual reply through Jawabin set it to `resolved` without error; the reply was visible on Instagram. This does not demonstrate an automatic reply. |
-| `instagram_manage_messages` | Show inbound DMs in Conversations and respond within the messaging window, manually or by an operator's rule. | **Synthetic only:** a signed fixture created a conversation, stored the message and triggered a keyword reply attempt. Graph rejected the fictitious recipient (`100/2534014`); the fixture was removed. No real inbound DM or successful DM reply is documented. |
+| `instagram_manage_messages` | Show inbound DMs in Conversations and respond within the messaging window, manually or by an operator's rule. | **Real:** on 2026-12-23, delivery 22 (`message:stored`, HTTP 200) persisted a DM from another account. A keyword rule replied about four seconds later without an API error, and the owner confirmed the test worked. A manual DM reply is not yet documented. |
 
-Reviewer note: *We have verified real comment delivery and a manual reply. During our DM test we did not observe a real incoming message at the webhook. The signed fixture tested application handling, not Instagram delivery. We have not established the cause.* Do not present Advanced Access as a proven fix.
+Reviewer note: *We have verified real comment delivery with a manual reply, and real direct message delivery with a keyword-rule reply.* Internal: DMs did not arrive in November and the cause was never established; the tester status of the December sender is not recorded.
 
 ## Owner checklist before review
 

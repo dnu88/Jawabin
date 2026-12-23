@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — DM nyata terbukti (dokumentasi)
+
+- DM dari akun lain masuk lewat webhook Meta dan dibalas aturan kata kunci; pemilik mengonfirmasi hasilnya.
+- Akun dihubungkan ulang tanpa Putuskan: token sampai 2027-02-21, id akun dan aturan tetap.
+- Temuan: nama pengirim DM tidak pernah diisi, sehingga Percakapan menampilkan ID angka. Belum diperbaiki.
+
 ## 2026-12-23 — peringatan masa berlaku akses Instagram
 
 - Halaman Akun menampilkan tanggal akses habis, memperingatkan mulai 14 hari sebelumnya, dan menyediakan

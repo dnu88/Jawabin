@@ -1,6 +1,6 @@
 # Jawabin — kondisi sekarang dan rencana lanjutan
 
-Status rilis: komentar dan balasan manual terbukti di Instagram; DM nyata dan balasan DM belum terbukti. Hasil probe HTTP tidak menggantikan verifikasi browser, akun reviewer, atau persetujuan Meta. Lihat `docs/meta-app-review.md`. Sembilan halaman pengaturan demo kini tidak tersedia lewat URL langsung di mode Supabase; ini bukan implementasi 2FA atau sesi produksi.
+Status rilis: komentar masuk, balasan komentar manual, DM masuk, dan balasan DM otomatis (kata kunci) terbukti di Instagram. Balasan DM manual, balasan komentar otomatis, dan AI belum. Hasil probe HTTP tidak menggantikan verifikasi browser, akun reviewer, atau persetujuan Meta. Lihat `docs/meta-app-review.md`. Sembilan halaman pengaturan demo kini tidak tersedia lewat URL langsung di mode Supabase; ini bukan implementasi 2FA atau sesi produksi.
 
 Dokumen serah-terima untuk siapa pun (orang atau agen) yang meneruskan proyek ini.
 Langkah setting platform ada di [`SETUP.md`](SETUP.md); dokumen ini tidak mengulangnya.
@@ -15,12 +15,11 @@ Tampilan dan teksnya direkonstruksi dari bundle publik Repliz (`repliz.com`), de
 Alur inti sudah ditulis ujung ke ujung: **login → hubungkan Instagram → komentar masuk → dibalas aturan atau AI**.
 Onboarding hosted Supabase + Vercel **sudah diverifikasi** (signup, konfirmasi email, login,
 API profil/dashboard/chats), begitu juga OAuth Unified Login dan langganan webhook. Komentar nyata masuk dan balasan manual
-**terbukti** (2026-11-16). DM nyata, balasan komentar otomatis, dan penyedia AI **belum terbukti pada layanan nyata**.
+**terbukti** (2026-11-16); DM nyata masuk dan dibalas aturan kata kunci **terbukti** (2026-12-23). Balasan DM manual,
+balasan komentar otomatis, dan penyedia AI **belum terbukti pada layanan nyata**.
 
-**Tenggat: token Instagram `@danubudiarto` tercatat habis pertengahan Januari 2027** (audit mencatat 14 Januari,
-catatan reconnect 15 Januari; tanggal pasti ada di halaman Akun). Token Unified tidak diperpanjang otomatis.
-Pemilik membuka Integrasi Akun → **Hubungkan Instagram** sebelum tanggal itu, **tanpa** menekan Putuskan.
-Selesai bila halaman Akun menampilkan tanggal baru dan aturan lama masih ada.
+**Tenggat: token Instagram `@danubudiarto` habis 2027-02-21.** Dihubungkan ulang 2026-12-23 tanpa Putuskan: id akun
+dan aturan tetap. Token Unified tidak diperpanjang otomatis; ulangi lewat Integrasi Akun sebelum tanggal itu.
 Status rinci: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login-migration.md).
 
 ### Gate Unified Login (pembaruan onboarding)
@@ -33,8 +32,8 @@ Status rinci: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login
 | Meta eksternal | App **Published** (bukan Unpublished lagi); ikon, URL privasi/ketentuan/penghapusan data, dan kategori sudah diisi; `danubudiarto` dan `trasistydevi` terdaftar tester; tes webhook dari dashboard Meta masuk ke Vercel dan dijawab 200 |
 | Kode Unified + migrasi 0005 | Rilis; unit, SQL, build, e2e, integrasi lolos (lihat audit) |
 | OAuth + subscription | **Lolos** — `@danubudiarto` tersambung sebagai `unified_login`; langganan app `active: true` untuk `comments,messages` |
-| Inbound nyata | **Komentar masuk** (2026-11-16, tersimpan dan dibalas manual). **DM belum**: 0 delivery dari akun uji, penyebab belum dipastikan. Baca `webhook_deliveries`: tidak ada baris = tidak ada event yang tercatat; ada baris = lihat `detail` |
-| Outbound nyata | Balasan komentar manual terbukti; balasan DM dan balasan otomatis belum |
+| Inbound nyata | **Komentar masuk** (2026-11-16) dan **DM masuk** (5 pesan tersimpan 9–17 Desember, lalu uji "halo" 2026-12-23). Penyebab DM tidak masuk pada November tidak diketahui |
+| Outbound nyata | Balasan komentar manual dan balasan DM oleh aturan kata kunci terbukti; balasan DM manual dan balasan komentar otomatis belum |
 | AI nyata, App Review | Belum dijalankan; perlu izin baru dari pemilik |
 
 Selesai bila: regression legacy dan Unified hijau, tes migrasi/ownership disetujui,
@@ -158,9 +157,10 @@ penyimpanan notifikasi, atau event Log Aktivitas.
 
 Belum dijalankan atau belum dinyatakan selesai:
 
-- DM nyata yang masuk, pengiriman DM, dan balasan komentar otomatis ke **API Meta sungguhan**
-  (OAuth, langganan webhook, komentar masuk, dan balasan komentar manual sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
+- Balasan DM manual dan balasan komentar otomatis ke **API Meta sungguhan**
+  (OAuth, langganan webhook, komentar dan DM masuk, balasan komentar manual, dan balasan DM kata kunci sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
 - Panggilan ke penyedia AI.
+- Nama pengirim DM: `participant_username` tidak pernah diisi, jadi Percakapan menampilkan ID angka (5 dari 5 chat, 2026-12-23).
 
 ## Risiko yang perlu dicek lebih dulu
 
@@ -510,7 +510,8 @@ Rincian dan langkah pemilik: [`docs/audit/safe-browsing-remediation.md`](docs/au
 ### 2. Buktikan alur nyata dengan akun tester (pemilik + persetujuan per aksi)
 
 - Inbound: komentar dan DM nyata dari akun Instagram lain masuk ke halaman Komentar dan Percakapan.
-- Outbound: satu balasan manual, satu balasan aturan kata kunci, satu balasan AI. Tiap pengiriman adalah
+  **Terpenuhi** (komentar 2026-11-16, DM 2026-12-23).
+- Outbound: komentar manual dan DM kata kunci **terpenuhi**; sisanya DM manual, komentar otomatis, dan satu balasan AI. Tiap pengiriman adalah
   konten publik atas nama akun pemilik; minta persetujuan eksplisit sebelum mengaktifkan aturan.
 - Pengaturan AI: simpan satu key nyata dan pastikan request uji tercatat.
 - Hapus akun: coba **Pengaturan → Profil → Hapus akun** dengan akun percobaan, lalu pastikan barisnya

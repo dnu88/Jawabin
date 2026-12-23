@@ -90,7 +90,7 @@ Konfigurasi eksternal sudah dibaca ulang:
 - Redirect tepat: `https://jawabin-kc75.vercel.app/api/instagram/callback` tersimpan.
 
 OAuth Unified `@danubudiarto` dan langganan webhook app sudah lolos (lihat audit);
-komentar/DM nyata yang masuk belum terbukti.
+komentar dan DM nyata yang masuk sudah terbukti (2026-11-16 dan 2026-12-23).
 Kontrak implementasi Unified: Facebook dialog OAuth (`client_id`, `config_id`,
 `redirect_uri`, `response_type=code`, state bertanda tangan), Graph Facebook v27.0,
 pertukaran `/oauth/access_token`, `/me?fields=client_business_id` (bukan ID Instagram),
