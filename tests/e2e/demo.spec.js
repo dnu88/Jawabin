@@ -138,6 +138,35 @@ test.describe('demo mode', () => {
     await expect(page.getByPlaceholder(/tulis pesan|write a message/i)).toBeDisabled()
   })
 
+  for (const [name, days, message] of [
+    ['far from expiry', 45, /akses berlaku sampai/i],
+    ['about to expire', 5, /akses habis .+5 hari lagi/i],
+    ['expired', -2, /akses habis sejak .+balasan tidak terkirim/i],
+  ]) {
+    test(`the account page explains an Instagram connection ${name}`, async ({ page }) => {
+      const errors = watchConsole(page)
+      await page.setViewportSize({ width: 390, height: 844 })
+      // Demo data reaches localStorage only after the first save.
+      await page.goto('/user/setting/profile')
+      await page.getByLabel(/nama tampilan/i).fill('Toko Lokal')
+      await page.getByRole('button', { name: /simpan nama/i }).click()
+      await page.waitForFunction(() => Object.values(localStorage).some((value) => value.includes('"accounts"')))
+      await page.evaluate((offset) => {
+        const key = Object.keys(localStorage).find((item) => localStorage.getItem(item).includes('"accounts"'))
+        const saved = JSON.parse(localStorage.getItem(key))
+        saved.accounts[0].tokenExpiresAt = new Date(Date.now() + offset * 86400000).toISOString()
+        localStorage.setItem(key, JSON.stringify(saved))
+      }, days)
+      await page.goto('/user/account')
+      await expect(page.getByText(message)).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Hubungkan ulang' })).toHaveCount(days > 14 ? 0 : 1)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow).toBeLessThanOrEqual(1)
+      await page.screenshot({ path: `test-results/account-${days}.png` })
+      expect(errors).toEqual([])
+    })
+  }
+
   test('no horizontal scroll on a phone-sized viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     for (const route of ['/user/comment', '/user/setting/ai', '/user/account']) {

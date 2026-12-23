@@ -29,6 +29,11 @@ const messages = {
       note: 'Only Instagram professional accounts (Business or Creator) can be connected.',
       empty: { title: 'No accounts yet', message: 'Connect an Instagram account to start receiving its comments here.' },
       since: 'Connected {time}', remove: 'Disconnect',
+      token: {
+        ok: 'Access valid until {date}', soon: 'Access ends {date} ({days} day left). | Access ends {date} ({days} days left).',
+        expired: 'Access expired on {date}. Replies are not being sent.',
+        reconnect: 'Reconnect', keep: 'No need to disconnect first; your rules are kept.',
+      },
       alert: { title: 'Disconnect this account?', message: 'Comments from @{name} stop coming in, its stored comments are deleted, and the automation rules written for it are removed.' },
       toast: { connected: '@{name} connected', removed: 'Account disconnected' },
       webhook: {
@@ -122,6 +127,11 @@ const messages = {
       note: 'Hanya akun Instagram profesional (Bisnis atau Kreator) yang bisa dihubungkan.',
       empty: { title: 'Belum ada akun', message: 'Hubungkan akun Instagram supaya komentarnya mulai masuk ke sini.' },
       since: 'Terhubung {time}', remove: 'Putuskan',
+      token: {
+        ok: 'Akses berlaku sampai {date}', soon: 'Akses habis {date} ({days} hari lagi).',
+        expired: 'Akses habis sejak {date}. Balasan tidak terkirim.',
+        reconnect: 'Hubungkan ulang', keep: 'Tidak perlu diputuskan dulu; aturanmu tetap tersimpan.',
+      },
       alert: { title: 'Putuskan akun ini?', message: 'Komentar dari @{name} berhenti masuk, komentar yang tersimpan ikut dihapus, dan aturan otomatis untuk akun ini ikut terhapus.' },
       toast: { connected: '@{name} terhubung', removed: 'Akun diputuskan' },
       webhook: {

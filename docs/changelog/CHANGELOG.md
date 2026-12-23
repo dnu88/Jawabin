@@ -1,6 +1,17 @@
 # Changelog
 
-## Belum dirilis — diagnostik webhook
+## 2026-12-23 — peringatan masa berlaku akses Instagram
+
+- Halaman Akun menampilkan tanggal akses habis, memperingatkan mulai 14 hari sebelumnya, dan menyediakan
+  **Hubungkan ulang**. Reconnect tanpa Putuskan mempertahankan id akun dan aturan (`on conflict do update`, migrasi 0005).
+- `GET /api/accounts` menambah `tokenAutoRenews`, supaya token legacy yang memperpanjang diri tidak memicu peringatan
+  palsu. Tidak ada migrasi, dan token tetap tidak dikirim ke browser.
+- Peringatan hanya muncul di halaman Akun; belum ada email atau notifikasi.
+- `PLAN.md` disamakan dengan bukti terbaru: komentar nyata terbukti, DM belum, Safe Browsing bersih tetapi naik turun.
+- Verifikasi: 245 unit dan 36 e2e lolos (termasuk tiga status token di layar 390px), build sukses.
+  Reconnect nyata ke Meta belum diuji ulang. Repo tidak memiliki `CLAUDE.md`; konvensi dicatat di `PLAN.md`.
+
+## Dirilis di `fc5158a` — diagnostik webhook
 
 Log runtime kini menandai saat handler menerima permintaan, sebelum membaca body. Kegagalan menulis hasil audit dilaporkan tanpa rincian database; tidak ada baris tambahan, perubahan status HTTP, atau perubahan parser DM.
 

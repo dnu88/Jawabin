@@ -52,7 +52,8 @@ publishing/ads yang diperlukan dalam lingkup ini. Business target bukan indo.exp
   `/me?fields=client_business_id`, discovery `/me/assigned_instagram_accounts`
   berhalaman lalu profil per ID Instagram. `/me` bukan akun Instagram.
 - SUAT disimpan terenkripsi, expiry dari respons; tidak ditukar/refresh dengan grant
-  Instagram legacy. Expiry memerlukan reconnect, bukan janji auto-refresh.
+  Instagram legacy. Expiry memerlukan reconnect, bukan janji auto-refresh. Halaman Akun
+  memperingatkan mulai 14 hari sebelum habis (`src/tokenexpiry.js`).
 - Unified DM `POST /IG_ID/messages`; subscription `/IG_ID/subscribed_apps` untuk
   `comments,messages` dengan readback app ID dan field. Legacy mempertahankan host,
   credentials, scopes dan lifecycle sendiri.
@@ -79,7 +80,7 @@ publishing/ads yang diperlukan dalam lingkup ini. Business target bukan indo.exp
 | Subscription + webhook config/readback | **PASS (konfigurasi)** — `META_VERIFY_TOKEN` dipasang; uji endpoint: token benar → 200 + challenge, token salah → 403. Langganan app dibuat lewat Graph `POST /{app-id}/subscriptions` (`object=instagram`, callback `…/api/webhook/meta`, fields `comments,messages`) dan readback mengonfirmasi `active: true` dengan field yang sama. Langganan per akun dilakukan saat connect |
 | Hosted 0006 (rate limit) | **PASS** — diterapkan dalam satu transaksi dengan readback; dibaca ulang read-only 2026-11-16: `public.rate_limits` dan `hit_rate_limit` ada |
 | Webhook retry saat gagal simpan | **PASS unit** — gagal simpan komentar/DM → 500 setelah sisa batch diproses; gagal setelah tersimpan → log + 200 (tidak ada balasan ganda saat retry) |
-| Real inbound comments/DM | **FAIL / belum terbukti** — komentar dan DM dari `trasistydevi` (tester) sebelum dan sesudah app dipublikasikan tidak sampai: DB 0 komentar/chat/pesan, log Vercel `/api/webhook/meta` tanpa request dari Meta. Tes webhook dari dashboard Meta sampai dan dijawab 200, jadi jalur Meta→Vercel→handler hidup. Penyebab belum diketahui; lihat PLAN.md "Serah-terima terakhir" |
+| Real inbound comments/DM | **Komentar PASS, DM belum terbukti** — pembaruan 2026-11-16: komentar nyata tersimpan dan dibalas manual (lihat PLAN.md "Lanjutan 2026-11-16"). Catatan awal: komentar dan DM dari `trasistydevi` (tester) sebelum dan sesudah app dipublikasikan tidak sampai: DB 0 komentar/chat/pesan, log Vercel `/api/webhook/meta` tanpa request dari Meta. Tes webhook dari dashboard Meta sampai dan dijawab 200, jadi jalur Meta→Vercel→handler hidup. Penyebab belum diketahui; lihat PLAN.md "Serah-terima terakhir" |
 | Real outbound / AI / Live / App Review | **Di luar izin saat ini** — membalas komentar/DM mengirim konten publik, butuh persetujuan eksplisit per aksi |
 
 Dokumentasi Meta tentang testing Standard/role dan syarat Live/Advanced untuk webhook

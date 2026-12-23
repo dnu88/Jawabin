@@ -3,10 +3,11 @@ import { onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
-import { t, formatRelative, formatDate } from '../i18n'
+import { t, formatRelative, formatDate, formatDay } from '../i18n'
 import { getAccounts, getAccountsHealth, removeAccount, getInstagramAuthorizeUrl } from '../api'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
+import { tokenExpiry } from '../tokenexpiry'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,7 +16,7 @@ const state = reactive({ loading: true, connecting: false, checking: false, docs
 async function load() {
   state.loading = true
   try {
-    state.docs = await getAccounts()
+    state.docs = (await getAccounts()).map((doc) => ({ ...doc, expiry: tokenExpiry(doc) }))
   } catch (error) {
     showToast(error.message, 'error')
   }
@@ -101,7 +102,15 @@ onMounted(() => {
             <template v-if="doc.name">{{ doc.name }} · </template>
             <span :title="formatDate(doc.createdAt)">{{ t('account.since', { time: formatRelative(doc.createdAt) }) }}</span>
           </div>
-          <div v-if="state.health[doc._id]" class="text-xs line-clamp-2">
+          <div v-if="doc.expiry?.level == 'ok'" class="text-xs text-base-content/60">
+            {{ t('account.token.ok', { date: formatDay(doc.tokenExpiresAt) }) }}
+          </div>
+          <div v-else-if="doc.expiry" role="alert" class="text-xs" :class="doc.expiry.level == 'expired' ? 'text-error' : 'text-warning'">
+            {{ t(`account.token.${doc.expiry.level}`, { date: formatDay(doc.tokenExpiresAt), days: doc.expiry.days }, doc.expiry.days) }}
+            <button class="link font-medium" :disabled="state.connecting" @click="connect">{{ t('account.token.reconnect') }}</button>
+            <span class="block text-base-content/60">{{ t('account.token.keep') }}</span>
+          </div>
+          <div v-if="state.health[doc._id] && doc.expiry?.level != 'expired'" class="text-xs line-clamp-2">
             <span v-if="state.health[doc._id].error" class="text-error">
               {{ t('account.webhook.failed', { message: state.health[doc._id].error }) }}
             </span>
@@ -116,7 +125,7 @@ onMounted(() => {
           </div>
         </div>
         <button
-          v-if="state.health[doc._id] && (state.health[doc._id].error || !state.health[doc._id].subscribed)"
+          v-if="doc.expiry?.level != 'expired' && state.health[doc._id] && (state.health[doc._id].error || !state.health[doc._id].subscribed)"
           class="btn btn-sm max-sm:btn-square shrink-0"
           :disabled="state.checking"
           :title="t('account.webhook.check')"
