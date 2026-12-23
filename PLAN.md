@@ -5,7 +5,7 @@ Status rilis: komentar dan balasan manual terbukti di Instagram; DM nyata dan ba
 Dokumen serah-terima untuk siapa pun (orang atau agen) yang meneruskan proyek ini.
 Langkah setting platform ada di [`SETUP.md`](SETUP.md); dokumen ini tidak mengulangnya.
 
-Diagnostik webhook (lokal, belum dirilis): log masuk handler dipisahkan dari hasil di `webhook_deliveries`. Selesai untuk DM nyata bila pengiriman dari akun lain dapat dicocokkan dengan hasil penyimpanan pesan, bukan hanya log masuk. Lihat [audit](docs/audit/unified-login-migration.md#webhook-handler-receipt).
+Diagnostik webhook (dirilis di `fc5158a`): log masuk handler dipisahkan dari hasil di `webhook_deliveries`. Selesai untuk DM nyata bila pengiriman dari akun lain dapat dicocokkan dengan hasil penyimpanan pesan, bukan hanya log masuk. Lihat [audit](docs/audit/unified-login-migration.md#webhook-handler-receipt).
 
 ## Ringkasan
 
@@ -14,8 +14,13 @@ Tampilan dan teksnya direkonstruksi dari bundle publik Repliz (`repliz.com`), de
 
 Alur inti sudah ditulis ujung ke ujung: **login → hubungkan Instagram → komentar masuk → dibalas aturan atau AI**.
 Onboarding hosted Supabase + Vercel **sudah diverifikasi** (signup, konfirmasi email, login,
-API profil/dashboard/chats), begitu juga OAuth Unified Login dan langganan webhook. Komentar/DM nyata
-yang masuk, balasan keluar, dan penyedia AI **belum terbukti pada layanan nyata**.
+API profil/dashboard/chats), begitu juga OAuth Unified Login dan langganan webhook. Komentar nyata masuk dan balasan manual
+**terbukti** (2026-11-16). DM nyata, balasan komentar otomatis, dan penyedia AI **belum terbukti pada layanan nyata**.
+
+**Tenggat: token Instagram `@danubudiarto` tercatat habis pertengahan Januari 2027** (audit mencatat 14 Januari,
+catatan reconnect 15 Januari; tanggal pasti ada di halaman Akun). Token Unified tidak diperpanjang otomatis.
+Pemilik membuka Integrasi Akun → **Hubungkan Instagram** sebelum tanggal itu, **tanpa** menekan Putuskan.
+Selesai bila halaman Akun menampilkan tanggal baru dan aturan lama masih ada.
 Status rinci: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login-migration.md).
 
 ### Gate Unified Login (pembaruan onboarding)
@@ -24,12 +29,13 @@ Status rinci: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login
 | --- | --- |
 | Hosted Supabase 0001–0005 | Diterapkan; readback katalog 2026-11-15: kolom Unified ada, RPC hanya `service_role`, RLS aktif di 9 tabel |
 | Hosted Supabase 0006 (rate limit) + 0007 (jejak webhook) | **Diterapkan** (satu transaksi + readback). Readback ulang 2026-11-16: tabel `rate_limits`, fungsi `hit_rate_limit`, dan `webhook_deliveries` (RLS aktif, 0 policy) ada |
-| Hosted Vercel + Auth | Deployment commit `451643c` READY dan CI hijau; `/api/health` `{"ok":true}`; chats anonim 401; webhook tanpa tanda tangan 401 |
+| Hosted Vercel + Auth | Dicek 2026-12-23: commit `fc5158a` terpasang dan CI hijau. Saat onboarding: `/api/health` `{"ok":true}`; chats anonim 401; webhook tanpa tanda tangan 401 |
 | Meta eksternal | App **Published** (bukan Unpublished lagi); ikon, URL privasi/ketentuan/penghapusan data, dan kategori sudah diisi; `danubudiarto` dan `trasistydevi` terdaftar tester; tes webhook dari dashboard Meta masuk ke Vercel dan dijawab 200 |
 | Kode Unified + migrasi 0005 | Rilis; unit, SQL, build, e2e, integrasi lolos (lihat audit) |
 | OAuth + subscription | **Lolos** — `@danubudiarto` tersambung sebagai `unified_login`; langganan app `active: true` untuk `comments,messages` |
-| Inbound komentar/DM nyata | **Belum masuk** — komentar dan DM dari `trasistydevi` (sebelum dan sesudah publish) tidak sampai: database 0 komentar/chat/pesan. Sejak 0007 setiap POST Meta tercatat di `webhook_deliveries`, jadi pengiriman berikutnya bisa dibedakan: tidak ada baris = Meta tidak mengirim; ada baris = kami yang menolak. Lihat "Serah-terima terakhir" di bawah |
-| Outbound/AI nyata, Live/App Review | **Tidak diizinkan dalam lingkup sekarang** |
+| Inbound nyata | **Komentar masuk** (2026-11-16, tersimpan dan dibalas manual). **DM belum**: 0 delivery dari akun uji, penyebab belum dipastikan. Baca `webhook_deliveries`: tidak ada baris = tidak ada event yang tercatat; ada baris = lihat `detail` |
+| Outbound nyata | Balasan komentar manual terbukti; balasan DM dan balasan otomatis belum |
+| AI nyata, App Review | Belum dijalankan; perlu izin baru dari pemilik |
 
 Selesai bila: regression legacy dan Unified hijau, tes migrasi/ownership disetujui,
 0005 diterapkan dan dibaca ulang, deployment baru diverifikasi (semua sudah terpenuhi); OAuth,
@@ -116,7 +122,7 @@ Sudah diuji (Playwright + skrip Node, dijalankan manual; **sekarang sudah ada di
 Tes otomatis di repo (sejak langkah 1 di bawah):
 
 ```
-npm test                 # Vitest unit (205 tes per 2026-11-15)
+npm test                 # Vitest unit (245 tes per 2026-12-23)
 npm run test:e2e         # Playwright demo tanpa kredensial
 npm run test:integration # Supabase lokal + stub Graph (butuh Docker/env)
 ```
@@ -152,8 +158,8 @@ penyimpanan notifikasi, atau event Log Aktivitas.
 
 Belum dijalankan atau belum dinyatakan selesai:
 
-- Komentar/DM nyata yang masuk, balas komentar, dan pengiriman DM ke **API Meta sungguhan**
-  (OAuth dan langganan webhook sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
+- DM nyata yang masuk, pengiriman DM, dan balasan komentar otomatis ke **API Meta sungguhan**
+  (OAuth, langganan webhook, komentar masuk, dan balasan komentar manual sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
 - Panggilan ke penyedia AI.
 
 ## Risiko yang perlu dicek lebih dulu
@@ -231,6 +237,8 @@ Belum dijalankan atau belum dinyatakan selesai:
 - **Rute baru**: tambah satu baris di array `routes` di `api/index.js`. Tetap satu function (batas paket gratis Vercel).
   Untuk rute yang mengubah data, isi elemen keempat `[modul, aksi]` supaya tercatat di Log Aktivitas;
   pakai pasangan yang punya kunci `activity.event.<modul>_<aksi>` di `src/locales/*.json`.
+- **Masa berlaku token**: `src/tokenexpiry.js` menentukan peringatan di halaman Akun (14 hari). Token Unified
+  perlu dihubungkan ulang; token legacy (`tokenAutoRenews`) hanya diperingatkan bila sudah habis.
 - **Teks**: jangan tulis teks langsung di template. Tambahkan kunci di `src/i18n.js` (ID dan EN) lalu pakai `t()`.
 - **Data tiruan**: kalau bentuk `seed()` di `src/api.js` berubah, naikkan `VERSION` supaya `localStorage` lama dibuang.
 - **Gaya tampilan**: pakai `Page` dan `Section`, kelas `rounded-bubble [--bubble-r:…]`, tombol `btn btn-sm`.
@@ -327,8 +335,8 @@ Urutan menurut manfaat:
 
 Halaman yang belum disambungkan **sudah disembunyikan** dari menu pengaturan saat `authEnabled`:
 `src/menu.js` → `visibleSettingItems(true)` menyisakan Profil, Log Aktivitas, Notifikasi, dan AI, sementara mode demo tetap
-menampilkan ketiga belas halaman. Tesnya di `tests/unit/menu.test.js`; rute lama masih bisa dibuka
-langsung, jadi saat menyambungkan satu halaman, pindahkan key-nya keluar dari `mockSettingKeys`.
+menampilkan ketiga belas halaman. Tesnya di `tests/unit/menu.test.js`; rute lama kini
+menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, pindahkan key-nya keluar dari `mockSettingKeys`.
 
 ### 5. Paket dan pembayaran
 
@@ -343,6 +351,8 @@ Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), K
 Kontak, Akun Operator, Laporan, Template Automasi, Asisten AI, Riset, Affiliate.
 
 ## Serah-terima terakhir (2026-11-16)
+
+> Catatan historis. Bagian "Lanjutan" di bawahnya lebih baru, dan status terkini ada di Ringkasan.
 
 Titik berhenti agen sebelumnya, supaya agen atau orang berikutnya tidak mengulang pekerjaan.
 
@@ -420,8 +430,8 @@ Titik berhenti agen sebelumnya, supaya agen atau orang berikutnya tidak mengulan
 - **Setelah akun diganti ke Bisnis dan dihubungkan ulang** (akun baru `a61d4b58…`, token sampai
   2027-01-15, langganan terverifikasi `comments,messages`), DM dari `trasistydevi` **tetap 0 delivery**.
   Diagnosa di sisi server selesai: kode, langganan app, langganan akun, callback, dan tipe akun
-  semuanya benar. Yang tersisa hanya kewenangan pengiriman Meta — Standard Access → Advanced Access
-  lewat App Review. Itu keputusan Meta, bukan pekerjaan repo.
+  semuanya benar. Dugaan yang tersisa adalah kewenangan pengiriman Meta (peran pengirim atau Advanced Access),
+  tetapi penyebabnya **belum terbukti**; jangan menganggap App Review pasti memperbaikinya.
 - Catatan perilaku produk (dibuktikan dari `activities`): id akun berubah karena pemilik menekan
   **Putuskan** lebih dulu — delete itu menghapus baris akun dan **aturan yang terikat ikut hilang**
   lewat cascade. RPC connect sendiri sudah `on conflict do update`, jadi reconnect tanpa disconnect
@@ -440,7 +450,7 @@ Titik berhenti agen sebelumnya, supaya agen atau orang berikutnya tidak mengulan
   `Instagram error 100/2534014: (#100) The requested user cannot be found.` Itu memang yang
   diharapkan dari penerima palsu — intinya kegagalan tidak ditelan. Baris uji (chat, 2 pesan,
   delivery 8) dihapus setelah verifikasi.
-  Kesimpulan: satu-satunya yang belum ada untuk DM adalah **izin Meta**, bukan kode.
+  Ini membuktikan penanganan di aplikasi, bukan pengiriman DM oleh Meta.
 - **Jalur komentar terbukti end-to-end (2026-11-16 04:50 UTC / 11:50 WIB):** komentar dari
   `@trasistydevi` pada media akun tersimpan (`comment:stored`, status `pending`), lalu dibalas lewat
   route aplikasi (`POST /api/comments/:id/reply`) dan tersimpan sebagai `status=resolved`,
@@ -484,9 +494,10 @@ Titik berhenti agen sebelumnya, supaya agen atau orang berikutnya tidak mengulan
 "Live" di sini berarti orang lain bisa mendaftar, menghubungkan akun Instagram mereka sendiri, dan komentar
 serta DM mereka terbalas. Tiga hal menghalanginya; urutannya penting.
 
-### 1. Status Safe Browsing Google (pemilik) — **menghalangi semuanya**
+### 1. Status Safe Browsing Google (pemilik) — **bersih, tapi naik turun**
 
-Chrome menandai `jawabin-kc75.vercel.app` sebagai situs berbahaya, sehingga login dan OAuth terblokir.
+Per 2026-12-23 domain bersih (9/9 pemeriksaan publik lolos). Pemeriksaan harian gagal pada 6 dan 11 Desember
+lalu lolos lagi keesokan harinya, jadi cek ulang tepat sebelum OAuth atau submit App Review.
 Rincian dan langkah pemilik: [`docs/audit/safe-browsing-remediation.md`](docs/audit/safe-browsing-remediation.md).
 
 - Search Console → Security issues → **Request review** setelah deployment terbaru aktif.
@@ -507,7 +518,7 @@ Rincian dan langkah pemilik: [`docs/audit/safe-browsing-remediation.md`](docs/au
 
 ### 3. App Review Meta, lalu mode Live (pemilik)
 
-Tanpa ini hanya akun tester yang bisa terhubung. Yang diminta Meta dan statusnya:
+Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang dari server dan harus direkam ulang. Yang diminta Meta dan statusnya:
 
 | Syarat | Status |
 | --- | --- |
@@ -519,7 +530,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Yang diminta Meta dan statusnya
 | Verifikasi bisnis | Pemilik |
 | Deskripsi pemakaian tiap izin | Draf: `docs/meta-app-review.md` |
 | Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Pemilik, setelah langkah 2 berhasil |
-| Domain bersih dari peringatan browser | Lihat langkah 1; peninjau Meta tidak akan melewati interstitial |
+| Domain bersih dari peringatan browser | Bersih per 2026-12-23, pernah naik turun (langkah 1); peninjau Meta tidak akan melewati interstitial |
 
 ### 4. Sebelum membuka pendaftaran ke umum
 
