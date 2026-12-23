@@ -10,7 +10,9 @@
 - Percakapan menampilkan username pengirim dan label Lampiran untuk DM tanpa teks.
 - Teks Profil, Riwayat, AI, dan menu Pengaturan ditulis ulang. Kebijakan Privasi menyebut username pengirim.
 - Tes baru `tests/e2e/signed-in.spec.js` menjalankan aplikasi dengan login aktif dan respons Supabase tiruan.
-- Belum terbukti di layanan nyata: lookup username oleh Meta dan pengiriman email reset.
+- Dikonfirmasi pemilik di production: username pengirim muncul dan balasan DM manual terkirim.
+- Belum terbukti di layanan nyata: pengiriman email reset.
+- Koreksi dokumen verifikasi Meta: KTP tidak cukup, perlu NIB perorangan.
 
 ## 2026-12-23 — DM nyata terbukti (dokumentasi)
 

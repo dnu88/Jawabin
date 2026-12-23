@@ -1,6 +1,6 @@
 # Jawabin — kondisi sekarang dan rencana lanjutan
 
-Status rilis: komentar masuk, balasan komentar manual, DM masuk, dan balasan DM otomatis (kata kunci) terbukti di Instagram. Balasan DM manual, balasan komentar otomatis, dan AI belum. Hasil probe HTTP tidak menggantikan verifikasi browser, akun reviewer, atau persetujuan Meta. Lihat `docs/meta-app-review.md`. Sembilan halaman pengaturan demo kini tidak tersedia lewat URL langsung di mode Supabase; ini bukan implementasi 2FA atau sesi produksi.
+Status rilis: komentar masuk, balasan komentar manual, DM masuk, serta balasan DM otomatis (kata kunci) dan manual terbukti di Instagram. Balasan komentar otomatis dan AI belum. Hasil probe HTTP tidak menggantikan verifikasi browser, akun reviewer, atau persetujuan Meta. Lihat `docs/meta-app-review.md`. Sembilan halaman pengaturan demo kini tidak tersedia lewat URL langsung di mode Supabase; ini bukan implementasi 2FA atau sesi produksi.
 
 Dokumen serah-terima untuk siapa pun (orang atau agen) yang meneruskan proyek ini.
 Langkah setting platform ada di [`SETUP.md`](SETUP.md); dokumen ini tidak mengulangnya.
@@ -15,8 +15,8 @@ Tampilan dan teksnya direkonstruksi dari bundle publik Repliz (`repliz.com`), de
 Alur inti sudah ditulis ujung ke ujung: **login → hubungkan Instagram → komentar masuk → dibalas aturan atau AI**.
 Onboarding hosted Supabase + Vercel **sudah diverifikasi** (signup, konfirmasi email, login,
 API profil/dashboard/chats), begitu juga OAuth Unified Login dan langganan webhook. Komentar nyata masuk dan balasan manual
-**terbukti** (2026-11-16); DM nyata masuk dan dibalas aturan kata kunci **terbukti** (2026-12-23). Balasan DM manual,
-balasan komentar otomatis, dan penyedia AI **belum terbukti pada layanan nyata**.
+**terbukti** (2026-11-16); DM nyata masuk dan dibalas aturan kata kunci **terbukti** (2026-12-23), begitu juga balasan DM manual.
+Balasan komentar otomatis dan penyedia AI **belum terbukti pada layanan nyata**.
 
 **Tenggat: token Instagram `@danubudiarto` habis 2027-02-21.** Dihubungkan ulang 2026-12-23 tanpa Putuskan: id akun
 dan aturan tetap. Token Unified tidak diperpanjang otomatis; ulangi lewat Integrasi Akun sebelum tanggal itu.
@@ -33,7 +33,7 @@ Status rinci: [`docs/audit/unified-login-migration.md`](docs/audit/unified-login
 | Kode Unified + migrasi 0005 | Rilis; unit, SQL, build, e2e, integrasi lolos (lihat audit) |
 | OAuth + subscription | **Lolos** — `@danubudiarto` tersambung sebagai `unified_login`; langganan app `active: true` untuk `comments,messages` |
 | Inbound nyata | **Komentar masuk** (2026-11-16) dan **DM masuk** (5 pesan tersimpan 9–17 Desember, lalu uji "halo" 2026-12-23). Penyebab DM tidak masuk pada November tidak diketahui |
-| Outbound nyata | Balasan komentar manual dan balasan DM oleh aturan kata kunci terbukti; balasan DM manual dan balasan komentar otomatis belum |
+| Outbound nyata | Balasan komentar manual dan balasan DM (kata kunci dan manual) terbukti; balasan komentar otomatis belum |
 | AI nyata, App Review | Belum dijalankan; perlu izin baru dari pemilik |
 
 Selesai bila: regression legacy dan Unified hijau, tes migrasi/ownership disetujui,
@@ -157,11 +157,11 @@ penyimpanan notifikasi, atau event Log Aktivitas.
 
 Belum dijalankan atau belum dinyatakan selesai:
 
-- Balasan DM manual dan balasan komentar otomatis ke **API Meta sungguhan**
+- Balasan komentar otomatis ke **API Meta sungguhan**
   (OAuth, langganan webhook, komentar dan DM masuk, balasan komentar manual, dan balasan DM kata kunci sudah lolos). Kontraknya sudah dicocokkan dengan dokumentasi resmi; lihat risiko 4 dan 9.
 - Panggilan ke penyedia AI.
 - Nama pengirim DM diambil lewat `GET /{IGSID}?fields=username` setelah balasan terkirim, atau saat percakapan lama dibuka.
-  Teruji dengan tiruan; jawaban Meta untuk token Unified **belum terbukti**. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
+  **Terbukti** di production 2026-12-23. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
 - Reset kata sandi lewat email Supabase nyata (alur UI teruji dengan respons tiruan).
 
 ## Risiko yang perlu dicek lebih dulu
@@ -513,7 +513,7 @@ Rincian dan langkah pemilik: [`docs/audit/safe-browsing-remediation.md`](docs/au
 
 - Inbound: komentar dan DM nyata dari akun Instagram lain masuk ke halaman Komentar dan Percakapan.
   **Terpenuhi** (komentar 2026-11-16, DM 2026-12-23).
-- Outbound: komentar manual dan DM kata kunci **terpenuhi**; sisanya DM manual, komentar otomatis, dan satu balasan AI. Tiap pengiriman adalah
+- Outbound: komentar manual, DM kata kunci, dan DM manual **terpenuhi**; sisanya komentar otomatis dan satu balasan AI. Tiap pengiriman adalah
   konten publik atas nama akun pemilik; minta persetujuan eksplisit sebelum mengaktifkan aturan.
 - Pengaturan AI: simpan satu key nyata dan pastikan request uji tercatat.
 - Hapus akun: coba **Pengaturan → Profil → Hapus akun** dengan akun percobaan, lalu pastikan barisnya
@@ -530,12 +530,16 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 | URL instruksi penghapusan data | Ada: `/data-deletion` — isi di App settings → Basic → Data deletion instructions URL |
 | Hapus data mandiri | Ada di kode: Pengaturan → Profil → Hapus akun |
 | Ikon aplikasi 1024×1024, kategori, email kontak | Pemilik |
-| Verifikasi bisnis | Pemilik |
+| Verifikasi bisnis | Pemilik; belum ada NIB, buat NIB perorangan dulu (`docs/meta-business-verification.md`) |
 | Deskripsi pemakaian tiap izin | Draf: `docs/meta-app-review.md` |
 | Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Pemilik, setelah langkah 2 berhasil |
 | Domain bersih dari peringatan browser | Bersih per 2026-12-23, pernah naik turun (langkah 1); peninjau Meta tidak akan melewati interstitial |
 
 ### 4. Sebelum membuka pendaftaran ke umum
+
+- **Keputusan pemilik 2026-12-23**: rilis awal gratis; domain dibeli lewat Cloudflare.
+- **Nama (perlu keputusan)**: `jawabin.com`, `.app`, dan `.id` sudah terdaftar. `jawabin.app` menampilkan produk sejenis bernama
+  sama ("Unified Comment Manager", segera hadir). Pastikan pemiliknya sebelum membeli domain, mengurus NIB, atau submit ke Meta.
 
 - **Rate limit**: ada di kode (`server/ratelimit.js`, migrasi 0006, teruji di PostgreSQL lokal termasuk request
   serentak). **Aktif di hosted**: migrasi 0006 sudah diterapkan dan dibaca ulang.
