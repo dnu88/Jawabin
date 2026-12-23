@@ -88,8 +88,8 @@ Konfigurasi eksternal sudah dibaca ulang:
 - CUSTOM **Jawabin Comments DM Testing**, General, System-user access token,
   expiry 60 hari, hanya Instagram accounts wajib; Pages, ads, katalog, pixel tidak dipilih.
 - Config `2478745309323339`; setup menunjukkan **Instagram Login Compatible Selected**.
-- Redirect tersimpan: `https://jawabin-kc75.vercel.app/api/instagram/callback`. **Belum ditambahkan (pemilik):**
-  `https://sosmio.my.id/api/instagram/callback`; tanpa itu, hubungkan Instagram dari domain baru ditolak Meta.
+- Redirect: `https://sosmio.my.id/api/instagram/callback` **terbukti** (OAuth selesai 2026-12-23) dan alamat lama
+  `https://jawabin-kc75.vercel.app/api/instagram/callback`.
 
 OAuth Unified `@danubudiarto` dan langganan webhook app sudah lolos (lihat audit);
 komentar dan DM nyata yang masuk sudah terbukti (2026-11-16 dan 2026-12-23).

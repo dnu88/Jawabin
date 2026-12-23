@@ -5,7 +5,8 @@
 - Nama yang dilihat pengguna, halaman legal, metadata, sitemap, dan robots memakai **Sosmio** dan `sosmio.my.id`.
 - Domain terpasang di Vercel dengan HTTPS; alamat `jawabin-kc75.vercel.app` tetap aktif karena webhook dan OAuth Meta memakainya.
 - Supabase: Site URL pindah ke domain baru; kedua alamat diizinkan untuk link email.
-- Belum: redirect OAuth, URL legal, dan nama tampilan di dashboard Meta. Safe Browsing domain baru masih kode 6, belum kode 1.
+- Terbukti di domain baru: reset kata sandi dan OAuth Instagram (id akun dan aturan tetap, token diperbarui).
+- Belum dikonfirmasi: URL legal dan nama tampilan di dashboard Meta. Safe Browsing domain baru masih kode 6, belum kode 1.
 
 ## 2026-12-23 — persiapan pendaftaran publik
 
@@ -18,7 +19,7 @@
 - Teks Profil, Riwayat, AI, dan menu Pengaturan ditulis ulang. Kebijakan Privasi menyebut username pengirim.
 - Tes baru `tests/e2e/signed-in.spec.js` menjalankan aplikasi dengan login aktif dan respons Supabase tiruan.
 - Dikonfirmasi pemilik di production: username pengirim muncul dan balasan DM manual terkirim.
-- Belum terbukti di layanan nyata: pengiriman email reset.
+- Email reset saat itu belum terbukti; terbukti kemudian di hari yang sama (lihat entri Sosmio).
 - Koreksi dokumen verifikasi Meta: KTP tidak cukup, perlu NIB perorangan.
 
 ## 2026-12-23 — DM nyata terbukti (dokumentasi)

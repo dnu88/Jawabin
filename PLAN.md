@@ -162,7 +162,7 @@ Belum dijalankan atau belum dinyatakan selesai:
 - Panggilan ke penyedia AI.
 - Nama pengirim DM diambil lewat `GET /{IGSID}?fields=username` setelah balasan terkirim, atau saat percakapan lama dibuka.
   **Terbukti** di production 2026-12-23. Bila gagal, ID angka tetap tampil dan log berisi `participant lookup failed`.
-- Reset kata sandi lewat email Supabase nyata (alur UI teruji dengan respons tiruan).
+- Reset kata sandi lewat email Supabase nyata: **terpakai** pemilik di `sosmio.my.id` 2026-12-23. SMTP sendiri belum dipasang.
 
 ## Risiko yang perlu dicek lebih dulu
 
@@ -540,7 +540,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 - **Keputusan pemilik 2026-12-23**: rilis awal gratis; domain dibeli di Sumopod.
 - **Nama dan domain (selesai 2026-12-23)**: nama resmi **Sosmio**, domain `sosmio.my.id`. Alasan ganti: `jawabin.app` menampilkan
   produk sejenis bernama sama. Nama lama sengaja tersisa di repo, project Vercel, env tes, kunci penyimpanan demo, dan app Meta.
-- **Sisa pindah domain (pemilik)**: tambah redirect OAuth, URL legal, dan nama tampilan di dashboard Meta (`SETUP.md`).
+- **Sisa pindah domain (pemilik)**: redirect OAuth sudah terbukti; URL legal dan nama tampilan di dashboard Meta belum dikonfirmasi.
 
 - **Rate limit**: ada di kode (`server/ratelimit.js`, migrasi 0006, teruji di PostgreSQL lokal termasuk request
   serentak). **Aktif di hosted**: migrasi 0006 sudah diterapkan dan dibaca ulang.
