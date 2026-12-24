@@ -26,7 +26,8 @@ elektronik), yang bukan kegiatan Sosmio. Pilihan untuk usaha mikro harus dipasti
 **Apakah harus NIB?** (dibaca 2026-12-24) Yang wajib adalah [verifikasi bisnis](https://developers.facebook.com/docs/development/release/business-verification),
 bukan NIB secara khusus. Dokumen lain di daftar Meta: dokumen pajak usaha terbitan pemerintah atau rekening koran **bisnis**. Pemilik
 belum punya keduanya, jadi NIB tetap jalur utama. Tanpa verifikasi, hanya orang yang punya peran di app yang bisa menghubungkan
-Instagram; itu cukup untuk beta tertutup dan tidak butuh App Review.
+Instagram, tanpa App Review. [Aturan peran Meta](https://developers.facebook.com/docs/development/build-and-test/app-roles) membatasi tester
+untuk karyawan atau orang yang sepakat menguji atas nama pemilik, jadi ini **bukan** jalan untuk melayani pelanggan biasa.
 
 Setelah NIB terbit: samakan nama, alamat, dan telepon di website dengan NIB.
 

@@ -99,7 +99,8 @@ Internal: DMs did not arrive in November and the cause was never established. AI
 
 1. **Business verification.** Waiting for the NIB, then Meta. See [`meta-business-verification.md`](meta-business-verification.md).
 2. **Demo account.** Reviewers need a working login. The owner's account holds real customers' DMs, so do not share it. One Instagram
-   account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account.
+   account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
+   `@dapur.motion`, owned by the owner (stated 2026-12-24); not yet invited as a tester or connected.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
 4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment
