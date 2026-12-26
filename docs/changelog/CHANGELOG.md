@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — video sampai 300 MB
+
+- File postingan terjadwal pindah ke Cloudflare R2 (privat). Reel sampai 300 MB, story 100 MB, sesuai batas Meta; file lama di Supabase tetap
+  terbaca dan terhapus.
+- Persentase unggahan tampil. Tiap pengguna maksimal 2 GB file yang belum terbit.
+- Alamat unggah terikat pada jenis dan ukuran file. Kebijakan privasi menyebut Cloudflare. Migrasi 0015.
+
 ## 2026-12-26 — konten terjadwal
 
 - Halaman Konten Terjadwal: gambar, reel, carousel sampai 10 file, dan story; draf, ubah, hapus, status, dan alasan gagal.

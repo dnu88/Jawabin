@@ -1,5 +1,6 @@
 // Prepares a chosen file for Instagram, which only accepts JPEG images.
-export const MAX_VIDEO_BYTES = 50 * 1024 * 1024
+export const MAX_VIDEO_BYTES = 300 * 1024 * 1024
+export const MAX_STORY_BYTES = 100 * 1024 * 1024
 const MAX_SIDE = 1920
 
 export async function prepareFile(file) {

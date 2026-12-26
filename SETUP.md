@@ -176,6 +176,12 @@ Buat konfigurasi Facebook Login for Business kedua dengan izin yang sama ditamba
 60 hari, aset akun Instagram wajib, empat izin. Tanpa itu halaman hanya bisa menyimpan draf. Akun harus dihubungkan ulang
 lewat tombol **Izinkan posting**. Penjadwalnya sama dengan balasan tertunda; `supabase/scheduler.sql` aman dijalankan ulang.
 
+### Penyimpanan file (Cloudflare R2)
+
+Paket gratis Supabase berhenti di 50 MB per file, jadi file postingan memakai R2 (`server/storage.js`). Bucket privat `sosmio-posts`, CORS
+hanya `PUT` dari `https://sosmio.my.id`, dan kunci "Sosmio posts" yang cuma berlaku untuk bucket itu. Empat variabel Vercel (Production):
+`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Tanpa semuanya, kode kembali ke bucket Supabase dan batas 50 MB.
+
 ## Tombol DM
 
 Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;

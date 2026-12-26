@@ -2,9 +2,13 @@ import { randomUUID } from 'node:crypto'
 import { HttpError, json } from '../http.js'
 import { db, check } from '../db.js'
 import { canPublish } from '../instagram.js'
-import { BUCKET, firstRun } from '../posts.js'
+import { firstRun } from '../posts.js'
+import { fileUrls, maxFileBytes, uploadTarget } from '../storage.js'
 
 const EXTENSIONS = { 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/quicktime': 'mov' }
+const MB = 1024 * 1024
+const STORY_BYTES = 100 * MB // Meta's limit for a story video
+const USER_BYTES = 2048 * MB // files one user may have waiting
 const EDITABLE = ['draft', 'scheduled', 'preparing', 'ready', 'failed']
 
 const postDoc = (row, urls = {}) => ({
@@ -16,8 +20,7 @@ const postDoc = (row, urls = {}) => ({
 export async function listPosts(user) {
   const rows = check(await db().from('scheduled_posts').select('*').eq('user_id', user.id).order('publish_at', { ascending: false }).limit(200))
   const paths = rows.filter((row) => row.status != 'published').flatMap((row) => row.media.map((item) => item.path))
-  const files = paths.length ? check(await db().storage.from(BUCKET).createSignedUrls(paths, 3600)) : []
-  const urls = Object.fromEntries(files.map((file) => [file.path, file.signedUrl]))
+  const urls = await fileUrls(paths, 3600)
   return json(rows.map((row) => postDoc(row, urls)))
 }
 
@@ -25,10 +28,14 @@ export async function listPosts(user) {
 export async function createUpload(user, body) {
   const extension = EXTENSIONS[body.contentType]
   if (!extension) throw new HttpError(400, 'use a JPEG image or an MP4 or MOV video')
-  const path = `${user.id}/${randomUUID()}.${extension}`
-  check(await db().from('post_uploads').insert({ path, user_id: user.id }))
-  const { token } = check(await db().storage.from(BUCKET).createSignedUploadUrl(path))
-  return json({ path, token })
+  const size = Number(body.size)
+  if (!Number.isSafeInteger(size) || size < 1) throw new HttpError(400, 'the file is empty')
+  if (size > maxFileBytes()) throw new HttpError(400, `the file is too large (${maxFileBytes() / MB} MB max)`)
+  const waiting = check(await db().from('post_uploads').select('size_bytes').eq('user_id', user.id)) || []
+  if (waiting.reduce((sum, row) => sum + row.size_bytes, size) > USER_BYTES) throw new HttpError(400, 'too many files are waiting (2 GB max), publish or delete some posts first')
+  const target = await uploadTarget(`${user.id}/${randomUUID()}.${extension}`, body.contentType, size)
+  check(await db().from('post_uploads').insert({ path: target.path, user_id: user.id, size_bytes: size }))
+  return json(target)
 }
 
 async function clean(user, body) {
@@ -45,8 +52,9 @@ async function clean(user, body) {
   if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (new Set(paths).size != paths.length) throw new HttpError(400, 'the same file was added twice')
   if (paths.length) {
-    const known = check(await db().from('post_uploads').select('path').eq('user_id', user.id).in('path', paths))
+    const known = check(await db().from('post_uploads').select('path, size_bytes').eq('user_id', user.id).in('path', paths))
     if (known.length != paths.length) throw new HttpError(400, 'a file is missing, please add it again')
+    if (kind == 'story' && known.some((file) => file.size_bytes > STORY_BYTES)) throw new HttpError(400, 'a story video can be 100 MB at most')
   }
   const account = check(await db().from('accounts').select('*').eq('user_id', user.id).eq('id', body.accountId).maybeSingle())
   if (!account) throw new HttpError(400, 'account not found')

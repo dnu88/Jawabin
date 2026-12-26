@@ -364,7 +364,7 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
   Status follow belum terbukti dengan akun nyata. Belum dibuat dari Repliz: pengingat, minta email/nomor HP, carousel DM.
 - Tahap 3 — **jadwal posting selesai di kode, belum terbukti** (migrasi 0014, `server/posts.js`, `pages/Schedule.vue`). Butuh izin
   `instagram_content_publish` lewat konfigurasi login kedua; untuk umum butuh App Review tersendiri. Selesai bila satu gambar dan satu
-  video terjadwal terbit di akun nyata. Batas: penyimpanan Supabase gratis, video 50 MB. Belum dibuat: operator, broadcast.
+  video terjadwal terbit di akun nyata. File di Cloudflare R2: video 300 MB, story 100 MB, 2 GB menunggu per pengguna. Belum dibuat: operator, broadcast.
 - Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
 
 Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), Konten Terjadwal + Storage,

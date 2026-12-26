@@ -44,7 +44,7 @@ const sections = computed(() =>
         },
         {
           title: 'Penyimpanan dan keamanan',
-          body: 'Data disimpan di Supabase (PostgreSQL) dengan aturan akses per pengguna. Token Instagram dan kunci API disimpan terenkripsi; kata sandi dikelola Supabase dengan hashing. Setiap permintaan API pengguna diverifikasi di server.',
+          body: 'Data disimpan di Supabase (PostgreSQL) dengan aturan akses per pengguna. File postingan terjadwal disimpan di penyimpanan privat Cloudflare R2. Token Instagram dan kunci API disimpan terenkripsi; kata sandi dikelola Supabase dengan hashing. Setiap permintaan API pengguna diverifikasi di server.',
         },
         {
           title: 'Berbagi dengan pihak ketiga',
@@ -74,7 +74,7 @@ const sections = computed(() =>
         },
         {
           title: 'Ketersediaan',
-          body: 'Layanan bergantung pada Meta, Supabase, dan Vercel sebagai penyedia pihak ketiga. Kami tidak menjamin layanan bebas gangguan dan dapat menghentikan fitur dengan pemberitahuan yang wajar.',
+          body: 'Layanan bergantung pada Meta, Supabase, Vercel, dan Cloudflare sebagai penyedia pihak ketiga. Kami tidak menjamin layanan bebas gangguan dan dapat menghentikan fitur dengan pemberitahuan yang wajar.',
         },
         {
           title: 'Perubahan ketentuan',

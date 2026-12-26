@@ -6,13 +6,13 @@ import UiModal from '../components/UiModal.vue'
 import { t, formatDayLong, formatTime } from '../i18n'
 import { getAccounts, getInstagramAuthorizeUrl, getPosts, getRules, removePost, savePost, uploadPostFile } from '../api'
 import { authEnabled } from '../auth'
-import { prepareFile } from '../media'
+import { MAX_STORY_BYTES, prepareFile } from '../media'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 
 const EDITABLE = ['draft', 'scheduled', 'preparing', 'ready', 'failed']
 const state = reactive({ loading: true, connecting: false, tab: 'upcoming', docs: [], accounts: [], rules: [] })
-const form = reactive({ open: false, id: '', loading: false, uploading: 0, error: '', kind: 'post', accountId: '', caption: '', firstComment: '', ruleId: '', publishAt: '', media: [] })
+const form = reactive({ open: false, id: '', loading: false, uploading: 0, progress: 0, error: '', kind: 'post', accountId: '', caption: '', firstComment: '', ruleId: '', publishAt: '', media: [] })
 
 const allowed = (account) => !authEnabled || account?.canPublish
 const selected = computed(() => state.accounts.find((account) => account._id == form.accountId))
@@ -77,10 +77,11 @@ async function addFiles(event) {
       break
     }
     form.uploading++
+    form.progress = 0
     try {
       const { blob, type, contentType, ratio } = await prepareFile(file)
-      const path = await uploadPostFile(blob, contentType)
-      form.media.push({ path, type, ratio, url: URL.createObjectURL(blob) })
+      const path = await uploadPostFile(blob, contentType, (percent) => { form.progress = percent })
+      form.media.push({ path, type, ratio, size: blob.size, url: URL.createObjectURL(blob) })
     } catch (error) {
       form.error = ['video', 'size', 'image'].includes(error.message) ? t(`schedule.form.bad.${error.message}`) : error.message
     }
@@ -101,6 +102,7 @@ async function submit(draft = false) {
     : !form.media.length ? t('schedule.form.needFile')
     : when < Date.now() ? t('schedule.form.past')
     : form.kind == 'story' && form.media.length > 1 ? t('schedule.form.oneFile')
+    : form.kind == 'story' && form.media.some((item) => item.size > MAX_STORY_BYTES) ? t('schedule.form.storySize')
     : hashtags.value > 30 ? t('schedule.form.hashtags') : ''
   if (form.error) return
   form.loading = true
@@ -238,7 +240,7 @@ onMounted(load)
             </div>
           </div>
           <label class="size-20 rounded-lg border border-dashed border-base-300 flex items-center justify-center cursor-pointer" :title="t('schedule.form.addFile')">
-            <span v-if="form.uploading" class="loading loading-sm" />
+            <span v-if="form.uploading" class="flex flex-col items-center gap-1 text-xs"><span class="loading loading-sm" />{{ form.progress ? `${form.progress}%` : '' }}</span>
             <Icon v-else icon="mingcute:add-line" class="text-xl" />
             <input id="post-files" type="file" class="sr-only" accept="image/*,video/mp4,video/quicktime" multiple :aria-label="t('schedule.form.addFile')" :disabled="!!form.uploading" @change="addFiles" />
           </label>

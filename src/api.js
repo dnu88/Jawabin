@@ -516,12 +516,29 @@ export async function removePost(id) {
 }
 
 // Straight from the browser to storage: the API cannot take files this large.
-export async function uploadPostFile(blob, contentType) {
+export async function uploadPostFile(blob, contentType, onProgress = () => {}) {
   if (!authEnabled) return randomId(12)
-  const { path, token } = await request('POST', '/posts/upload', { contentType })
+  const { path, token, url } = await request('POST', '/posts/upload', { contentType, size: blob.size })
+  if (url) {
+    await putFile(url, blob, contentType, onProgress)
+    return path
+  }
   const { error } = await supabase.storage.from('posts').uploadToSignedUrl(path, token, blob, { contentType })
   if (error) throw new Error(error.message)
   return path
+}
+
+// XMLHttpRequest, because fetch cannot report upload progress.
+function putFile(url, blob, contentType, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('PUT', url)
+    xhr.setRequestHeader('content-type', contentType)
+    xhr.upload.onprogress = (event) => event.lengthComputable && onProgress(Math.round((event.loaded / event.total) * 100))
+    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`upload failed (${xhr.status})`)))
+    xhr.onerror = () => reject(new Error('upload failed, check your connection'))
+    xhr.send(blob)
+  })
 }
 
 export async function getAccountPosts(id) {

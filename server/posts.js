@@ -1,7 +1,7 @@
 import { db, check } from './db.js'
+import { deleteFiles, fileUrls } from './storage.js'
 import { commentOnMedia, containerStatus, createContainer, mediaPermalink, publishContainer } from './instagram.js'
 
-export const BUCKET = 'posts'
 const MINUTE = 60000
 // Work starts early, so a video is already processed when its time comes.
 const LEAD = 10 * MINUTE
@@ -19,8 +19,7 @@ const fail = (post, error) => save(post, { status: 'failed', error: String(error
 
 export async function removeFiles(paths) {
   if (!paths.length) return
-  const { error } = await db().storage.from(BUCKET).remove(paths)
-  if (error) throw new Error(error.message)
+  await deleteFiles(paths)
   check(await db().from('post_uploads').delete().in('path', paths))
 }
 
@@ -35,11 +34,11 @@ export async function cleanUploads() {
 }
 
 async function prepare(post, account) {
-  const files = check(await db().storage.from(BUCKET).createSignedUrls(post.media.map((item) => item.path), 7200))
-  if (files.some((file) => !file.signedUrl)) throw new Error('a file of this post is missing')
+  const urls = await fileUrls(post.media.map((item) => item.path), 7200)
+  if (post.media.some((item) => !urls[item.path])) throw new Error('a file of this post is missing')
   const alone = post.media.length == 1
-  const containers = await Promise.all(post.media.map((item, index) => {
-    const url = files[index].signedUrl
+  const containers = await Promise.all(post.media.map((item) => {
+    const url = urls[item.path]
     const video = item.type == 'video'
     const source = video ? { video_url: url } : { image_url: url }
     if (!alone) return createContainer(account, { ...source, is_carousel_item: true, ...(video && { media_type: 'VIDEO' }) })
