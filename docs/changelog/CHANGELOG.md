@@ -7,7 +7,8 @@
 - Jeda 10 detik sampai 60 menit. Balasan tertunda dibatalkan bila aturan dimatikan atau pemilik sudah membalas sendiri, dan tidak pernah
   dikirim ulang otomatis.
 - Langganan webhook akun menambah `messaging_postbacks`; bila ditolak Meta, `comments,messages` tetap dipasang.
-- Belum terbukti di Instagram nyata.
+- Terbukti di Instagram nyata pada hari yang sama: aturan satu postingan, jeda, DM bertombol, dan link setelah diketuk. Belum terbukti: tombol
+  link langsung dan caption untuk AI.
 
 ## 2026-12-26 — automasi tahap 1, Laporan, dan Kontak
 

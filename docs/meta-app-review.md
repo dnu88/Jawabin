@@ -95,8 +95,9 @@ Do not guess answers about requests from public authorities or formal security c
 | `instagram_manage_messages` | 2026-12-23, delivery 22: DM stored, keyword rule replied in about four seconds, and a manual reply was sent, all confirmed by the owner. |
 
 Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider. On 2026-12-26 a real comment from
-another account got an automatic public reply and a DM; Meta accepted both. Hiding a comment, story-reply rules, DM buttons, rules for one
-post and delays are still unproven on Instagram; prove each before recording it.
+another account got an automatic public reply and a DM; Meta accepted both. The same day on `@dapur.motion`, a rule for one
+post waited 10 seconds, replied, sent a DM with a button, and sent the link about two seconds after the tap; the owner confirmed the link opens.
+Hiding a comment and story-reply rules are still unproven on Instagram; prove each before recording it.
 
 ## 5. Open before submission
 
@@ -107,7 +108,7 @@ post and delays are still unproven on Instagram; prove each before recording it.
    account picker for the owner's Facebook (Danu Budiarto) lists only `danubudiarto` and `indo.explained`, because this account belongs to
    the portfolio "Dapur Motion" (`2115357989116474`). Meta's login dialog requires full control of the portfolio, so the
    owner's Facebook was given it. **Connected to the Sosmio demo user on 2026-12-26**; webhook fields and scopes were read back. This account is
-   also used for selling: new customer DMs will be visible to reviewers. Still open: one real comment and one real DM on it.
+   also used for selling: new customer DMs will be visible to reviewers. A real comment, DM and button tap were proven on it the same day. Still open: one manual reply to a typed DM.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
 4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment
