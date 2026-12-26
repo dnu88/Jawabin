@@ -7,7 +7,8 @@
 - Semua disimpan sekaligus atau tidak sama sekali. Batas tiap platform diperiksa sebelum disimpan.
 - File bersama baru dihapus setelah tidak ada postingan belum terbit yang memakainya (`unused_post_files`, migrasi 0018). Kolom
   `post_uploads.post_id` tidak dipakai lagi.
-- Belum terbukti: penerbitan ke beberapa akun nyata sekaligus.
+- Terbukti: satu gambar dijadwalkan dari formulir dan terbit di Instagram, Threads, dan Facebook `danubudiarto` dalam 28 detik, lalu filenya
+  terhapus. Belum terbukti: video.
 
 ## 2026-12-26 — Facebook Page
 

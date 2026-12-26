@@ -371,8 +371,8 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
   - **Facebook Page: posting teks terjadwal dan balasan otomatis terbukti 2026-12-26** di Page `danubudiarto` (`server/facebook.js`, migrasi
     0017); gambar dan video belum. Belum dibuat: story dan DM Page.
   - Berikutnya YouTube, TikTok, LinkedIn, X, Shopee.
-  - **Kirim satu postingan ke beberapa akun: selesai di kode** (migrasi 0018). Selesai bila satu gambar terbit di Instagram, Threads, dan
-    Facebook dari satu formulir.
+  - **Kirim satu postingan ke beberapa akun: terbukti 2026-12-27** dengan satu gambar di Instagram, Threads, dan Facebook (migrasi 0018).
+    Video belum.
 
 Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), Konten Terjadwal + Storage,
 Kontak, Akun Operator, Laporan, Template Automasi, Asisten AI, Riset, Affiliate.
