@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mockSettingKeys, settingItems, sidebarGroups, visibleSettingItems, visibleSidebar } from '../../src/menu.js'
+import { mockSettingKeys, phoneMore, phoneTabs, settingItems, sidebarGroups, visibleSettingItems, visibleSidebar } from '../../src/menu.js'
 
 describe('setting menu', () => {
   it('keeps every entry unique and under /user/setting/', () => {
@@ -33,6 +33,15 @@ describe('setting menu', () => {
     expect(groups.flatMap((group) => group.items.map((item) => item.key))).toEqual(['dashboard', 'report', 'comment', 'conversation', 'contact', 'schedule', 'automation', 'account'])
     expect(extras.map((item) => item.key)).toEqual(['setting'])
     expect(visibleSidebar(false).groups).toBe(sidebarGroups)
+  })
+
+  it('lets a phone reach every page with at most five tabs', () => {
+    expect(phoneTabs.length).toBeLessThanOrEqual(5)
+    for (const signedIn of [true, false]) {
+      const { groups, extras } = visibleSidebar(signedIn)
+      const reachable = [...phoneTabs, ...phoneMore(signedIn)].map((item) => item.path)
+      for (const item of [...groups.flatMap((group) => group.items), ...extras]) expect(reachable, item.key).toContain(item.path)
+    }
   })
 
   it('never hides the AI settings page, which is wired to the server', () => {

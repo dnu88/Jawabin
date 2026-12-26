@@ -57,8 +57,11 @@ test('the sidebar and settings only offer pages that work', async ({ page }) => 
 test('a phone can reach the account page and log out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await login(page)
-  await page.goto('/user/setting')
-  await expect(page.getByRole('link', { name: 'Integrasi Akun' })).toBeVisible()
+  await page.getByRole('link', { name: 'Lainnya', exact: true }).click()
+  for (const name of ['Laporan', 'Kontak', 'Integrasi Akun']) await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Konten Terjadwal', exact: true }).click()
+  await expect(page).toHaveURL(/\/user\/schedule$/)
+  await page.getByRole('link', { name: 'Lainnya', exact: true }).click()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
   await page.getByRole('button', { name: 'Keluar' }).click()

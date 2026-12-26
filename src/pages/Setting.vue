@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
-import { settingItems, visibleSettingItems, helpLinks, supportLinks } from '../menu'
+import { phoneMore, settingItems, visibleSettingItems, helpLinks, supportLinks } from '../menu'
 import { authEnabled, signOut } from '../auth'
 
 const route = useRoute()
@@ -17,6 +17,7 @@ const groups = computed(() =>
     items: items.value.filter((item) => item.group == key),
   })).filter((group) => group.items.length),
 )
+const pages = phoneMore(authEnabled)
 const links = authEnabled ? supportLinks : helpLinks
 
 // The sidebar holds these on desktop; phones have no sidebar.
@@ -57,12 +58,12 @@ watch(() => route.name, openFirst)
       class="shrink-0 lg:w-80 w-full h-full bg-base-100 flex flex-col gap-5 overflow-y-auto lg:border-r border-base-200 py-4"
       :class="{ 'lg:flex hidden': !isIndex }"
     >
-      <div class="px-4 lg:hidden text-lg font-bold">{{ t('feature.menu.setting') }}</div>
+      <div class="px-4 lg:hidden text-lg font-bold">{{ t('feature.sidebar.more') }}</div>
 
       <div class="lg:hidden w-full flex flex-col gap-0.5 px-2">
-        <RouterLink to="/user/account" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-bubble [--bubble-r:0.625rem] hover:bg-base-200/70">
-          <Icon icon="mingcute:classify-2-line" class="shrink-0 text-lg" />
-          <span class="flex-1 min-w-0 text-sm font-medium truncate">{{ t('feature.menu.account') }}</span>
+        <RouterLink v-for="item in pages" :key="item.key" :to="item.path" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-bubble [--bubble-r:0.625rem] hover:bg-base-200/70">
+          <Icon :icon="`mingcute:${item.icon}-line`" class="shrink-0 text-lg" />
+          <span class="flex-1 min-w-0 text-sm font-medium truncate">{{ t(`feature.menu.${item.key}`) }}</span>
           <Icon icon="mingcute:right-line" class="shrink-0 text-base-content/40" />
         </RouterLink>
       </div>

@@ -80,6 +80,21 @@ export function visibleSidebar(signedIn = false) {
   }
 }
 
+// Phones have five tabs at most; the last one opens the settings page, which
+// first lists every sidebar page without a tab of its own.
+export const phoneTabs = [
+  { key: 'dashboard', path: '/user/dashboard', icon: 'home-4' },
+  { key: 'comment', path: '/user/comment', icon: 'chat-1' },
+  { key: 'conversation', path: '/user/conversation', icon: 'chat-2' },
+  { key: 'automation', path: '/user/automation', icon: 'flash' },
+  { key: 'more', path: '/user/setting', icon: 'more-1' },
+]
+
+export function phoneMore(signedIn = false) {
+  const { groups, extras } = visibleSidebar(signedIn)
+  return [...groups.flatMap((group) => group.items), ...extras].filter((item) => !phoneTabs.some((tab) => tab.path == item.path))
+}
+
 export const supportLinks = [
   { key: 'support', path: 'mailto:danubudiarto88@gmail.com?subject=Sosmio', icon: 'mingcute:mail-line' },
   { key: 'privacy', path: '/privacy', icon: 'mingcute:shield-line' },

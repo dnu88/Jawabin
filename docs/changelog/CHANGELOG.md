@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — semua halaman bisa dibuka dari HP
+
+- Konten Terjadwal, Laporan, dan Kontak sebelumnya tidak punya tautan di layar HP. Tab kelima sekarang **Lainnya** dan memuat semua halaman
+  yang tidak punya tab sendiri. Sebuah tes gagal bila halaman baru tidak terjangkau dari HP.
+
 ## 2026-12-26 — video sampai 300 MB
 
 - File postingan terjadwal pindah ke Cloudflare R2 (privat). Reel sampai 300 MB, story 100 MB, sesuai batas Meta; file lama di Supabase tetap

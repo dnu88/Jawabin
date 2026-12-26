@@ -5,7 +5,7 @@ import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
 import { user } from '../api'
 import { authEnabled, signOut } from '../auth'
-import { visibleSidebar } from '../menu'
+import { phoneMore, phoneTabs, visibleSidebar } from '../menu'
 import Logo from '../components/Logo.vue'
 
 const { groups: sidebarGroups, extras: sidebarExtras } = visibleSidebar(authEnabled)
@@ -55,13 +55,9 @@ const icon = (name, active) => `mingcute:${name}-${active ? 'fill' : 'line'}`
 const itemClass = (path) =>
   isActive(path) ? 'bg-base-200 text-base-content font-medium' : 'text-base-content/70 hover:bg-base-200/60 hover:text-base-content'
 
-const tabs = [
-  { key: 'dashboard', path: '/user/dashboard', icon: 'home-4' },
-  { key: 'comment', path: '/user/comment', icon: 'chat-1' },
-  { key: 'conversation', path: '/user/conversation', icon: 'chat-2' },
-  { key: 'automation', path: '/user/automation', icon: 'flash' },
-  { key: 'setting', path: '/user/setting', icon: 'settings-3' },
-]
+const morePaths = phoneMore(authEnabled).map((item) => item.path)
+const isTabActive = (tab) => isActive(tab.path) || (tab.key == 'more' && morePaths.some(isActive))
+const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `feature.menu.${tab.key}`)
 </script>
 
 <template>
@@ -192,9 +188,9 @@ const tabs = [
 
       <nav class="w-full lg:hidden shrink-0 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)]">
         <div class="grid grid-cols-5">
-          <RouterLink v-for="tab in tabs" :key="tab.key" :to="tab.path" class="tab-item" :class="{ 'is-active': isActive(tab.path) }">
-            <span class="tab-icon"><Icon :icon="icon(tab.icon, isActive(tab.path))" class="text-xl" /></span>
-            <span class="tab-label truncate max-w-full px-1">{{ t(`feature.menu.${tab.key}`) }}</span>
+          <RouterLink v-for="tab in phoneTabs" :key="tab.key" :to="tab.path" class="tab-item" :class="{ 'is-active': isTabActive(tab) }">
+            <span class="tab-icon"><Icon :icon="icon(tab.icon, isTabActive(tab))" class="text-xl" /></span>
+            <span class="tab-label truncate max-w-full px-1">{{ tabLabel(tab) }}</span>
           </RouterLink>
         </div>
       </nav>
