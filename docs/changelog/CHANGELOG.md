@@ -1,8 +1,10 @@
 # Changelog
 
-## 2026-12-26 — Threads (belum terbukti di akun nyata)
+## 2026-12-26 — Threads
 
 - Akun Threads bisa dihubungkan, dijadwalkan (teks, gambar, video, carousel), dan dibalas otomatis atau manual.
+- Terbukti di `@danubudiarto`: akun terhubung dan satu postingan teks terjadwal terbit. Belum terbukti: balasan otomatis, gambar, dan video.
+- Pengecekan yang gagal karena koneksi lama diulang 10 detik kemudian (`supabase/scheduler.sql`); sebelumnya setiap pengecekan kedua gagal.
 - Balasan baru diambil tiap 2 menit dari 10 postingan terakhir, karena Meta baru mengirim webhook Threads setelah App Review. Balasan dari
   sebelum akun terhubung tidak pernah dijawab.
 - Threads tidak punya DM, jadi aturan yang mengirim DM dilewati di sana.
