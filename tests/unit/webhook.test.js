@@ -18,6 +18,7 @@ vi.mock('../../server/chat.js', () => ({
     state.chat.push(args)
     if (state.chatError) throw state.chatError
   },
+  receivePostback: async (...args) => { state.chat.push(['tap', ...args]) },
 }))
 
 const { receiveWebhook, verifyWebhook } = await import('../../server/routes/webhook.js')
@@ -284,6 +285,12 @@ describe('direct message deliveries', () => {
     expect(state.chat).toHaveLength(1)
     expect(state.chat[0][0]).toMatchObject({ id: 'acc-1', user_id: 'user-1' })
     expect(state.chat[0][1]).toMatchObject({ message: { mid: 'mid-1', text: 'Bisa COD?' } })
+  })
+
+  it('routes a button tap to the postback handler', async () => {
+    await receiveWebhook(signedPost(messagePayload({ message: undefined, postback: { mid: 'tap-1', payload: 'rule:x' } })))
+    expect(state.chat).toHaveLength(1)
+    expect(state.chat[0][0]).toBe('tap')
   })
 
   it('does not touch the comment path for a messaging[] event', async () => {

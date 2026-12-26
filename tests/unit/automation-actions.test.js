@@ -18,11 +18,11 @@ vi.mock('../../server/db.js', () => ({
   }),
 }))
 vi.mock('../../server/instagram.js', () => {
-  const act = (name) => async (_account, id, text) => {
-    state.calls.push([name, id, text])
+  const act = (name) => async (_account, id, text, button) => {
+    state.calls.push(button ? [name, id, text, button] : [name, id, text])
     if (state.fail[name]) throw new Error(state.fail[name])
   }
-  return { replyToComment: act('reply'), sendPrivateReply: act('dm'), hideComment: act('hide') }
+  return { replyToComment: act('reply'), sendPrivateReply: act('dm'), hideComment: act('hide'), mediaCaption: async () => '' }
 })
 
 const { autoReply, matchRule } = await import('../../server/autoreply.js')
@@ -87,5 +87,32 @@ describe('autoReply actions', () => {
     await autoReply(account, comment)
     expect(state.calls).toEqual([])
     expect(state.update).toBeNull()
+  })
+})
+
+describe('phase 2', () => {
+  it('prefers a rule for the post over any account-wide rule', () => {
+    const rules = [rule(), rule({ id: 'post', type: 'text', media_id: 'm1' })]
+    expect(matchRule(rules, { text: 'harga', media_id: 'm1' })?.id).toBe('post')
+    expect(matchRule(rules, { text: 'harga', media_id: 'm2' })?.id).toBe('r1')
+    expect(matchRule([rules[1]], { text: 'harga' })).toBeUndefined()
+  })
+  it('sends a tap button, or the link itself when there is no tap step', async () => {
+    const link = { dm_reply: 'Ini', link_title: 'Buka', link_url: 'https://toko.id', public_reply: false }
+    state.rules = [rule({ ...link, button_text: 'Kirim' })]
+    await autoReply(account, comment)
+    state.rules = [rule(link)]
+    await autoReply(account, comment)
+    expect(state.calls.map((call) => call[3])).toEqual([
+      { type: 'postback', title: 'Kirim', payload: 'rule:r1' }, { type: 'web_url', title: 'Buka', url: 'https://toko.id' },
+    ])
+  })
+  it('queues a delayed answer instead of sending it', async () => {
+    state.rules = [rule({ delay_seconds: 60 })]
+    const before = Date.now()
+    await autoReply(account, comment)
+    expect(state.calls).toEqual([])
+    expect(state.logs[0]).toMatchObject({ rule_id: 'r1', comment_id: 'c1' })
+    expect(new Date(state.logs[0].run_at) - before).toBeGreaterThanOrEqual(60000)
   })
 })

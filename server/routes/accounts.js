@@ -1,7 +1,7 @@
 import { HttpError, json, redirect } from '../http.js'
 import { db, check } from '../db.js'
 import { readState, signState } from '../crypto.js'
-import { authorizeUrl, connect, loginMode, subscribeAccount } from '../instagram.js'
+import { authorizeUrl, connect, listMedia, loginMode, subscribeAccount } from '../instagram.js'
 import { checkAccounts } from '../accounthealth.js'
 import { logActivity } from '../activity.js'
 
@@ -30,6 +30,12 @@ export async function allAccountsHealth() {
   const rows = check(await db().from('accounts').select('*'))
   const results = await checkAccounts(rows, { force: true })
   return json({ checked: results.length, results })
+}
+
+export async function accountPosts(user, _body, _url, id) {
+  const account = check(await db().from('accounts').select('*').eq('user_id', user.id).eq('id', id).maybeSingle())
+  if (!account) throw new HttpError(404, 'account not found')
+  return json((await listMedia(account)).map((item) => ({ _id: String(item.id), caption: String(item.caption || '').slice(0, 80), type: item.media_type || '', createdAt: item.timestamp || '' })))
 }
 
 export async function deleteAccount(user, _body, _url, id) {

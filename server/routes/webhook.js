@@ -2,7 +2,7 @@ import { HttpError, env, json } from '../http.js'
 import { db, check } from '../db.js'
 import { hmac, safeEqual } from '../crypto.js'
 import { autoReply } from '../autoreply.js'
-import { receiveMessage } from '../chat.js'
+import { receiveMessage, receivePostback } from '../chat.js'
 import { recordDelivery } from '../webhooklog.js'
 
 // Meta calls this once when the webhook is registered.
@@ -30,7 +30,8 @@ async function handleComment(igUserId, value, modes) {
       user_id: account.user_id,
       account_id: account.id,
       platform_comment_id: String(commentId),
-      media_id: String(value.media?.id || ''),
+      // Comments on a boosted post carry the ad's own id next to the real post.
+      media_id: String(value.media?.original_media_id || value.media?.id || ''),
       text: String(value.text),
       from_id: String(value.from?.id || ''),
       from_username: String(value.from?.username || ''),
@@ -49,13 +50,14 @@ async function handleComment(igUserId, value, modes) {
 }
 
 async function handleMessage(igUserId, value, modes) {
-  if (!value?.message?.mid) return 'ignored'
+  const tap = Boolean(value?.postback)
+  if (!tap && !value?.message?.mid) return 'ignored'
   const account = check(
     await db().from('accounts').select('*').eq('platform', 'instagram').eq('platform_user_id', String(igUserId)).maybeSingle(),
   )
   if (!account) return 'unknown account'
   if (!modes.has(account.auth_mode || 'instagram_login')) return 'mode mismatch'
-  const result = await receiveMessage(account, value)
+  const result = await (tap ? receivePostback(account, value) : receiveMessage(account, value))
   if (result?.deleted) return 'deleted'
   if (result?.ignored) return 'ignored'
   return 'stored'
@@ -112,7 +114,7 @@ export async function receiveWebhook(request) {
       const changes = entry.changes || (entry.field ? [{ field: entry.field, value: entry.value }] : [])
       for (const change of changes) {
         // Older/unified setups wrap messages as a change with field "messages".
-        if (change.field == 'messages') {
+        if (change.field == 'messages' || change.field == 'messaging_postbacks') {
           try {
             notes.push(`message:${await handleMessage(entry.id, change.value, modes)}`)
           } catch (error) {

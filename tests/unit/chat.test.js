@@ -122,7 +122,7 @@ vi.mock('../../server/instagram.js', () => ({ sendMessage: vi.fn(), participantU
 
 const { participantUsername, sendMessage } = await import('../../server/instagram.js')
 const { generate, loadSettings, logUsage } = await import('../../server/ai.js')
-const { WINDOW_MS, MAX_TEXT_BYTES, textBytes, receiveMessage, windowOpen } = await import('../../server/chat.js')
+const { WINDOW_MS, MAX_TEXT_BYTES, textBytes, receiveMessage, receivePostback, windowOpen } = await import('../../server/chat.js')
 const { getChat, listChats, sendChatMessage } = await import('../../server/routes/chats.js')
 
 const HOUR = 3600000
@@ -415,5 +415,30 @@ describe('chat routes', () => {
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 'acc-1' }), 'igsid-9', 'Bisa kak')
     expect(body).toMatchObject({ direction: 'out', text: 'Bisa kak', repliedBy: 'manual' })
     expect(state.chats[0].last_message_text).toBe('Bisa kak')
+  })
+})
+
+describe('receivePostback', () => {
+  const id = '11111111-2222-4333-8444-555555555555'
+  const linkRule = (over = {}) => keywordRule({ id, link_text: 'Ini link-nya {name}', link_title: 'Buka', link_url: 'https://toko.id/a', button_text: 'Kirim', ...over })
+  const tap = (over = {}) => ({ sender: { id: 'igsid-9' }, timestamp: Date.now(), postback: { mid: 'tap-1', title: 'Kirim', payload: `rule:${id}` }, ...over })
+
+  it('sends the link once, even when Meta delivers the tap twice', async () => {
+    state.rules = [linkRule()]
+    participantUsername.mockResolvedValue('rina')
+    expect((await receivePostback(account, tap())).replied).toBe(true)
+    expect((await receivePostback(account, tap())).duplicate).toBe(true)
+    expect(sendMessage).toHaveBeenCalledTimes(1)
+    expect(sendMessage).toHaveBeenCalledWith(account, 'igsid-9', 'Ini link-nya @rina', { type: 'web_url', title: 'Buka', url: 'https://toko.id/a' })
+    expect(windowOpen(state.chats[0])).toBe(true)
+  })
+
+  it('sends nothing for a rule that is off, of another user, or an unknown button', async () => {
+    state.rules = [linkRule({ is_active: false })]
+    await receivePostback(account, tap())
+    state.rules = [linkRule({ user_id: 'user-2' })]
+    await receivePostback(account, tap({ postback: { mid: 'tap-2', title: 'Kirim', payload: `rule:${id}` } }))
+    expect((await receivePostback(account, tap({ postback: { mid: 'tap-3', payload: 'other' } }))).ignored).toBe(true)
+    expect(sendMessage).not.toHaveBeenCalled()
   })
 })

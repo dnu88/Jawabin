@@ -3,6 +3,7 @@ import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
 import { matchRule } from './autoreply.js'
 import { participantUsername, sendMessage } from './instagram.js'
+import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
 
@@ -57,6 +58,49 @@ export async function nameChat(account, chat) {
   }
 }
 
+// The conversation row for a person, with the 24-hour window counted from `at`.
+async function openChat(account, sender, at, text) {
+  return check(
+    await db()
+      .from('chats')
+      .upsert(
+        {
+          user_id: account.user_id, account_id: account.id, platform: 'instagram', platform_chat_id: sender,
+          participant_id: sender, last_inbound_at: at, last_message_at: at, last_message_text: text,
+        },
+        { onConflict: 'account_id,platform_chat_id' },
+      )
+      .select()
+      .single(),
+  )
+}
+
+// Someone tapped the button of a rule's first DM: the tap counts as their
+// answer, so the link may be sent now. Same storage rules as receiveMessage.
+export async function receivePostback(account, value) {
+  const sender = String(value?.sender?.id || '')
+  const ruleId = /^rule:([0-9a-f-]{36})$/.exec(value?.postback?.payload || '')?.[1]
+  if (!sender || !ruleId || !value.postback.mid || sender == String(account.platform_user_id)) return { ignored: true }
+  const at = value.timestamp ? new Date(Number(value.timestamp)).toISOString() : new Date().toISOString()
+  const title = String(value.postback.title || '')
+  let chat = await openChat(account, sender, at, title)
+  const stored = await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'in', text: title, platform_message_id: String(value.postback.mid) })
+  if (!stored) return { chat, duplicate: true }
+  try {
+    const rule = check(await db().from('rules').select('*').eq('user_id', account.user_id).eq('id', ruleId).maybeSingle())
+    if (!rule?.is_active || !rule.link_url) return { chat, replied: false }
+    chat = await nameChat(account, chat)
+    const text = renderTemplate(rule.link_text, { name: chat.participant_username ? `@${chat.participant_username}` : '' })
+    const replied = await deliver(account, chat, rule, {
+      channel: 'chat', incoming: title, repliedBy: 'rule', button: { type: 'web_url', title: rule.link_title, url: rule.link_url }, compose: async () => text,
+    })
+    return { chat, replied }
+  } catch (error) {
+    console.error('button reply failed', error.message)
+    return { chat, replied: false }
+  }
+}
+
 // Stores an inbound DM and lets the chat rules answer it. Storage errors are
 // thrown so the webhook answers 500 and Meta retries; anything after the
 // message is stored is only logged, so a retry can never send a second reply.
@@ -79,26 +123,7 @@ export async function receiveMessage(account, value) {
   if (message.is_unsupported && !text) return { ignored: true }
   const at = value.timestamp ? new Date(Number(value.timestamp)).toISOString() : new Date().toISOString()
 
-  const chat = check(
-    await db()
-      .from('chats')
-      .upsert(
-        {
-          user_id: account.user_id,
-          account_id: account.id,
-          platform: 'instagram',
-          platform_chat_id: sender,
-          participant_id: sender,
-          last_inbound_at: at,
-          last_message_at: at,
-          last_message_text: text,
-        },
-        { onConflict: 'account_id,platform_chat_id' },
-      )
-      .select()
-      .single(),
-  )
-
+  const chat = await openChat(account, sender, at, text)
   const stored = await insertMessage({
     user_id: account.user_id,
     chat_id: chat.id,
@@ -125,32 +150,51 @@ async function autoReplyChat(account, chat, message) {
   // A reply to a story is a DM too, so DM rules answer it when no story rule does.
   const storyRule = message.story ? matchRule(rules, target, 'story') : undefined
   const rule = storyRule || matchRule(rules, target, 'chat')
-  if (!rule || (await answeredToday(rule, chat.participant_id))) return false
+  if (!rule) return false
+  if (rule.delay_seconds) {
+    await enqueue(account, rule, { chat_id: chat.id, incoming: message.text, story: Boolean(storyRule) })
+    return false
+  }
+  return runChatRule(account, chat, rule, { text: message.text, story: Boolean(storyRule) })
+}
+
+export async function runChatRule(account, chat, rule, message) {
+  if (await answeredToday(rule, chat.participant_id)) return false
   // The name costs an extra Graph call, so only look it up first when it is used.
   if (rule.type != 'ai' && rule.reply.includes('{name}')) chat = await nameChat(account, chat)
   const name = chat.participant_username ? `@${chat.participant_username}` : ''
-  const entry = { channel: storyRule ? 'story' : 'chat', action: 'dm', person_id: chat.participant_id, person_name: chat.participant_username || '', incoming: message.text }
-  let reply = renderTemplate(rule.reply, { name })
-  let repliedBy = rule.type == 'ai' ? 'ai' : 'rule'
-  try {
-    if (rule.type == 'ai') {
+  return deliver(account, chat, rule, {
+    channel: message.story ? 'story' : 'chat', incoming: message.text, repliedBy: rule.type == 'ai' ? 'ai' : 'rule',
+    compose: async () => {
+      if (rule.type != 'ai') return renderTemplate(rule.reply, { name })
       const settings = await loadSettings(account.user_id)
       if (!settings) throw new Error('AI is not set up yet')
       const result = await generate(settings, { system: `${SYSTEM}\n\nOwner instructions:\n${rule.prompt}`, user: message.text })
       await logUsage(account.user_id, 'chat', result)
-      reply = result.text
-    }
+      return result.text
+    },
+  })
+}
+
+// Sends one automatic DM and records it in the report and the conversation.
+async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, compose }) {
+  const entry = { channel, action: 'dm', person_id: chat.participant_id, person_name: chat.participant_username || '', incoming }
+  const row = { user_id: account.user_id, chat_id: chat.id, direction: 'out', replied_by: repliedBy }
+  let shown = ''
+  try {
+    const reply = await compose()
     if (!reply) throw new Error('reply is empty')
-    await sendMessage(account, chat.participant_id, reply)
-    await logAction(account, rule, { ...entry, outgoing: reply })
-    await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'out', text: reply, replied_by: repliedBy })
-    await bumpChat(chat.id, { last_message_at: new Date().toISOString(), last_message_text: reply })
-    return true
+    shown = button ? `${reply}\n${button.url}` : reply
+    await (button ? sendMessage(account, chat.participant_id, reply, button) : sendMessage(account, chat.participant_id, reply))
   } catch (error) {
     // Keep the failure visible in the thread instead of only in the logs.
     const reason = String(error.message || error).slice(0, 500)
-    await logAction(account, rule, { ...entry, outgoing: reply || '', error: reason })
-    await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'out', text: reply, replied_by: repliedBy, error: reason })
+    await logAction(account, rule, { ...entry, outgoing: shown, error: reason })
+    await insertMessage({ ...row, text: shown, error: reason })
     return false
   }
+  await logAction(account, rule, { ...entry, outgoing: shown })
+  await insertMessage({ ...row, text: shown })
+  await bumpChat(chat.id, { last_message_at: new Date().toISOString(), last_message_text: shown })
+  return true
 }

@@ -1,16 +1,18 @@
 import { HttpError, json } from '../server/http.js'
 import { requireUser } from '../server/db.js'
 import { getAi, getUsage, getUsageSummary, putAi } from '../server/routes/ai.js'
-import { accountsHealth, allAccountsHealth, deleteAccount, instagramAuthorize, instagramCallback, listAccounts } from '../server/routes/accounts.js'
+import { accountPosts, accountsHealth, allAccountsHealth, deleteAccount, instagramAuthorize, instagramCallback, listAccounts } from '../server/routes/accounts.js'
 import { getDashboard } from '../server/routes/dashboard.js'
 import { getChat, listChats, sendChatMessage } from '../server/routes/chats.js'
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
 import { listContacts, listReports } from '../server/routes/reports.js'
+import { runDueJobs } from '../server/jobs.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
 import { siteVerification } from '../server/routes/siteverify.js'
 import { deleteProfile, getProfile, putNotification } from '../server/routes/profile.js'
 import { listActivities, logActivity } from '../server/activity.js'
+import { safeEqual } from '../server/crypto.js'
 import { CALLBACK_LIMIT, LIMITS, clientIp, rateLimit } from '../server/ratelimit.js'
 
 // Routes that need a signed-in user: handler(user, body, url, id).
@@ -27,6 +29,7 @@ const routes = [
   ['GET', 'ai/usage/summary', getUsageSummary],
   ['GET', 'accounts', listAccounts],
   ['GET', 'accounts/health', accountsHealth],
+  ['GET', 'accounts/:id/posts', accountPosts],
   ['DELETE', 'accounts/:id', deleteAccount, ['account', 'delete']],
   ['GET', 'instagram/authorize', instagramAuthorize],
   ['GET', 'comments', listComments],
@@ -72,6 +75,12 @@ async function handle(request) {
     const secret = process.env.CRON_SECRET
     if (!secret || (request.headers.get('authorization') || '') != `Bearer ${secret}`) throw new HttpError(401, 'unauthorized')
     return allAccountsHealth()
+  }
+  // Database scheduler (supabase/scheduler.sql): sends the delayed answers that are due.
+  if (path == 'cron/jobs' && method == 'POST') {
+    const secret = process.env.JOB_RUNNER_SECRET
+    if (!secret || !safeEqual(request.headers.get('authorization') || '', `Bearer ${secret}`)) throw new HttpError(401, 'unauthorized')
+    return runDueJobs()
   }
   if (path == 'instagram/callback' && method == 'GET') {
     await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)

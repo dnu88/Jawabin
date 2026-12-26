@@ -489,6 +489,15 @@ export async function getAccounts() {
   return db.accounts.map((account) => ({ ...account }))
 }
 
+export async function getAccountPosts(id) {
+  if (authEnabled) return request('GET', `/accounts/${id}/posts`)
+  await wait(200)
+  return [
+    { _id: '1801', caption: 'Promo akhir tahun, komentar LINK ya', type: 'IMAGE', createdAt: hoursAgo(20) },
+    { _id: '1802', caption: 'Koleksi warna hitam sudah ready', type: 'VIDEO', createdAt: hoursAgo(90) },
+  ]
+}
+
 // Webhook subscription diagnostics: the server verifies (and repairs) the
 // account-level subscription, so the page can show a real state instead of a
 // guess. Demo mode has nothing to verify.

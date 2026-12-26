@@ -163,6 +163,17 @@ kirim balasan dan DM, 5 per jam untuk hapus akun; callback OAuth dibatasi 30 per
 Webhook Meta dan `/api/health` tidak dibatasi. **Selama migrasi ini belum dijalankan, pembatasan tidak aktif**
 (request tetap dilayani dan log Vercel mencatat peringatan). Angkanya ada di `server/ratelimit.js`.
 
+## Balasan tertunda (penjadwal)
+
+Aturan dengan jeda masuk ke tabel `automation_jobs`. `pg_cron` memeriksanya tiap 10 detik dan memanggil `POST /api/cron/jobs` hanya bila
+ada yang jatuh tempo. Rahasia yang sama disimpan di dua tempat: `JOB_RUNNER_SECRET` di Vercel (Production) dan `job_runner_secret` di
+Supabase Vault. Untuk project baru: pasang migrasi 0012, isi kedua rahasia, lalu jalankan `supabase/scheduler.sql`.
+
+## Tombol DM
+
+Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;
+yang kedua dipasang otomatis saat akun terhubung atau dicek. Kalau Meta menolaknya, komentar dan DM biasa tetap jalan.
+
 ## Email pendaftaran (SMTP)
 
 Terpasang 2026-12-23: Resend (`smtp.resend.com:465`, user `resend`), pengirim `Sosmio <noreply@sosmio.my.id>`, batas Supabase

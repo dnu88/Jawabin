@@ -58,7 +58,8 @@ function responses(...items) {
 }
 
 // What Meta answers for a healthy account-level subscription.
-const subscribed = { data: [{ id: '1128649916573434', subscribed_fields: ['comments', 'messages'] }] }
+const subscribed = { data: [{ id: '1128649916573434', subscribed_fields: ['comments', 'messages', 'messaging_postbacks'] }] }
+const withoutTaps = { data: [{ id: '1128649916573434', subscribed_fields: ['comments', 'messages'] }] }
 
 beforeEach(() => {
   calls = []
@@ -78,7 +79,7 @@ it('reports a healthy subscription without touching the subscription', async () 
   responses(subscribed)
   const result = await checkAccount(account)
   expect(result).toMatchObject({ accountId: 'acc-1', subscribed: true, action: 'checked', error: null })
-  expect(result.fields).toEqual(['comments', 'messages'])
+  expect(result.fields).toEqual(['comments', 'messages', 'messaging_postbacks'])
   expect(result.accountType).toBe('BUSINESS')
   expect(calls).toHaveLength(3)
   expect(calls[0].url.searchParams.get('fields')).toBe('username,account_type')
@@ -93,8 +94,19 @@ it('re-subscribes when the readback is empty, then proves it by reading back aga
   const result = await checkAccount(account)
   expect(result).toMatchObject({ subscribed: true, action: 'resubscribed' })
   expect(calls[3].method).toBe('POST')
-  expect(calls[3].url.searchParams.get('subscribed_fields')).toBe('comments,messages')
+  expect(calls[3].url.searchParams.get('subscribed_fields')).toBe('comments,messages,messaging_postbacks')
   expect(state.inserts[0].row).toMatchObject({ subscribed: true, action: 'resubscribed' })
+})
+
+it('adds button taps to an older subscription', async () => {
+  responses(withoutTaps, { success: true }, subscribed)
+  expect(await checkAccount(account)).toMatchObject({ subscribed: true, action: 'resubscribed', error: null })
+})
+
+it('stays healthy when Meta refuses button taps, and re-applies the basic fields', async () => {
+  responses(withoutTaps, { status: 400, body: { error: { code: 100, message: 'no' } } }, { success: true }, withoutTaps)
+  expect(await checkAccount(account)).toMatchObject({ subscribed: true, action: 'checked', error: null })
+  expect(calls[4].url.searchParams.get('subscribed_fields')).toBe('comments,messages')
 })
 
 it('stops at missing when repair is not allowed', async () => {

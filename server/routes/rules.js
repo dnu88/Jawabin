@@ -7,10 +7,17 @@ const ruleDoc = (row) => ({
   reply: row.reply, prompt: row.prompt, channel: row.channel || 'comment', isActive: row.is_active, createdAt: row.created_at,
   exactMatch: !!row.exact_match, exclude: row.exclude || [], publicReply: row.public_reply !== false,
   dmReply: row.dm_reply || '', hideComment: !!row.hide_comment, oncePerDay: !!row.once_per_day,
+  mediaId: row.media_id || '', mediaLabel: row.media_label || '', delaySeconds: row.delay_seconds || 0, useCaption: !!row.use_caption,
+  buttonText: row.button_text || '', linkText: row.link_text || '', linkTitle: row.link_title || '', linkUrl: row.link_url || '',
 })
 
 const CHANNELS = ['comment', 'chat', 'both', 'story']
 const words = (list) => (Array.isArray(list) ? list : []).map((word) => String(word).trim()).filter(Boolean).slice(0, 30)
+
+// Meta's limits for a message with a button: 20 characters on it, 640 above it.
+const BUTTON_TITLE = 20
+const BUTTON_MESSAGE = 640
+const secure = (value) => { try { return new URL(value).protocol == 'https:' } catch { return false } }
 
 async function clean(user, body) {
   const type = ['ai', 'text'].includes(body.type) ? body.type : 'keyword'
@@ -32,6 +39,25 @@ async function clean(user, body) {
     prompt: type == 'ai' ? String(body.prompt || '').trim().slice(0, 4000) : '',
     is_active: body.isActive !== false,
     account_id: body.accountId || null,
+    delay_seconds: Math.min(3600, Math.max(0, Math.round(Number(body.delaySeconds)) || 0)),
+    use_caption: type == 'ai' && onComments && body.useCaption === true,
+    media_id: channel == 'comment' ? String(body.mediaId || '') : '',
+    media_label: '',
+    button_text: '', link_text: '', link_title: '', link_url: '',
+  }
+  if (values.media_id) {
+    if (!/^\d+$/.test(values.media_id) || !values.account_id) throw new HttpError(400, 'choose the account of the post')
+    values.media_label = String(body.mediaLabel || '').trim().slice(0, 80)
+  }
+  if (values.dm_reply && body.linkUrl) {
+    values.link_url = String(body.linkUrl).trim()
+    values.link_title = String(body.linkTitle || '').trim()
+    values.button_text = String(body.buttonText || '').trim()
+    values.link_text = values.button_text ? String(body.linkText || '').trim() : ''
+    if (!secure(values.link_url) || values.link_url.length > 1000) throw new HttpError(400, 'the link must start with https://')
+    if (!values.link_title || (values.button_text && !values.link_text)) throw new HttpError(400, 'fill in the button and the message with the link')
+    if ([values.link_title, values.button_text].some((text) => text.length > BUTTON_TITLE)) throw new HttpError(400, 'button text is too long (20 characters max)')
+    if ([values.dm_reply, values.link_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
   }
   if (!values.name) throw new HttpError(400, 'name is required')
   if (type == 'keyword' && !values.keywords.length) throw new HttpError(400, 'keywords are required')

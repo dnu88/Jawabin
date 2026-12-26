@@ -26,6 +26,7 @@ const spies = vi.hoisted(() => {
       listAccounts: vi.fn(async () => new Response('{"hit":"listAccounts"}')),
       accountsHealth: vi.fn(async () => new Response('{"hit":"accountsHealth"}')),
       allAccountsHealth: vi.fn(async () => new Response('{"hit":"allAccountsHealth"}')),
+      accountPosts: vi.fn(async () => new Response('{"hit":"accountPosts"}')),
       deleteAccount: vi.fn(async () => new Response('{"hit":"deleteAccount"}')),
       instagramAuthorize: vi.fn(async () => new Response('{"hit":"instagramAuthorize"}')),
       instagramCallback: vi.fn(async () => new Response('{"hit":"instagramCallback"}')),
@@ -45,6 +46,7 @@ const spies = vi.hoisted(() => {
       verifyWebhook: vi.fn(async () => new Response('{"hit":"verifyWebhook"}')),
       receiveWebhook: vi.fn(async () => new Response('{"hit":"receiveWebhook"}')),
     },
+    jobs: { runDueJobs: vi.fn(async () => new Response('{"hit":"runDueJobs"}')) },
     throwing: vi.fn(),
   }
 })
@@ -55,6 +57,7 @@ vi.mock('../../server/routes/comments.js', () => spies.comments)
 vi.mock('../../server/routes/rules.js', () => spies.rules)
 vi.mock('../../server/routes/webhook.js', () => spies.webhook)
 vi.mock('../../server/activity.js', () => spies.activity)
+vi.mock('../../server/jobs.js', () => spies.jobs)
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth: { getUser: spies.getUser }, rpc: spies.rpc }) }))
 vi.mock('../../server/routes/profile.js', () => spies.profile)
 
@@ -119,6 +122,16 @@ describe('account health', () => {
     const allowed = await call('GET', '/api/cron/accounts', { token: 'cron-secret' })
     expect(allowed.status).toBe(200)
     expect(spies.accounts.allAccountsHealth).toHaveBeenCalledTimes(1)
+    vi.unstubAllEnvs()
+  })
+
+  it('runs delayed answers only for the database scheduler', async () => {
+    vi.stubEnv('JOB_RUNNER_SECRET', '')
+    expect((await call('POST', '/api/cron/jobs', { token: '' })).status).toBe(401)
+    vi.stubEnv('JOB_RUNNER_SECRET', 'job-secret')
+    expect((await call('POST', '/api/cron/jobs', { token: 'wrong' })).status).toBe(401)
+    expect(spies.jobs.runDueJobs).not.toHaveBeenCalled()
+    expect((await call('POST', '/api/cron/jobs', { token: 'job-secret' })).status).toBe(200)
     vi.unstubAllEnvs()
   })
 

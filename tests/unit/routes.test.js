@@ -74,6 +74,16 @@ describe('rules.createRule validation', () => {
     await expect(rules.createRule(user, { name: 'X', type: 'text', reply: 'a', dmReply: '😀'.repeat(251) })).rejects.toThrowError(/too long/)
   })
 
+  it('checks the link button before Meta does', async () => {
+    const base = { name: 'X', type: 'text', reply: 'a', dmReply: 'b', linkUrl: 'https://toko.id', linkTitle: 'Buka' }
+    await expect(rules.createRule(user, { ...base, linkUrl: 'javascript:alert(1)' })).rejects.toThrowError(/https/)
+    await expect(rules.createRule(user, { ...base, linkTitle: '' })).rejects.toThrowError(/fill in the button/)
+    await expect(rules.createRule(user, { ...base, buttonText: 'Kirim' })).rejects.toThrowError(/fill in the button/)
+    await expect(rules.createRule(user, { ...base, linkTitle: 'x'.repeat(21) })).rejects.toThrowError(/20 characters/)
+    await expect(rules.createRule(user, { ...base, dmReply: 'x'.repeat(641) })).rejects.toThrowError(/640/)
+    await expect(rules.createRule(user, { ...base, mediaId: '123' })).rejects.toThrowError(/account of the post/)
+  })
+
   it('requires instructions for AI rules', async () => {
     await expect(rules.createRule(user, { name: 'AI', type: 'ai', prompt: '' })).rejects.toThrowError(/instructions are required/)
   })
@@ -120,6 +130,7 @@ describe('rules.createRule validation', () => {
     const doc = await (await rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: 'Cek bio' })).json()
     expect(doc).toEqual({
       exactMatch: false, exclude: [], publicReply: true, dmReply: '', hideComment: false, oncePerDay: false,
+      mediaId: '', mediaLabel: '', delaySeconds: 0, useCaption: false, buttonText: '', linkText: '', linkTitle: '', linkUrl: '',
       _id: 'r1',
       accountId: '',
       name: 'Harga',

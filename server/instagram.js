@@ -238,6 +238,9 @@ export async function accountToken(account) {
   return storedToken(account)
 }
 
+// Webhook field that reports taps on a DM button.
+export const TAP_FIELD = 'messaging_postbacks'
+
 // Where the account-level webhook subscription lives, and for which app id.
 function subscriptionBase(account) {
   const unified = authMode(account) === 'unified_login'
@@ -301,7 +304,9 @@ export async function subscriptionState(account) {
 export async function applySubscription(account) {
   const token = await accountToken(account)
   const { appId, base } = subscriptionBase(account)
-  const result = await call(`${base}?subscribed_fields=comments,messages`, { method: 'POST', headers: bearer(token) })
+  const subscribe = (fields) => call(`${base}?subscribed_fields=${fields}`, { method: 'POST', headers: bearer(token) })
+  // Button taps are extra: when Meta refuses that field, comments and messages must still work.
+  const result = await subscribe(`comments,messages,${TAP_FIELD}`).catch(() => subscribe('comments,messages'))
   const state = await subscribedApps(base, token, appId)
   if (result.success !== true || !state.subscribed) {
     // The readback is what proves the subscription, so the failure names the
@@ -338,25 +343,44 @@ export async function hideComment(account, commentId) {
   return call(`${graph(account)}/${encodeURIComponent(commentId)}?hide=true`, { method: 'POST', headers: bearer(token) })
 }
 
+// Text, or text above one button. Meta caps the text of a button message at 640.
+const messageBody = (text, button) => (button
+  ? { attachment: { type: 'template', payload: { template_type: 'button', text: text.slice(0, 640), buttons: [button] } } }
+  : { text })
+
+// The latest posts, for picking which one a rule belongs to.
+export async function listMedia(account) {
+  const token = await accountToken(account)
+  const node = authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'
+  const result = await call(`${graph(account)}/${node}/media?fields=id,caption,media_type,timestamp&limit=50`, { headers: bearer(token) })
+  return Array.isArray(result.data) ? result.data : []
+}
+
+export async function mediaCaption(account, mediaId) {
+  const token = await accountToken(account)
+  const media = await call(`${graph(account)}/${encodeURIComponent(mediaId)}?fields=caption`, { headers: bearer(token), timeout: 4000 })
+  return String(media.caption || '').slice(0, 2200)
+}
+
 // One private message to someone who commented. Meta allows exactly one, within
 // seven days of the comment; anything further needs the person to answer first.
-export async function sendPrivateReply(account, commentId, text) {
+export async function sendPrivateReply(account, commentId, text, button) {
   const token = await accountToken(account)
   return call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify({ recipient: { comment_id: String(commentId) }, message: { text } }),
+    body: JSON.stringify({ recipient: { comment_id: String(commentId) }, message: messageBody(text, button) }),
   })
 }
 
 // Sends a direct message. recipientId is the Instagram-scoped id of the person
 // who wrote to us; Meta only accepts it inside the 24-hour reply window.
-export async function sendMessage(account, recipientId, text) {
+export async function sendMessage(account, recipientId, text, button) {
   const token = await accountToken(account)
   return call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify({ recipient: { id: String(recipientId) }, message: { text } }),
+    body: JSON.stringify({ recipient: { id: String(recipientId) }, message: messageBody(text, button) }),
   })
 }
 

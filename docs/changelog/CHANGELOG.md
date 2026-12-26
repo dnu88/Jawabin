@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26 — automasi tahap 2
+
+- DM ke pengomentar bisa membawa tombol link, atau tombol yang harus diketuk dulu sebelum link dikirim.
+- Aturan bisa khusus untuk satu postingan dan menang atas aturan umum. AI bisa membaca caption postingan.
+- Jeda 10 detik sampai 60 menit. Balasan tertunda dibatalkan bila aturan dimatikan atau pemilik sudah membalas sendiri, dan tidak pernah
+  dikirim ulang otomatis.
+- Langganan webhook akun menambah `messaging_postbacks`; bila ditolak Meta, `comments,messages` tetap dipasang.
+- Belum terbukti di Instagram nyata.
+
 ## 2026-12-26 — automasi tahap 1, Laporan, dan Kontak
 
 - Aturan baru bisa: menjawab semua komentar dengan teks yang sama, cocok persis, melewati kata tertentu, mengirim DM ke pengomentar,

@@ -1,6 +1,6 @@
 import { HttpError } from './http.js'
 import { db } from './db.js'
-import { accountProfile, applySubscription, subscriptionState, tokenInfo } from './instagram.js'
+import { TAP_FIELD, accountProfile, applySubscription, subscriptionState, tokenInfo } from './instagram.js'
 
 // Verifies that Meta is allowed to deliver comments and messages for this
 // account, and re-applies the subscription when it is missing. Never throws:
@@ -26,6 +26,11 @@ export async function checkAccount(account, { repair = true } = {}) {
     if (!state.subscribed && repair) {
       state = await applySubscription(account)
       action = 'resubscribed'
+    } else if (repair && !state.fields.includes(TAP_FIELD)) {
+      // Accounts connected before DM buttons existed. Comments and messages
+      // already work here, so a failure only leaves the button unavailable.
+      state = await applySubscription(account).catch(() => state)
+      if (state.fields.includes(TAP_FIELD)) action = 'resubscribed'
     } else if (!state.subscribed) {
       action = 'missing'
     }

@@ -1,15 +1,24 @@
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
-import { t } from '../i18n'
-import { getRules, saveRule, removeRule, getAccounts } from '../api'
+import { t, formatDate } from '../i18n'
+import { getRules, saveRule, removeRule, getAccounts, getAccountPosts } from '../api'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 
+// Fields copied one to one between a rule and the form.
+function flowFields(rule = {}) {
+  return {
+    mediaId: rule.mediaId || '', mediaLabel: rule.mediaLabel || '', delaySeconds: rule.delaySeconds || 0, useCaption: !!rule.useCaption,
+    buttonText: rule.buttonText || '', linkText: rule.linkText || '', linkTitle: rule.linkTitle || '', linkUrl: rule.linkUrl || '',
+  }
+}
 const state = reactive({ loading: true, docs: [], accounts: [] })
-const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, oncePerDay: false })
+const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, oncePerDay: false, ...flowFields() })
+const delays = [0, 10, 30, 60, 300, 900, 1800, 3600]
+const posts = reactive({ loading: false, failed: false, docs: [] })
 const onComments = computed(() => ['comment', 'both'].includes(form.channel))
 const split = (text) => text.split(',').map((word) => word.trim()).filter(Boolean)
 
@@ -17,7 +26,7 @@ const accountName = (id) => {
   const account = state.accounts.find((item) => item._id == id)
   return account ? `@${account.username}` : t('automation.all')
 }
-const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, oncePerDay: rule.oncePerDay })
+const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, oncePerDay: rule.oncePerDay, ...flowFields(rule) })
 
 async function load() {
   state.loading = true
@@ -36,7 +45,7 @@ function openForm(rule = null) {
     name: rule?.name || '', type: rule?.type || 'keyword', channel: rule?.channel || 'comment', keywords: (rule?.keywords || []).join(', '),
     reply: rule?.reply || '', prompt: rule?.prompt || '', accountId: rule?.accountId || '', isActive: rule?.isActive ?? true,
     exactMatch: !!rule?.exactMatch, exclude: (rule?.exclude || []).join(', '), publicReply: rule?.publicReply ?? true,
-    dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, oncePerDay: !!rule?.oncePerDay,
+    dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, oncePerDay: !!rule?.oncePerDay, ...flowFields(rule || {}),
   })
 }
 
@@ -48,11 +57,16 @@ async function submit() {
   const dmReply = onComments.value ? form.dmReply.trim() : ''
   const answer = form.type == 'ai' ? form.prompt.trim() : form.reply.trim()
   const filled = form.name.trim() && (form.type != 'keyword' || keywords.length) && (publicReply ? answer : dmReply || hideComment)
-  form.error = filled ? '' : t('automation.form.required')
+  const flow = flowFields(form)
+  if (form.channel != 'comment' || !form.accountId) Object.assign(flow, { mediaId: '', mediaLabel: '' })
+  if (flow.mediaId) flow.mediaLabel = posts.docs.find((post) => post._id == flow.mediaId)?.caption || flow.mediaLabel
+  if (!dmReply || !flow.linkUrl.trim()) Object.assign(flow, { buttonText: '', linkText: '', linkTitle: '', linkUrl: '' })
+  const linked = !flow.linkUrl || (flow.linkTitle.trim() && (!flow.buttonText.trim() || flow.linkText.trim()))
+  form.error = !filled ? t('automation.form.required') : linked ? '' : t('automation.form.linkRequired')
   if (form.error) return
   form.loading = true
   try {
-    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, oncePerDay: form.oncePerDay })
+    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, oncePerDay: form.oncePerDay, ...flow })
     showToast(t('automation.toast.saved'), 'success')
     form.open = false
     load()
@@ -86,6 +100,20 @@ function remove(rule) {
     },
   })
 }
+
+// Posts belong to one account, so they load when the form shows that account.
+watch(() => form.open && form.channel == 'comment' && form.accountId, async (accountId) => {
+  Object.assign(posts, { docs: [], failed: false, loading: !!accountId })
+  if (!accountId) return
+  try {
+    const docs = await getAccountPosts(accountId)
+    if (accountId == form.accountId) posts.docs = docs
+  } catch {
+    posts.failed = true
+  }
+  posts.loading = false
+})
+const postLabel = (post) => `${post.createdAt ? `${formatDate(post.createdAt)} · ` : ''}${post.caption || post.type}`
 
 onMounted(load)
 </script>
@@ -124,6 +152,8 @@ onMounted(load)
           </div>
           <p class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ rule.publicReply === false ? '' : rule.type == 'ai' ? rule.prompt : rule.reply }}</p>
           <p v-if="rule.dmReply" class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ t('automation.sendsDm', { text: rule.dmReply }) }}</p>
+          <p v-if="rule.linkUrl" class="text-xs text-base-content/60 wrap-anywhere">{{ rule.buttonText ? `[${rule.buttonText}] → ` : '' }}[{{ rule.linkTitle }}] {{ rule.linkUrl }}</p>
+          <p v-if="rule.mediaId" class="text-xs text-base-content/60 line-clamp-1 wrap-anywhere">{{ t('automation.onPost', { post: rule.mediaLabel || rule.mediaId }) }}</p>
           <p v-if="rule.hideComment" class="text-xs text-base-content/60">{{ t('automation.hides') }}</p>
         </div>
         <div class="shrink-0 flex items-center gap-1">
@@ -176,11 +206,20 @@ onMounted(load)
         </div>
         <div class="min-w-0 flex flex-col gap-1">
           <label for="rule-account" class="text-xs text-base-content/70">{{ t('automation.form.account') }}</label>
-          <select id="rule-account" v-model="form.accountId" class="w-full select">
+          <select id="rule-account" v-model="form.accountId" class="w-full select" @change="form.mediaId = ''">
             <option value="">{{ t('automation.all') }}</option>
             <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}</option>
           </select>
         </div>
+      </div>
+      <div v-if="form.channel == 'comment'" class="flex flex-col gap-1">
+        <label for="rule-post" class="text-xs text-base-content/70">{{ t('automation.form.post') }}</label>
+        <select id="rule-post" v-model="form.mediaId" class="w-full select" :disabled="!form.accountId || posts.loading">
+          <option value="">{{ t('automation.form.allPosts') }}</option>
+          <option v-if="form.mediaId && !posts.docs.some((post) => post._id == form.mediaId)" :value="form.mediaId">{{ form.mediaLabel || form.mediaId }}</option>
+          <option v-for="post in posts.docs" :key="post._id" :value="post._id">{{ postLabel(post) }}</option>
+        </select>
+        <p class="text-xs" :class="posts.failed ? 'text-error' : 'text-base-content/60'">{{ t(posts.failed ? 'automation.form.postFailed' : 'automation.form.postHint') }}</p>
       </div>
       <template v-if="form.type == 'keyword'">
         <div class="flex flex-col gap-1">
@@ -212,6 +251,10 @@ onMounted(load)
           <label for="rule-prompt" class="text-xs text-base-content/70">{{ t('automation.form.prompt') }}</label>
           <textarea id="rule-prompt" v-model="form.prompt" rows="5" maxlength="4000" class="w-full textarea" />
           <p class="text-xs text-base-content/60">{{ t('automation.form.promptHint') }}</p>
+          <label v-if="onComments" class="mt-2 flex items-center justify-between gap-3 text-sm cursor-pointer">
+            {{ t('automation.form.caption') }}
+            <input v-model="form.useCaption" type="checkbox" class="toggle toggle-sm" />
+          </label>
         </div>
       </template>
       <div v-if="onComments" class="flex flex-col gap-1">
@@ -219,10 +262,37 @@ onMounted(load)
         <textarea id="rule-dm" v-model="form.dmReply" rows="2" maxlength="1000" class="w-full textarea" />
         <p class="text-xs text-base-content/60">{{ t('automation.form.dmHint') }}</p>
       </div>
+      <div v-if="onComments && form.dmReply.trim()" class="flex flex-col gap-3 p-3 border border-base-300 rounded-xl">
+        <div class="flex flex-col gap-1">
+          <label for="rule-link" class="text-xs text-base-content/70">{{ t('automation.form.linkUrl') }}</label>
+          <input id="rule-link" v-model="form.linkUrl" type="text" maxlength="1000" class="w-full input" placeholder="https://" />
+        </div>
+        <template v-if="form.linkUrl.trim()">
+        <div class="flex flex-col gap-1">
+          <label for="rule-link-title" class="text-xs text-base-content/70">{{ t('automation.form.linkTitle') }}</label>
+          <input id="rule-link-title" v-model="form.linkTitle" type="text" maxlength="20" class="w-full input" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="rule-button" class="text-xs text-base-content/70">{{ t('automation.form.button') }}</label>
+          <input id="rule-button" v-model="form.buttonText" type="text" maxlength="20" class="w-full input" />
+        </div>
+        <p class="text-xs text-base-content/60">{{ t('automation.form.buttonHint') }}</p>
+        <div v-if="form.buttonText.trim()" class="flex flex-col gap-1">
+          <label for="rule-link-text" class="text-xs text-base-content/70">{{ t('automation.form.linkText') }}</label>
+          <textarea id="rule-link-text" v-model="form.linkText" rows="2" maxlength="640" class="w-full textarea" />
+        </div>
+        </template>
+      </div>
       <label v-if="onComments && form.type == 'keyword'" class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.form.hide') }}
         <input v-model="form.hideComment" type="checkbox" class="toggle toggle-sm" />
       </label>
+      <div class="flex flex-col gap-1">
+        <label for="rule-delay" class="text-xs text-base-content/70">{{ t('automation.form.delay') }}</label>
+        <select id="rule-delay" v-model.number="form.delaySeconds" class="w-full select">
+          <option v-for="seconds in delays" :key="seconds" :value="seconds">{{ seconds ? seconds < 60 ? t('automation.form.seconds', { n: seconds }) : t('automation.form.minutes', { n: seconds / 60 }) : t('automation.form.now') }}</option>
+        </select>
+      </div>
       <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.form.once') }}
         <input v-model="form.oncePerDay" type="checkbox" class="toggle toggle-sm" />

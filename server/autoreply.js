@@ -1,6 +1,7 @@
 import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
-import { hideComment, replyToComment, sendPrivateReply } from './instagram.js'
+import { hideComment, mediaCaption, replyToComment, sendPrivateReply } from './instagram.js'
+import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
 
@@ -14,7 +15,8 @@ const SYSTEM = [
 const normal = (value) => String(value || '').trim().toLowerCase()
 const contains = (words, text) => (words || []).some((word) => normal(word) && text.includes(normal(word)))
 
-// Keyword rules win; otherwise the oldest rule that answers everything (fixed
+// Rules for one post win over rules for the whole account. Within each group
+// keyword rules win; otherwise the oldest rule that answers everything (fixed
 // text or AI) takes it. Exceptions are checked before anything else.
 // `channel` keeps comment rules away from DMs and the other way round; a rule
 // without a channel came from before the chats migration, so it means comments.
@@ -27,16 +29,38 @@ export function matchRule(rules, comment, channel = 'comment') {
       ((rule.channel || 'comment') == channel || (rule.channel == 'both' && channel != 'story')) &&
       !contains(rule.exclude, text),
   )
-  const hit = usable.find((rule) => rule.type == 'keyword' && (rule.exact_match ? (rule.keywords || []).some((word) => normal(word) && normal(word) == text) : contains(rule.keywords, text)))
-  return hit || usable.find((rule) => rule.type != 'keyword')
+  const keywordHit = (rule) => rule.type == 'keyword' && (rule.exact_match ? (rule.keywords || []).some((word) => normal(word) && normal(word) == text) : contains(rule.keywords, text))
+  const pick = (list) => list.find(keywordHit) || list.find((rule) => rule.type != 'keyword')
+  return pick(usable.filter((rule) => rule.media_id && rule.media_id == comment.media_id)) || pick(usable.filter((rule) => !rule.media_id))
 }
 
-// Applies the first matching rule to a stored comment and records the outcome.
-// Each action stands alone: a refused DM must not undo or block the public reply.
+// The DM that goes with a comment: plain text, a link button, or a button the
+// person taps to receive the link (see receivePostback in server/chat.js).
+function dmButton(rule) {
+  if (rule.button_text) return { type: 'postback', title: rule.button_text, payload: `rule:${rule.id}` }
+  if (rule.link_url) return { type: 'web_url', title: rule.link_title, url: rule.link_url }
+}
+
+// The caption only helps the AI; a failed lookup must not cost the answer.
+async function captionContext(account, rule, comment) {
+  if (!rule.use_caption || !comment.media_id) return ''
+  const caption = await mediaCaption(account, comment.media_id).catch((error) => console.warn('caption unreadable', error.message))
+  return caption ? `\n\nCaption of the post being commented on:\n${caption}` : ''
+}
+
+// Finds the rule for a stored comment and answers now, or later when it has a delay.
 export async function autoReply(account, comment) {
   const rules = check(await db().from('rules').select('*').eq('user_id', account.user_id).order('created_at'))
   const rule = matchRule(rules, comment)
-  if (!rule || (await answeredToday(rule, comment.from_id))) return
+  if (!rule) return
+  if (rule.delay_seconds) return enqueue(account, rule, { comment_id: comment.id, incoming: comment.text })
+  await runCommentRule(account, comment, rule)
+}
+
+// Applies a rule to a comment and records the outcome.
+// Each action stands alone: a refused DM must not undo or block the public reply.
+export async function runCommentRule(account, comment, rule) {
+  if (await answeredToday(rule, comment.from_id)) return
   const update = {}
   const errors = []
   const context = { name: comment.from_username ? `@${comment.from_username}` : '' }
@@ -61,7 +85,7 @@ export async function autoReply(account, comment) {
       if (rule.type == 'ai') {
         const settings = await loadSettings(account.user_id)
         if (!settings) throw new Error('AI is not set up yet')
-        const result = await generate(settings, { system: `${SYSTEM}\n\nOwner instructions:\n${rule.prompt}`, user: comment.text })
+        const result = await generate(settings, { system: `${SYSTEM}\n\nOwner instructions:\n${rule.prompt}${await captionContext(account, rule, comment)}`, user: comment.text })
         await logUsage(account.user_id, 'content', result)
         message = result.text
       }
@@ -74,7 +98,7 @@ export async function autoReply(account, comment) {
   if (rule.dm_reply) {
     await run('dm', 'DM: ', async () => {
       const message = renderTemplate(rule.dm_reply, context)
-      await sendPrivateReply(account, comment.platform_comment_id, message)
+      await sendPrivateReply(account, comment.platform_comment_id, message, dmButton(rule))
       Object.assign(update, { status: 'resolved', dm_text: message, replied_by: update.replied_by || 'rule' })
       return message
     })

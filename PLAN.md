@@ -356,8 +356,10 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Tahap 1 — **selesai di kode, belum terbukti di Instagram nyata**: teks sama untuk semua, cocok persis, kata pengecualian, `{name}` dan
   variasi, DM ke pengomentar, sembunyikan komentar, balasan story, batas sekali sehari per orang, Laporan, Kontak (migrasi 0011, terpasang).
   Selesai bila tiap tindakan tercatat "Terkirim" di Laporan dari akun Instagram sungguhan.
-- Tahap 2: DM bertombol lalu link (butuh langganan webhook `messaging_postbacks`), aturan per postingan, jeda sebelum membalas,
-  caption postingan sebagai konteks AI. Jeda butuh antrean; cron Vercel Hobby hanya harian.
+- Tahap 2 — **selesai di kode, belum terbukti di Instagram nyata**: DM berisi link atau tombol lalu link, aturan per postingan, jeda sampai
+  60 menit, caption postingan sebagai konteks AI (migrasi 0012, penjadwal `supabase/scheduler.sql`). Selesai bila satu komentar menghasilkan
+  DM bertombol, ketukannya mengirim link, dan satu balasan berjeda tercatat di Laporan. Daftar postingan juga belum dicoba dengan token asli.
+  Belum dibuat dari Repliz: wajib follow, hitung klik, pengingat, minta email/nomor HP, carousel.
 - Tahap 3: jadwal posting (butuh izin publikasi konten Meta, App Review tambahan, dan penyimpanan media), operator, broadcast.
 - Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
 
