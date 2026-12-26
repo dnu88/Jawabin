@@ -91,11 +91,12 @@ Do not guess answers about requests from public authorities or formal security c
 | Permission | Real evidence |
 | --- | --- |
 | `instagram_basic` | Account connected through `sosmio.my.id` on 2026-12-23; username and scopes read back. |
-| `instagram_manage_comments` | 2026-11-16, delivery 6: comment from another account stored; manual reply visible on Instagram. **Automatic comment reply is not proven**, so the video shows only the manual reply. |
+| `instagram_manage_comments` | 2026-11-16, delivery 6: comment from another account stored; manual reply visible on Instagram. 2026-12-26, delivery 30: a keyword rule replied automatically. |
 | `instagram_manage_messages` | 2026-12-23, delivery 22: DM stored, keyword rule replied in about four seconds, and a manual reply was sent, all confirmed by the owner. |
 
-Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider. DM to a commenter, hiding
-a comment and story-reply rules (released 2026-12-26) have only been tested with a stand-in for Instagram; prove each before recording it.
+Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider. On 2026-12-26 a real comment from
+another account got an automatic public reply and a DM; Meta accepted both. Hiding a comment, story-reply rules, DM buttons, rules for one
+post and delays are still unproven on Instagram; prove each before recording it.
 
 ## 5. Open before submission
 
@@ -104,7 +105,8 @@ a comment and story-reply rules (released 2026-12-26) have only been tested with
    account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
    `@dapur.motion`: accepted as Instagram Tester on 2026-12-26, and the Sosmio demo user exists. It is **not connected**: Meta's
    account picker for the owner's Facebook (Danu Budiarto) lists only `danubudiarto` and `indo.explained`, because this account belongs to
-   another business portfolio.
+   the portfolio "Dapur Motion" (`2115357989116474`). On 2026-12-26 the owner's Facebook joined it with basic access plus Content, Messages
+   and Community activity on that account. That is not enough: Meta's login dialog says "You need full control of this business portfolio".
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
 4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment

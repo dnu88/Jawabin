@@ -16,7 +16,8 @@
 - Halaman Laporan mencatat setiap tindakan otomatis; halaman Kontak mengumpulkan orang yang berkomentar atau mengirim pesan.
 - Webhook juga menerima `comment_id`, bentuk yang didokumentasikan Meta untuk Facebook Login for Business.
 - Migrasi 0011 terpasang di Supabase. Aturan lama tidak berubah perilakunya.
-- Belum terbukti di Instagram nyata: DM ke pengomentar, sembunyikan komentar, dan aturan story.
+- Balasan komentar otomatis dan DM ke pengomentar diterima Meta pada tes nyata di hari yang sama. Belum terbukti: sembunyikan komentar dan
+  aturan story.
 
 ## 2026-12-24 — naskah video dan formulir App Review
 

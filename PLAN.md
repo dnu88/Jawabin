@@ -353,7 +353,7 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 
 **Setara Repliz untuk Instagram** (diminta pemilik 2026-12-26):
 
-- Tahap 1 — **selesai di kode, belum terbukti di Instagram nyata**: teks sama untuk semua, cocok persis, kata pengecualian, `{name}` dan
+- Tahap 1 — **selesai di kode; balasan komentar dan DM ke pengomentar diterima Meta 2026-12-26 dari komentar nyata, sisanya belum terbukti**: teks sama untuk semua, cocok persis, kata pengecualian, `{name}` dan
   variasi, DM ke pengomentar, sembunyikan komentar, balasan story, batas sekali sehari per orang, Laporan, Kontak (migrasi 0011, terpasang).
   Selesai bila tiap tindakan tercatat "Terkirim" di Laporan dari akun Instagram sungguhan.
 - Tahap 2 — **selesai di kode, belum terbukti di Instagram nyata**: DM berisi link atau tombol lalu link, aturan per postingan, jeda sampai
