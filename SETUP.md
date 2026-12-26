@@ -194,7 +194,8 @@ callback, dan tester `@danubudiarto` (undangan sudah diterima).
 Buat konfigurasi Facebook Login for Business ketiga: token system user 60 hari, aset **Pages** wajib, dan izin `pages_show_list`,
 `pages_read_engagement`, `pages_read_user_content`, `pages_manage_metadata`, `pages_manage_engagement`, `pages_manage_posts`. Isi ID-nya di
 `FACEBOOK_LOGIN_CONFIG_ID` (Vercel, Production), daftarkan `https://sosmio.my.id/api/facebook/callback` di Facebook Login for Business →
-Settings, lalu deploy ulang. Webhook Page (`feed`) didaftarkan otomatis oleh server saat Page dihubungkan.
+Settings, lalu deploy ulang. Webhook Page (`feed`) didaftarkan otomatis oleh server saat Page dihubungkan. Terpasang
+2026-12-26: "Sosmio Facebook Page" (`1583068226987758`).
 
 ## Tombol DM
 
