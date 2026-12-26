@@ -368,8 +368,8 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Tahap 4 — platform lain, urutan disetujui pemilik 2026-12-26:
   - **Threads: posting teks terjadwal dan balasan otomatis terbukti 2026-12-26; gambar dan video belum** (`server/threads.js`, `server/threadspoll.js`). Selesai bila satu postingan terjadwal terbit dan satu balasan
     orang lain dijawab otomatis di `@danubudiarto`.
-  - **Facebook Page: selesai di kode** (`server/facebook.js`, migrasi 0017), tes di Page `danubudiarto`. Selesai bila satu postingan terjadwal
-    terbit dan satu komentar orang lain dijawab otomatis. Belum: story dan DM Page.
+  - **Facebook Page: posting teks terjadwal dan balasan otomatis terbukti 2026-12-26** di Page `danubudiarto` (`server/facebook.js`, migrasi
+    0017); gambar dan video belum. Belum dibuat: story dan DM Page.
   - Berikutnya YouTube, TikTok, LinkedIn, X, Shopee.
   - Kirim satu postingan ke beberapa akun: belum. File baru boleh dihapus setelah semua postingan yang memakainya terbit.
 

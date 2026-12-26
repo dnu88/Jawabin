@@ -1,7 +1,10 @@
 # Changelog
 
-## 2026-12-26 — Facebook Page (belum terbukti di Page nyata)
+## 2026-12-26 — Facebook Page
 
+- Terbukti di Page `danubudiarto`: postingan teks terjadwal terbit untuk publik, dan satu komentar dijawab otomatis. Belum terbukti: gambar,
+  video, dan formulir jadwalnya.
+- Meta mengirim notifikasi komentar tanpa teksnya, jadi server mengambil teks itu lewat ID komentar.
 - Page bisa dihubungkan, dijadwalkan (teks, sampai 10 gambar, atau satu video sebagai reel), dan komentarnya dibalas otomatis atau manual.
 - Gambar diunggah tersembunyi lebih awal, lalu postingan dibuat saat jadwalnya: Meta menolak menerbitkan postingan tersembunyi (error 10).
   Bila jawaban Meta hilang, postingan ditandai gagal dan tidak dikirim ulang.
