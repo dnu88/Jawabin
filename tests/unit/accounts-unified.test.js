@@ -61,7 +61,7 @@ it('preserves the legacy mode of an in-flight state even if the server switches 
   const url = callback()
   url.searchParams.set('state', signState({ userId: 'user-1' }))
   await instagramCallback(url)
-  expect(mocks.connect).toHaveBeenCalledWith('mock-code', 'https://app.test/api/instagram/callback', 'instagram_login')
+  expect(mocks.connect).toHaveBeenCalledWith('mock-code', 'https://app.test/api/instagram/callback', 'instagram_login', false)
 })
 it('rejects tampered state before exchange', async () => {
   const url = callback(); url.searchParams.set('state', 'tampered')

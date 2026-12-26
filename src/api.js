@@ -6,6 +6,7 @@
 import { reactive } from 'vue'
 import { authEnabled, saveAuthenticatedName, updatePassword } from './auth'
 import { request } from './server'
+import { supabase } from './supabase'
 
 const KEY = 'jawabin-mock' // former name, kept so saved demo data survives
 const VERSION = 5
@@ -489,6 +490,40 @@ export async function getAccounts() {
   return db.accounts.map((account) => ({ ...account }))
 }
 
+// Scheduled posts. Demo mode keeps them in memory only.
+const demoPosts = []
+
+export async function getPosts() {
+  if (authEnabled) return request('GET', '/posts')
+  await wait()
+  return demoPosts.map((post) => ({ ...post }))
+}
+
+export async function savePost(id, values) {
+  if (authEnabled) return request(id ? 'PUT' : 'POST', id ? `/posts/${id}` : '/posts', values)
+  await wait()
+  const post = { ...values, _id: id || randomId(8), status: values.draft ? 'draft' : 'scheduled', permalink: '', error: '' }
+  const index = demoPosts.findIndex((item) => item._id == id)
+  if (index < 0) demoPosts.push(post)
+  else demoPosts[index] = post
+  return post
+}
+
+export async function removePost(id) {
+  if (authEnabled) return request('DELETE', `/posts/${id}`)
+  await wait()
+  demoPosts.splice(demoPosts.findIndex((post) => post._id == id), 1)
+}
+
+// Straight from the browser to storage: the API cannot take files this large.
+export async function uploadPostFile(blob, contentType) {
+  if (!authEnabled) return randomId(12)
+  const { path, token } = await request('POST', '/posts/upload', { contentType })
+  const { error } = await supabase.storage.from('posts').uploadToSignedUrl(path, token, blob, { contentType })
+  if (error) throw new Error(error.message)
+  return path
+}
+
 export async function getAccountPosts(id) {
   if (authEnabled) return request('GET', `/accounts/${id}/posts`)
   await wait(200)
@@ -515,8 +550,8 @@ export async function removeAccount(id) {
 }
 
 // Returns the Instagram consent URL to send the browser to.
-export async function getInstagramAuthorizeUrl() {
-  if (authEnabled) return (await request('GET', '/instagram/authorize')).url
+export async function getInstagramAuthorizeUrl({ publish = false } = {}) {
+  if (authEnabled) return (await request('GET', `/instagram/authorize${publish ? '?publish=1' : ''}`)).url
   throw new Error('demo mode: connect Supabase and Instagram first')
 }
 

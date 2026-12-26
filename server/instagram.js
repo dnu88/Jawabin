@@ -22,8 +22,12 @@ export function loginMode() {
   throw new HttpError(500, 'invalid INSTAGRAM_LOGIN_MODE')
 }
 
-function unifiedConfig() {
-  const config = { appId: env('META_APP_ID'), secret: env('META_APP_SECRET'), configId: env('META_LOGIN_CONFIG_ID') }
+// A second login configuration that also asks for permission to publish. It stays
+// separate, so people who only want replies are never asked for more.
+export const canPublish = (account) => Boolean(process.env.META_PUBLISH_CONFIG_ID) && account.login_config_id == process.env.META_PUBLISH_CONFIG_ID
+
+function unifiedConfig(publish = false) {
+  const config = { appId: env('META_APP_ID'), secret: env('META_APP_SECRET'), configId: env(publish ? 'META_PUBLISH_CONFIG_ID' : 'META_LOGIN_CONFIG_ID') }
   if (!/^\d+$/.test(config.appId) || !/^\d+$/.test(config.configId)) throw new HttpError(500, 'invalid Meta app or login configuration ID')
   return config
 }
@@ -81,9 +85,9 @@ export async function tokenInfo(account) {
   }
 }
 
-export function authorizeUrl(redirectUri, state, mode = loginMode()) {
+export function authorizeUrl(redirectUri, state, mode = loginMode(), publish = false) {
   if (mode === 'unified_login') {
-    const { appId, configId } = unifiedConfig()
+    const { appId, configId } = unifiedConfig(publish)
     const query = new URLSearchParams({ client_id: appId, config_id: configId, redirect_uri: redirectUri, response_type: 'code', state, prompt: 'login' })
     return `https://www.facebook.com/dialog/oauth?${query}`
   }
@@ -94,10 +98,10 @@ export function authorizeUrl(redirectUri, state, mode = loginMode()) {
 
 // Discovery deliberately has no subscription or database side effects. The
 // callback must atomically validate ownership of EVERY account before either.
-export async function connect(code, redirectUri, mode = loginMode()) {
+export async function connect(code, redirectUri, mode = loginMode(), publish = false) {
   if (!code?.trim()) throw new HttpError(400, 'missing authorization code')
   try {
-    if (mode === 'unified_login') return await connectUnified(code, redirectUri)
+    if (mode === 'unified_login') return await connectUnified(code, redirectUri, publish)
     if (mode === 'instagram_login') return [await connectLegacy(code, redirectUri)]
     throw new Error('invalid mode')
   } catch (error) {
@@ -107,8 +111,8 @@ export async function connect(code, redirectUri, mode = loginMode()) {
   }
 }
 
-async function connectUnified(code, redirectUri) {
-  const { appId, secret, configId } = unifiedConfig()
+async function connectUnified(code, redirectUri, publish) {
+  const { appId, secret, configId } = unifiedConfig(publish)
   const base = graph({ auth_mode: 'unified_login' })
   const exchanged = await call(`${base}/oauth/access_token?${new URLSearchParams({ client_id: appId, client_secret: secret, code, redirect_uri: redirectUri })}`)
   const token = exchanged.access_token
@@ -382,6 +386,36 @@ export async function sendMessage(account, recipientId, text, button) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ recipient: { id: String(recipientId) }, message: messageBody(text, button) }),
   })
+}
+
+// Publishing happens in steps: a container per file, wait until Meta has fetched
+// and processed it, then publish (see server/posts.js).
+const post = async (account, path, body) =>
+  call(`${graph(account)}/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...bearer(await accountToken(account)) }, body: JSON.stringify(body) })
+
+export async function createContainer(account, fields) {
+  const result = await post(account, `${encodeURIComponent(account.platform_user_id)}/media`, fields)
+  if (!validId(String(result.id || ''))) throw new HttpError(502, 'Instagram did not accept the file')
+  return String(result.id)
+}
+
+export async function containerStatus(account, id) {
+  const token = await accountToken(account)
+  const result = await call(`${graph(account)}/${encodeURIComponent(id)}?fields=status_code,status`, { headers: bearer(token) })
+  return { code: String(result.status_code || ''), detail: String(result.status || '') }
+}
+
+export async function publishContainer(account, id) {
+  return String((await post(account, `${encodeURIComponent(account.platform_user_id)}/media_publish`, { creation_id: id })).id || '')
+}
+
+export async function mediaPermalink(account, id) {
+  const token = await accountToken(account)
+  return String((await call(`${graph(account)}/${encodeURIComponent(id)}?fields=permalink`, { headers: bearer(token), timeout: 5000 })).permalink || '')
+}
+
+export async function commentOnMedia(account, mediaId, message) {
+  return post(account, `${encodeURIComponent(mediaId)}/comments`, { message })
 }
 
 // Whether a person follows the account. Meta only answers after they wrote to us

@@ -1,16 +1,17 @@
 -- Production scheduler for delayed answers. Run once per project, by hand, after
--- migration 0012: it needs pg_cron, pg_net and a vault secret named
+-- migration 0014: it needs pg_cron, pg_net and a vault secret named
 -- `job_runner_secret` equal to JOB_RUNNER_SECRET in Vercel.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
--- Calls the server only when something is due.
+-- Calls the server only when something is due: a delayed answer or a scheduled post.
 create or replace function public.run_due_automation_jobs() returns void
 language plpgsql
 set search_path = ''
 as $$
 begin
-  if exists (select 1 from public.automation_jobs where status = 'pending' and run_at <= now()) then
+  if exists (select 1 from public.automation_jobs where status = 'pending' and run_at <= now())
+    or exists (select 1 from public.scheduled_posts where status in ('scheduled', 'preparing', 'ready', 'publishing') and next_run_at <= now()) then
     perform net.http_post(
       url := 'https://sosmio.my.id/api/cron/jobs',
       headers := jsonb_build_object('content-type', 'application/json', 'authorization',

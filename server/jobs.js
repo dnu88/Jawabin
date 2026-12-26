@@ -2,6 +2,7 @@ import { db, check } from './db.js'
 import { json } from './http.js'
 import { runCommentRule } from './autoreply.js'
 import { runChatRule, windowOpen } from './chat.js'
+import { runDuePosts } from './posts.js'
 
 const BUDGET_MS = 40000 // leaves room for the last job inside the 60 s function limit
 const one = async (table, id) => check(await db().from(table).select('*').eq('id', id).maybeSingle())
@@ -43,5 +44,6 @@ export async function runDueJobs(started = Date.now()) {
     counts[status]++
     check(await db().from('automation_jobs').update({ status, error }).eq('id', job.id))
   }
-  return json(counts)
+  const posts = await runDuePosts(started + BUDGET_MS)
+  return json({ ...counts, posts })
 }

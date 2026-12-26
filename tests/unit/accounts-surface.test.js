@@ -29,7 +29,7 @@ it('binds the user and selected mode into HMAC state; configuration scopes stay 
 it('keeps the existing public account shape and never exposes credentials or internal business metadata', async () => {
   state.rows = [{ id: 'acc-1', user_id: 'signed-user', platform: 'instagram', username: 'mock-shop', name: 'Shop', picture: '', created_at: '2026-01-01', token_expires_at: null, auth_mode: 'unified_login', access_token_encrypted: 'mock-sensitive', client_business_id: '999', login_config_id: '456' }]
   const result = await (await listAccounts({ id: 'signed-user' })).json()
-  expect(result).toEqual([{ _id: 'acc-1', platform: 'instagram', username: 'mock-shop', name: 'Shop', picture: '', createdAt: '2026-01-01', tokenExpiresAt: null, tokenAutoRenews: false }])
+  expect(result).toEqual([{ _id: 'acc-1', platform: 'instagram', username: 'mock-shop', name: 'Shop', picture: '', createdAt: '2026-01-01', tokenExpiresAt: null, tokenAutoRenews: false, canPublish: false }])
   expect(state.filters).toContainEqual(['accounts', 'user_id', 'signed-user'])
 })
 it('marks legacy connections as self-renewing', async () => {

@@ -94,6 +94,7 @@ vercel.json               Rewrite /api/(.*) → /api/index?__path=$1, sisanya ke
 | Komentar | `pages/Comment.vue` | `GET /comments`, `PUT /comments/:id`, `POST /comments/:id/reply` |
 | Percakapan (DM) | `pages/Conversation.vue` | `GET /chats`, `GET /chats/:id`, `POST /chats/:id/messages` |
 | Automasi (aturan balasan) | `pages/Automation.vue` | `GET/POST /rules`, `PUT/DELETE /rules/:id`; tindakan di `server/autoreply.js` dan `server/chat.js` |
+| Konten Terjadwal | `pages/Schedule.vue` | `GET/POST /posts`, `PUT/DELETE /posts/:id`, `POST /posts/upload`; penerbitan di `server/posts.js` |
 | Laporan | `pages/Report.vue` | `GET /reports` (tabel `automation_logs`) |
 | Kontak | `pages/Contact.vue` | `GET /contacts` (view `contacts`) |
 | Notifikasi | `pages/setting/Notification.vue` | `GET /profile`, `PUT /profile/notification` |
@@ -361,7 +362,9 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
   langsung tanpa ketukan dan caption postingan sebagai konteks AI.
 - Tahap 2b — **selesai di kode** (migrasi 0013): hitung klik (`server/links.js`) dan wajib follow (`receivePostback` di `server/chat.js`).
   Status follow belum terbukti dengan akun nyata. Belum dibuat dari Repliz: pengingat, minta email/nomor HP, carousel DM.
-- Tahap 3: jadwal posting (butuh izin publikasi konten Meta, App Review tambahan, dan penyimpanan media), operator, broadcast.
+- Tahap 3 — **jadwal posting selesai di kode, belum terbukti** (migrasi 0014, `server/posts.js`, `pages/Schedule.vue`). Butuh izin
+  `instagram_content_publish` lewat konfigurasi login kedua; untuk umum butuh App Review tersendiri. Selesai bila satu gambar dan satu
+  video terjadwal terbit di akun nyata. Batas: penyimpanan Supabase gratis, video 50 MB. Belum dibuat: operator, broadcast.
 - Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
 
 Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), Konten Terjadwal + Storage,

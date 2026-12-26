@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26 — konten terjadwal
+
+- Halaman Konten Terjadwal: gambar, reel, carousel sampai 10 file, dan story; draf, ubah, hapus, status, dan alasan gagal.
+- Komentar pertama otomatis, dan salinan aturan balasan yang langsung aktif di postingan baru.
+- Disiapkan 10 menit lebih awal. Tidak pernah diterbitkan ulang otomatis: bila jawaban Meta hilang, status container dicek dulu.
+- Gambar diubah ke JPEG di browser. File disimpan di bucket privat `posts` dan dihapus setelah terbit. Video maksimal 50 MB.
+- Izin posting memakai konfigurasi login Meta terpisah (`META_PUBLISH_CONFIG_ID`), supaya App Review izin balasan tidak berubah.
+- Migrasi 0014. Belum terbukti di Instagram nyata.
+
 ## 2026-12-26 — hitung klik dan wajib follow
 
 - Link dari aturan dikirim sebagai link pribadi `sosmio.my.id/l/...`; kartu aturan menampilkan berapa link yang dibuka. Pratinjau otomatis

@@ -18,6 +18,7 @@ vi.mock('../../server/db.js', () => ({
 }))
 vi.mock('../../server/autoreply.js', () => ({ runCommentRule: async () => { if (state.fail) throw new Error(state.fail); state.ran.push('comment') } }))
 vi.mock('../../server/chat.js', () => ({ runChatRule: async () => { state.ran.push('chat') }, windowOpen: (chat) => chat?.open }))
+vi.mock('../../server/posts.js', () => ({ runDuePosts: async () => 0 }))
 const { runDueJobs } = await import('../../server/jobs.js')
 
 const run = async (job) => { state.jobs = [{ id: 'j', ...job }]; return (await runDueJobs()).json() }

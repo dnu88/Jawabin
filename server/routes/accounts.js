@@ -1,7 +1,7 @@
 import { HttpError, json, redirect } from '../http.js'
 import { db, check } from '../db.js'
 import { readState, signState } from '../crypto.js'
-import { authorizeUrl, connect, listMedia, loginMode, subscribeAccount } from '../instagram.js'
+import { authorizeUrl, canPublish, connect, listMedia, loginMode, subscribeAccount } from '../instagram.js'
 import { checkAccounts } from '../accounthealth.js'
 import { logActivity } from '../activity.js'
 
@@ -9,6 +9,7 @@ const accountDoc = (row) => ({
   _id: row.id, platform: row.platform, username: row.username, name: row.name, picture: row.picture,
   createdAt: row.created_at, tokenExpiresAt: row.token_expires_at,
   tokenAutoRenews: row.auth_mode != 'unified_login',
+  canPublish: canPublish(row),
 })
 const callbackUrl = (url) => `${url.origin}/api/instagram/callback`
 
@@ -45,7 +46,12 @@ export async function deleteAccount(user, _body, _url, id) {
 
 export async function instagramAuthorize(user, _body, url) {
   const mode = loginMode()
-  return json({ url: authorizeUrl(callbackUrl(url), signState({ userId: user.id, authMode: mode }), mode) })
+  let publish = false
+  if (mode == 'unified_login' && process.env.META_PUBLISH_CONFIG_ID) {
+    // Reconnecting with the smaller permission set would silently break scheduled posts.
+    publish = url.searchParams.get('publish') == '1' || check(await db().from('accounts').select('login_config_id').eq('user_id', user.id)).some(canPublish)
+  }
+  return json({ url: authorizeUrl(callbackUrl(url), signState({ userId: user.id, authMode: mode, ...(publish && { publish }) }), mode, publish) })
 }
 
 // Instagram sends the browser back here, so the user comes from the signed state.
@@ -54,11 +60,11 @@ export async function instagramCallback(url) {
   try {
     if (url.searchParams.get('error')) throw new HttpError(400, 'Instagram connection was cancelled; please try again')
     // Old in-flight states predate authMode and must still use Instagram Login.
-    const { userId, authMode = 'instagram_login' } = readState(url.searchParams.get('state'))
+    const { userId, authMode = 'instagram_login', publish = false } = readState(url.searchParams.get('state'))
     if (!userId || !['instagram_login', 'unified_login'].includes(authMode)) throw new HttpError(400, 'invalid state')
     const code = String(url.searchParams.get('code') || '').replace(/#_$/, '')
     if (!code.trim()) throw new HttpError(400, 'missing authorization code')
-    const accounts = await connect(code, callbackUrl(url), authMode)
+    const accounts = await connect(code, callbackUrl(url), authMode, publish)
     // A single transaction checks the complete set before writing anything. The
     // SQL also guards ON CONFLICT, so a concurrent callback cannot steal a row.
     const { error } = await db().rpc('connect_instagram_accounts', { p_user_id: userId, p_accounts: accounts })

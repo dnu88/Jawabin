@@ -56,6 +56,7 @@ const router = createRouter({
         { path: 'conversation', name: 'user-conversation', component: () => import('./pages/Conversation.vue') },
         { path: 'report', name: 'user-report', component: () => import('./pages/Report.vue') },
         { path: 'contact', name: 'user-contact', component: () => import('./pages/Contact.vue') },
+        { path: 'schedule', name: 'user-schedule', component: () => import('./pages/Schedule.vue') },
         { path: 'automation', name: 'user-automation', component: () => import('./pages/Automation.vue') },
         { path: ':pathMatch(.*)*', name: 'user-placeholder', component: Placeholder },
       ],

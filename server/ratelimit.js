@@ -11,6 +11,7 @@ export const LIMITS = {
   'POST comments/:id/reply': [30, 60],
   'POST chats/:id/messages': [30, 60],
   'POST profile/delete': [5, 3600],
+  'POST posts/upload': [60, 60],
 }
 // Per IP address, for the one public route that does real work.
 export const CALLBACK_LIMIT = [30, 60]

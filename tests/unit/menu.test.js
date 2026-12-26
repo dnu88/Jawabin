@@ -30,7 +30,7 @@ describe('setting menu', () => {
 
   it('offers a signed-in user only sidebar pages that exist', () => {
     const { groups, extras } = visibleSidebar(true)
-    expect(groups.flatMap((group) => group.items.map((item) => item.key))).toEqual(['dashboard', 'report', 'comment', 'conversation', 'contact', 'automation', 'account'])
+    expect(groups.flatMap((group) => group.items.map((item) => item.key))).toEqual(['dashboard', 'report', 'comment', 'conversation', 'contact', 'schedule', 'automation', 'account'])
     expect(extras.map((item) => item.key)).toEqual(['setting'])
     expect(visibleSidebar(false).groups).toBe(sidebarGroups)
   })

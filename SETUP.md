@@ -169,6 +169,12 @@ Aturan dengan jeda masuk ke tabel `automation_jobs`. `pg_cron` memeriksanya tiap
 ada yang jatuh tempo. Rahasia yang sama disimpan di dua tempat: `JOB_RUNNER_SECRET` di Vercel (Production) dan `job_runner_secret` di
 Supabase Vault. Untuk project baru: pasang migrasi 0012, isi kedua rahasia, lalu jalankan `supabase/scheduler.sql`.
 
+## Konten terjadwal
+
+Buat konfigurasi Facebook Login for Business kedua dengan izin yang sama ditambah `instagram_content_publish`, lalu isi ID-nya di
+`META_PUBLISH_CONFIG_ID` (Vercel, Production) dan deploy ulang. Tanpa itu halaman hanya bisa menyimpan draf. Akun harus dihubungkan ulang
+lewat tombol **Izinkan posting**. Penjadwalnya sama dengan balasan tertunda; `supabase/scheduler.sql` aman dijalankan ulang.
+
 ## Tombol DM
 
 Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;

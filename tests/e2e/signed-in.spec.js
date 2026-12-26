@@ -42,7 +42,7 @@ async function login(page) {
 test('the sidebar and settings only offer pages that work', async ({ page }) => {
   await login(page)
   const links = await page.locator('aside nav a').evaluateAll((items) => items.map((item) => item.getAttribute('href')))
-  expect(links).toEqual(['/user/dashboard', '/user/report', '/user/comment', '/user/conversation', '/user/contact', '/user/automation', '/user/account'])
+  expect(links).toEqual(['/user/dashboard', '/user/report', '/user/comment', '/user/conversation', '/user/contact', '/user/schedule', '/user/automation', '/user/account'])
 
   await page.goto('/user/setting/profile')
   await expect(page.locator('#profile-name')).toBeVisible()

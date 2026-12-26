@@ -9,6 +9,8 @@ import { createRule, deleteRule, listRules, updateRule } from '../server/routes/
 import { listContacts, listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
+import { cleanUploads } from '../server/posts.js'
+import { createPost, createUpload, deletePost, listPosts, updatePost } from '../server/routes/posts.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
 import { siteVerification } from '../server/routes/siteverify.js'
 import { deleteProfile, getProfile, putNotification } from '../server/routes/profile.js'
@@ -41,6 +43,11 @@ const routes = [
   ['POST', 'chats/:id/messages', sendChatMessage, ['chat', 'send_message']],
   ['GET', 'reports', listReports],
   ['GET', 'contacts', listContacts],
+  ['GET', 'posts', listPosts],
+  ['POST', 'posts', createPost, ['schedule', 'create']],
+  ['POST', 'posts/upload', createUpload],
+  ['PUT', 'posts/:id', updatePost, ['schedule', 'update']],
+  ['DELETE', 'posts/:id', deletePost, ['schedule', 'delete']],
   ['GET', 'rules', listRules],
   ['POST', 'rules', createRule, ['automation', 'create']],
   ['PUT', 'rules/:id', updateRule, ['automation', 'update']],
@@ -77,6 +84,7 @@ async function handle(request) {
   if (path == 'cron/accounts' && method == 'GET') {
     const secret = process.env.CRON_SECRET
     if (!secret || (request.headers.get('authorization') || '') != `Bearer ${secret}`) throw new HttpError(401, 'unauthorized')
+    await cleanUploads()
     return allAccountsHealth()
   }
   // Database scheduler (supabase/scheduler.sql): sends the delayed answers that are due.
