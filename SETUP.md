@@ -172,7 +172,7 @@ Supabase Vault. Untuk project baru: pasang migrasi 0012, isi kedua rahasia, lalu
 ## Tombol DM
 
 Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;
-yang kedua dipasang otomatis saat akun terhubung atau dicek. Kalau Meta menolaknya, komentar dan DM biasa tetap jalan.
+yang kedua dipasang otomatis saat akun terhubung atau dicek. Keduanya aktif sejak 2026-12-26 (akun `danubudiarto` dibaca ulang). Kalau Meta menolaknya, komentar dan DM biasa tetap jalan.
 
 ## Email pendaftaran (SMTP)
 
