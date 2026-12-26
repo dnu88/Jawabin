@@ -186,7 +186,8 @@ hanya `PUT` dari `https://sosmio.my.id`, dan kunci "Sosmio posts" yang cuma berl
 
 Threads memakai app ID dan secret sendiri (Use cases → Access the Threads API → Settings). Isi `THREADS_APP_ID` dan `THREADS_APP_SECRET` di
 Vercel, daftarkan `https://sosmio.my.id/api/threads/callback` sebagai Redirect Callback URL, lalu jalankan ulang `supabase/scheduler.sql`.
-Sebelum App Review hanya Threads Tester yang bisa terhubung, dan profilnya harus publik.
+Sebelum App Review hanya Threads Tester yang bisa terhubung, dan profilnya harus publik. Terpasang 2026-12-26: app ID `1172733842465822`,
+callback, dan tester `@danubudiarto` (undangan sudah diterima).
 
 ## Tombol DM
 
