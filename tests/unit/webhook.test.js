@@ -13,6 +13,8 @@ vi.mock('../../server/autoreply.js', () => ({
     if (state.autoReplyError) throw state.autoReplyError
   },
 }))
+const postText = vi.hoisted(() => vi.fn())
+vi.mock('../../server/facebook.js', () => ({ postText }))
 vi.mock('../../server/chat.js', () => ({
   receiveMessage: async (...args) => {
     state.chat.push(args)
@@ -460,6 +462,21 @@ describe('Facebook Page comments', () => {
     ['its own answer', { from: { id: '10', name: 'Toko' } }], ['a like', { item: 'reaction' }], ['an edit', { verb: 'edited' }],
   ])('leaves %s alone', async (_name, over) => {
     await deliver({ ...comment, ...over })
+    expect(state.inserts).toEqual([])
+  })
+  it('fetches the text when Meta only names the comment', async () => {
+    postText.mockResolvedValueOnce('harga?')
+    await deliver({ ...comment, message: undefined })
+    expect(postText).toHaveBeenCalledWith(expect.objectContaining({ id: 'p' }), '5_9')
+    expect(state.inserts[0].rows.text).toBe('harga?')
+  })
+  it('asks Meta to retry only when the text could not be fetched in time', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    postText.mockRejectedValueOnce(Object.assign(new Error('Facebook did not answer'), { status: 502 }))
+    const late = await deliver({ ...comment, message: undefined }).then((response) => response.status, (error) => error.status)
+    expect(late).toBeGreaterThanOrEqual(500)
+    postText.mockRejectedValueOnce(Object.assign(new Error('no permission'), { status: 400 }))
+    expect((await deliver({ ...comment, message: undefined })).status).toBe(200)
     expect(state.inserts).toEqual([])
   })
   it('does not trust a delivery signed for the other login', async () => {

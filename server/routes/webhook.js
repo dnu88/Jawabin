@@ -2,6 +2,7 @@ import { HttpError, env, json } from '../http.js'
 import { db, check } from '../db.js'
 import { hmac, safeEqual } from '../crypto.js'
 import { autoReply } from '../autoreply.js'
+import { postText } from '../facebook.js'
 import { receiveMessage, receivePostback } from '../chat.js'
 import { recordDelivery } from '../webhooklog.js'
 
@@ -36,16 +37,25 @@ async function handleComment(igUserId, value, modes) {
 
 // The Page feed reports posts, likes and shares too; only new comments matter.
 async function handlePageComment(pageId, value, modes) {
-  if (value?.item != 'comment' || value.verb != 'add' || !value.comment_id || !value.message) {
-    // The shape only, never the content, so a missed comment can be explained.
-    return `ignored ${value?.item}/${value?.verb} [${Object.keys(value || {}).sort().join(',')}]`.slice(0, 200)
-  }
+  // The shape only, never the content, so a missed comment can be explained.
+  if (value?.item != 'comment' || value.verb != 'add' || !value.comment_id) return `ignored ${value?.item}/${value?.verb}`
   if (!modes.has('unified_login')) return 'mode mismatch'
   const account = check(await db().from('accounts').select('*').eq('platform', 'facebook').eq('platform_user_id', String(pageId)).maybeSingle())
   if (!account) return 'unknown account'
   if (String(value.from?.id) == account.platform_user_id) return 'own comment'
+  let text = value.message
+  if (!text) {
+    // Meta often names the comment without its text.
+    try {
+      text = await postText(account, String(value.comment_id))
+    } catch (error) {
+      if (error.status == 502) throw error // no answer: Meta's retry gets another chance
+      return `unreadable (${error.message})`.slice(0, 200)
+    }
+    if (!text) return 'no text'
+  }
   return storeComment(account, {
-    platform_comment_id: String(value.comment_id), media_id: String(value.post_id || ''), text: String(value.message),
+    platform_comment_id: String(value.comment_id), media_id: String(value.post_id || ''), text: String(text),
     from_id: String(value.from?.id || ''), from_username: String(value.from?.name || ''),
   })
 }
