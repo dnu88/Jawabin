@@ -111,10 +111,9 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
    also used for selling: new customer DMs will be visible to reviewers. A real comment, DM and button tap were proven on it the same day. Still open: one manual reply to a typed DM.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
-4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment
-   and message permissions, and `pages_show_list` with `pages_read_user_content` for `instagram_basic`. Sosmio does not request or use
-   them, and its current token works without them. Check whether the dashboard forces them. Do not add them just in case: unneeded
-   permissions are a common reason for rejection.
+4. **Page permissions: not forced by the login configuration.** Meta's reference lists Page permissions as dependencies, but creating a
+   configuration with the Instagram permissions on 2026-12-26 added none of them. Sosmio does not request or use them. The App Review form
+   itself has not been opened yet; check it there too.
 5. **Access verification is not needed.** Meta's [page](https://developers.facebook.com/docs/development/release/access-verification)
    says it is no longer required (read 2026-12-24). Business verification still is.
 6. **Reference text mismatch.** Meta's entry for `instagram_manage_comments` describes publishing a photo, which belongs to another
@@ -123,3 +122,5 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
 8. **Safe Browsing.** Run `python3 scripts/review-readiness.py` right before submitting. The new domain was still code 6 (no verdict)
    on 2026-12-23. Stop if any browser warning appears.
 9. **Do not change app settings after submitting**; Meta says that may require another review.
+10. **Publishing is a separate request.** Scheduled posts use `instagram_content_publish` through a second login configuration ("Sosmio
+    Posting"). Keep it out of the first submission; it needs its own description and recording once a real post has been published.

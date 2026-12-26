@@ -172,7 +172,8 @@ Supabase Vault. Untuk project baru: pasang migrasi 0012, isi kedua rahasia, lalu
 ## Konten terjadwal
 
 Buat konfigurasi Facebook Login for Business kedua dengan izin yang sama ditambah `instagram_content_publish`, lalu isi ID-nya di
-`META_PUBLISH_CONFIG_ID` (Vercel, Production) dan deploy ulang. Tanpa itu halaman hanya bisa menyimpan draf. Akun harus dihubungkan ulang
+`META_PUBLISH_CONFIG_ID` (Vercel, Production) dan deploy ulang. Terpasang 2026-12-26: "Sosmio Posting" (`1156054630548631`), token system user
+60 hari, aset akun Instagram wajib, empat izin. Tanpa itu halaman hanya bisa menyimpan draf. Akun harus dihubungkan ulang
 lewat tombol **Izinkan posting**. Penjadwalnya sama dengan balasan tertunda; `supabase/scheduler.sql` aman dijalankan ulang.
 
 ## Tombol DM
