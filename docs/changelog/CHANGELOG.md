@@ -1,7 +1,8 @@
 # Changelog
 
-## 2026-12-27 — YouTube (belum terbukti di channel nyata)
+## 2026-12-27 — YouTube
 
+- Channel Indo Explained terhubung dan komentarnya terbaca. Belum terbukti: unggah, terbit, dan balasan.
 - Channel YouTube bisa dihubungkan, dijadwalkan (tepat satu video), dan komentarnya dibalas otomatis atau manual.
 - Video diunggah privat lebih awal, bertahap 16 MB dan bisa dilanjutkan, lalu dijadikan publik pada jadwalnya. Baris pertama caption jadi judul.
 - Komentar baru dicek tiap 2 menit bersama Threads (`server/replypoll.js`), karena YouTube tidak mengirim notifikasi komentar.
