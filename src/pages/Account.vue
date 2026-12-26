@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import { t, formatRelative, formatDate, formatDay } from '../i18n'
-import { getAccounts, getAccountsHealth, removeAccount, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl } from '../api'
+import { getAccounts, getAccountsHealth, removeAccount, getFacebookAuthorizeUrl, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl } from '../api'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 import { tokenExpiry } from '../tokenexpiry'
@@ -36,10 +36,13 @@ async function loadHealth(force = false) {
   state.checking = false
 }
 
+const authorizeUrls = { facebook: getFacebookAuthorizeUrl, instagram: getInstagramAuthorizeUrl, threads: getThreadsAuthorizeUrl }
+const icons = { facebook: 'mingcute:facebook-line', threads: 'mingcute:threads-line' }
+
 async function connect(platform = 'instagram') {
   state.connecting = true
   try {
-    window.location.href = await (platform == 'threads' ? getThreadsAuthorizeUrl() : getInstagramAuthorizeUrl())
+    window.location.href = await authorizeUrls[platform]()
   } catch (error) {
     showToast(error.message, 'error')
     state.connecting = false
@@ -75,6 +78,10 @@ onMounted(() => {
 <template>
   <Page :title="t('account.title')" :description="t('account.hint')" back="">
     <template #action>
+      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('facebook.connect')" @click="connect('facebook')">
+        <Icon icon="mingcute:facebook-line" />
+        <span class="sm:inline hidden">{{ t('facebook.connect') }}</span>
+      </button>
       <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('threads.connect')" @click="connect('threads')">
         <Icon icon="mingcute:threads-line" />
         <span class="sm:inline hidden">{{ t('threads.connect') }}</span>
@@ -99,7 +106,7 @@ onMounted(() => {
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <div class="flex items-center gap-1.5 text-sm font-medium">
-            <Icon :icon="`mingcute:${doc.platform == 'threads' ? 'threads' : 'instagram'}-line`" class="shrink-0" />
+            <Icon :icon="icons[doc.platform] || 'mingcute:instagram-line'" class="shrink-0" />
             <span class="line-clamp-1 break-all">@{{ doc.username }}</span>
           </div>
           <div class="text-xs text-base-content/60 line-clamp-1">

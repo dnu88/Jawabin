@@ -437,3 +437,33 @@ describe('delivery audit', () => {
     } finally { spy.mockRestore() }
   })
 })
+
+describe('Facebook Page comments', () => {
+  const comment = { item: 'comment', verb: 'add', comment_id: '5_9', post_id: '10_5', message: 'harga?', from: { id: '999', name: 'Rina Putri' } }
+  const deliver = (value, secret = process.env.META_APP_SECRET) => {
+    const raw = JSON.stringify({ object: 'page', entry: [{ id: '10', changes: [{ field: 'feed', value }] }] })
+    return receiveWebhook(new Request('https://x.id/api/webhook/meta', { method: 'POST', body: raw, headers: { 'x-hub-signature-256': `sha256=${hmac(secret, raw)}` } }))
+  }
+  beforeEach(() => {
+    vi.stubEnv('META_APP_SECRET', 'page-secret')
+    Object.assign(state, { inserts: [], autoReply: [], deliveries: [], autoReplyError: null, deliveryError: null })
+    state.client = fakeClient({ account: { id: 'p', user_id: 'u', platform: 'facebook', platform_user_id: '10' } })
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('stores a new comment and hands it to the rules', async () => {
+    await deliver(comment)
+    expect(state.inserts[0].rows).toMatchObject({ account_id: 'p', platform_comment_id: '5_9', media_id: '10_5', text: 'harga?', from_username: 'Rina Putri' })
+    expect(state.autoReply).toHaveLength(1)
+  })
+  it.each([
+    ['its own answer', { from: { id: '10', name: 'Toko' } }], ['a like', { item: 'reaction' }], ['an edit', { verb: 'edited' }],
+  ])('leaves %s alone', async (_name, over) => {
+    await deliver({ ...comment, ...over })
+    expect(state.inserts).toEqual([])
+  })
+  it('does not trust a delivery signed for the other login', async () => {
+    await deliver(comment, SECRET)
+    expect(state.inserts).toEqual([])
+  })
+})

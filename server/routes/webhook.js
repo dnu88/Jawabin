@@ -24,20 +24,31 @@ async function handleComment(igUserId, value, modes) {
   if (!account) return 'unknown account'
   if (!modes.has(account.auth_mode || 'instagram_login')) return 'mode mismatch'
   if (String(value.from?.id) == account.platform_user_id) return 'own comment'
-  const { data: comment, error } = await db()
-    .from('comments')
-    .insert({
-      user_id: account.user_id,
-      account_id: account.id,
-      platform_comment_id: String(commentId),
-      // Comments on a boosted post carry the ad's own id next to the real post.
-      media_id: String(value.media?.original_media_id || value.media?.id || ''),
-      text: String(value.text),
-      from_id: String(value.from?.id || ''),
-      from_username: String(value.from?.username || ''),
-    })
-    .select()
-    .single()
+  return storeComment(account, {
+    platform_comment_id: String(commentId),
+    // Comments on a boosted post carry the ad's own id next to the real post.
+    media_id: String(value.media?.original_media_id || value.media?.id || ''),
+    text: String(value.text),
+    from_id: String(value.from?.id || ''),
+    from_username: String(value.from?.username || ''),
+  })
+}
+
+// The Page feed reports posts, likes and shares too; only new comments matter.
+async function handlePageComment(pageId, value, modes) {
+  if (value?.item != 'comment' || value.verb != 'add' || !value.comment_id || !value.message) return 'ignored'
+  if (!modes.has('unified_login')) return 'mode mismatch'
+  const account = check(await db().from('accounts').select('*').eq('platform', 'facebook').eq('platform_user_id', String(pageId)).maybeSingle())
+  if (!account) return 'unknown account'
+  if (String(value.from?.id) == account.platform_user_id) return 'own comment'
+  return storeComment(account, {
+    platform_comment_id: String(value.comment_id), media_id: String(value.post_id || ''), text: String(value.message),
+    from_id: String(value.from?.id || ''), from_username: String(value.from?.name || ''),
+  })
+}
+
+async function storeComment(account, values) {
+  const { data: comment, error } = await db().from('comments').insert({ user_id: account.user_id, account_id: account.id, ...values }).select().single()
   if (error) {
     if (error.code == '23505') return 'duplicate' // already stored: Meta retries deliveries
     throw new HttpError(500, error.message)
@@ -131,11 +142,24 @@ export async function receiveWebhook(request) {
       }
     }
   }
+  if (payload.object == 'page') {
+    for (const entry of payload.entry || []) {
+      entries++
+      for (const change of entry.changes || []) {
+        if (change.field != 'feed') continue
+        try {
+          notes.push(`page comment:${await handlePageComment(entry.id, change.value, modes)}`)
+        } catch (error) {
+          record('page comment')(error)
+        }
+      }
+    }
+  }
   const outcome = failures.length ? 'storage_failed' : notes.length ? 'handled' : 'ignored'
   await recordDelivery({
     request, raw, outcome, status: failures.length ? 500 : 200, mode,
     object: payload.object || null, entries,
-    detail: payload.object == 'instagram' ? notes.join(' ') : `object ${payload.object || '(none)'} is not handled here`,
+    detail: ['instagram', 'page'].includes(payload.object) ? notes.join(' ') : `object ${payload.object || '(none)'} is not handled here`,
   })
   if (failures.length) throw new HttpError(500, 'webhook storage failed')
   return json({ ok: true })

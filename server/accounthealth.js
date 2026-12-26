@@ -1,5 +1,6 @@
 import { HttpError } from './http.js'
 import { db } from './db.js'
+import { subscribePage } from './facebook.js'
 import { accountToken as threadsToken } from './threads.js'
 import { TAP_FIELD, accountProfile, applySubscription, subscriptionState, tokenInfo } from './instagram.js'
 
@@ -99,6 +100,11 @@ export async function checkAccounts(accounts, { force = false } = {}) {
       // No webhook to verify here; asking for the token also renews it in time.
       const error = await threadsToken(account).then(() => null, (failure) => failure.message)
       results.push({ accountId: account.id, username: account.username, subscribed: !error, fields: ['replies'], action: error ? 'failed' : 'checked', error })
+      continue
+    }
+    if (account.platform === 'facebook') {
+      const result = await subscribePage(account).catch((failure) => ({ error: failure instanceof HttpError ? failure.message : 'Facebook did not answer' }))
+      results.push({ accountId: account.id, username: account.username, subscribed: !result.error, fields: result.fields || [], action: result.error ? 'failed' : result.repaired ? 'resubscribed' : 'checked', error: result.error || null })
       continue
     }
     const row = cached.get(account.id)

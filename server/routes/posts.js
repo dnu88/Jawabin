@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { HttpError, json } from '../http.js'
 import { db, check } from '../db.js'
-import { canPublish, isThreads } from '../platform.js'
+import { canPublish, isFacebook, isThreads } from '../platform.js'
 import { MAX_TEXT, textLength } from '../threads.js'
 import { firstRun } from '../posts.js'
 import { fileUrls, maxFileBytes, uploadTarget } from '../storage.js'
@@ -61,6 +61,10 @@ async function clean(user, body) {
   if (isThreads(account)) {
     if (kind == 'story') throw new HttpError(400, 'Threads has no stories')
     if (textLength(caption) > MAX_TEXT) throw new HttpError(400, 'a Threads post holds 500 characters at most')
+    if (!draft && !paths.length && !caption) throw new HttpError(400, 'write something or add a file')
+  } else if (isFacebook(account)) {
+    if (kind == 'story') throw new HttpError(400, 'stories are not supported for Facebook yet')
+    if (paths.length > 1 && paths.some((path) => !path.endsWith('.jpg'))) throw new HttpError(400, 'a Facebook post holds images or one video, not both')
     if (!draft && !paths.length && !caption) throw new HttpError(400, 'write something or add a file')
   } else if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (!draft && !canPublish(account)) throw new HttpError(400, 'reconnect this account to allow publishing')

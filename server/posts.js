@@ -1,12 +1,12 @@
 import { db, check } from './db.js'
 import { deleteFiles, fileUrls } from './storage.js'
-import { commentOnMedia, containerStatus, createContainer, isThreads, mediaPermalink, publishContainer } from './platform.js'
+import { commentOnMedia, containerStatus, createContainer, createDraft, isFacebook, isThreads, mediaPermalink, publishContainer } from './platform.js'
 
 const MINUTE = 60000
 // Work starts early, so a video is already processed when its time comes.
 const LEAD = 10 * MINUTE
 const GIVE_UP = 60 * MINUTE
-const UNSURE = 'Instagram did not confirm the result. Check your profile before trying again.'
+const UNSURE = 'The platform did not confirm the result. Check your profile before trying again.'
 
 const at = (time) => new Date(time).toISOString()
 export const firstRun = (publishAt) => at(Math.max(Date.now(), new Date(publishAt).getTime() - LEAD))
@@ -37,6 +37,11 @@ async function prepare(post, account) {
   const urls = await fileUrls(post.media.map((item) => item.path), 7200)
   if (post.media.some((item) => !urls[item.path])) throw new Error('a file of this post is missing')
   const alone = post.media.length <= 1
+  if (isFacebook(account)) {
+    const links = (type) => post.media.filter((item) => item.type == type).map((item) => urls[item.path])
+    const draft = await createDraft(account, { text: post.caption, images: links('image'), video: links('video')[0] })
+    return save(post, { status: 'preparing', containers: [draft], creation_id: draft, next_run_at: at(Date.now() + 10000) })
+  }
   const threads = isThreads(account)
   const containers = !post.media.length ? [await createContainer(account, { media_type: 'TEXT', text: post.caption })] : await Promise.all(post.media.map((item) => {
     const url = urls[item.path]
@@ -53,9 +58,9 @@ async function prepare(post, account) {
 async function waitForMeta(post, account) {
   const states = await Promise.all((post.creation_id ? [post.creation_id] : post.containers).map((id) => containerStatus(account, id)))
   const broken = states.find((state) => ['ERROR', 'EXPIRED'].includes(state.code))
-  if (broken) throw new Error(broken.detail || 'Instagram could not process the file')
+  if (broken) throw new Error(broken.detail || 'the platform could not process the file')
   if (states.some((state) => state.code != 'FINISHED')) {
-    if (Date.now() > new Date(post.publish_at).getTime() + GIVE_UP) throw new Error('Instagram took too long to process the file')
+    if (Date.now() > new Date(post.publish_at).getTime() + GIVE_UP) throw new Error('the platform took too long to process the file')
     return save(post, { next_run_at: at(Date.now() + 20000) })
   }
   if (!post.creation_id) {
@@ -97,7 +102,7 @@ async function publish(post, account) {
   if (!claimed) return
   let mediaId
   try {
-    mediaId = await publishContainer(account, post.creation_id)
+    mediaId = await publishContainer(account, post.creation_id, post.caption)
   } catch (error) {
     return settle(claimed, account, error)
   }

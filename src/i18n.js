@@ -69,6 +69,10 @@ const messages = {
         bad: { video: 'Use an MP4 or MOV video', size: 'The video is larger than 300 MB', image: 'This image cannot be read. Try JPEG or PNG.' },
       },
     },
+    facebook: {
+      connect: 'Connect Facebook Page', hint: 'Facebook: text, up to 10 images, or one video (3 to 90 seconds, becomes a reel). No stories yet.',
+      noStory: 'Stories are not supported for Facebook yet', mixed: 'A Facebook post holds images or one video, not both',
+    },
     threads: {
       connect: 'Connect Threads', checked: 'New replies are checked every few minutes', demo: 'Threads needs a signed-in account', view: 'View post',
       hint: 'Threads: up to 500 characters, files are optional, no stories.', noStory: 'Threads has no stories', tooLong: 'A Threads post holds 500 characters at most', empty: 'Write something or add a file',
@@ -213,6 +217,10 @@ const messages = {
         oneFile: 'Story hanya berisi satu file', storySize: 'Video story maksimal 100 MB', tenFiles: 'Postingan maksimal berisi 10 file', hashtags: 'Hashtag maksimal 30',
         bad: { video: 'Pakai video MP4 atau MOV', size: 'Videonya lebih dari 300 MB', image: 'Gambar ini tidak bisa dibaca. Coba JPEG atau PNG.' },
       },
+    },
+    facebook: {
+      connect: 'Hubungkan Facebook Page', hint: 'Facebook: teks, maksimal 10 gambar, atau satu video (3 sampai 90 detik, menjadi reel). Belum bisa story.',
+      noStory: 'Story Facebook belum didukung', mixed: 'Postingan Facebook berisi gambar atau satu video, tidak bisa campur',
     },
     threads: {
       connect: 'Hubungkan Threads', checked: 'Balasan baru dicek tiap beberapa menit', demo: 'Threads butuh akun yang sudah masuk', view: 'Lihat postingan',

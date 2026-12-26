@@ -567,6 +567,11 @@ export async function removeAccount(id) {
 }
 
 // Returns the Instagram consent URL to send the browser to.
+export async function getFacebookAuthorizeUrl() {
+  if (!authEnabled) throw new Error('Facebook needs a signed-in account')
+  return (await request('GET', '/facebook/authorize')).url
+}
+
 export async function getThreadsAuthorizeUrl() {
   if (!authEnabled) throw new Error('Threads needs a signed-in account')
   return (await request('GET', '/threads/authorize')).url

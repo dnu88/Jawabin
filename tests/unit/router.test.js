@@ -139,8 +139,10 @@ describe('account health', () => {
     vi.stubEnv('JOB_RUNNER_SECRET', 'job-secret')
     expect((await call('POST', '/api/cron/threads', { token: 'wrong' })).status).toBe(401)
     vi.unstubAllEnvs()
-    const back = await call('GET', '/api/threads/callback?code=x&state=forged', { token: null })
-    expect(back.headers.get('location')).toMatch(/\/user\/account\?error=/)
+    for (const platform of ['threads', 'facebook']) {
+      const back = await call('GET', `/api/${platform}/callback?code=x&state=forged`, { token: null })
+      expect(back.headers.get('location')).toMatch(/\/user\/account\?error=/)
+    }
   })
 
   it('keeps the cron endpoint closed when no secret is configured', async () => {

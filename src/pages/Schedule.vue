@@ -17,10 +17,12 @@ const form = reactive({ open: false, id: '', loading: false, uploading: 0, progr
 const allowed = (account) => !authEnabled || account?.canPublish
 const selected = computed(() => state.accounts.find((account) => account._id == form.accountId))
 const isThreads = computed(() => selected.value?.platform == 'threads')
+const isFacebook = computed(() => selected.value?.platform == 'facebook')
+const platformLabel = (account) => ({ threads: ' · Threads', facebook: ' · Facebook' })[account?.platform] || ''
 const commentRules = computed(() => state.rules.filter((rule) => (rule.channel || 'comment') == 'comment'))
 const hashtags = computed(() => (form.caption.match(/#[\p{L}\p{N}_]+/gu) || []).length)
 // Instagram's feed takes 4:5 to 1.91:1; other shapes are refused only at publishing time.
-const oddShape = computed(() => !isThreads.value && form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
+const oddShape = computed(() => !isThreads.value && !isFacebook.value && form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
 const username = (id) => state.accounts.find((account) => account._id == id)?.username || ''
 
 const days = computed(() => {
@@ -102,8 +104,10 @@ async function submit(draft = false) {
     : draft ? ''
     : isThreads.value && form.kind == 'story' ? t('threads.noStory')
     : isThreads.value && form.caption.trim().length > 500 ? t('threads.tooLong')
-    : isThreads.value && !form.media.length && !form.caption.trim() ? t('threads.empty')
-    : !isThreads.value && !form.media.length ? t('schedule.form.needFile')
+    : isFacebook.value && form.kind == 'story' ? t('facebook.noStory')
+    : isFacebook.value && form.media.length > 1 && form.media.some((item) => item.type == 'video') ? t('facebook.mixed')
+    : (isThreads.value || isFacebook.value) && !form.media.length && !form.caption.trim() ? t('threads.empty')
+    : !isThreads.value && !isFacebook.value && !form.media.length ? t('schedule.form.needFile')
     : when < Date.now() ? t('schedule.form.past')
     : form.kind == 'story' && form.media.length > 1 ? t('schedule.form.oneFile')
     : form.kind == 'story' && form.media.some((item) => item.size > MAX_STORY_BYTES) ? t('schedule.form.storySize')
@@ -192,7 +196,7 @@ onMounted(load)
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
               <span class="text-sm font-medium text-base-content">{{ formatTime(post.publishAt) }}</span>
               <span class="px-1.5 py-px text-[11px] font-medium rounded-bubble [--bubble-r:0.35rem]" :class="post.status == 'failed' ? 'bg-error/15 text-error' : 'bg-base-200'">{{ t(`schedule.status.${post.status}`) }}</span>
-              <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}{{ state.accounts.find((account) => account._id == post.accountId)?.platform == 'threads' ? ' · Threads' : '' }}</span>
+              <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}{{ platformLabel(state.accounts.find((account) => account._id == post.accountId)) }}</span>
             </div>
             <p class="text-sm line-clamp-2 whitespace-pre-line wrap-anywhere">{{ post.caption || t('schedule.noCaption') }}</p>
             <p v-if="post.error" class="text-xs text-error wrap-anywhere">{{ post.error }}</p>
@@ -226,11 +230,12 @@ onMounted(load)
         <div class="min-w-0 flex flex-col gap-1">
           <label for="post-account" class="text-xs text-base-content/70">{{ t('schedule.form.account') }}</label>
           <select id="post-account" v-model="form.accountId" class="w-full select">
-            <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}{{ account.platform == 'threads' ? ' · Threads' : '' }}</option>
+            <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}{{ platformLabel(account) }}</option>
           </select>
         </div>
       </div>
       <p v-if="isThreads" class="text-xs text-base-content/60">{{ t('threads.hint') }}</p>
+      <p v-if="isFacebook" class="text-xs text-base-content/60">{{ t('facebook.hint') }}</p>
       <p v-if="selected && !allowed(selected)" class="text-xs text-warning">{{ t('schedule.form.draftOnly') }}</p>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-base-content/70">{{ t('schedule.form.files') }}</span>

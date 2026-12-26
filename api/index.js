@@ -11,6 +11,7 @@ import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
 import { pollThreads } from '../server/threadspoll.js'
 import { threadsAuthorize, threadsCallback } from '../server/routes/threads.js'
+import { facebookAuthorize, facebookCallback } from '../server/routes/facebook.js'
 import { cleanUploads } from '../server/posts.js'
 import { createPost, createUpload, deletePost, listPosts, updatePost } from '../server/routes/posts.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
@@ -38,6 +39,7 @@ const routes = [
   ['DELETE', 'accounts/:id', deleteAccount, ['account', 'delete']],
   ['GET', 'instagram/authorize', instagramAuthorize],
   ['GET', 'threads/authorize', threadsAuthorize],
+  ['GET', 'facebook/authorize', facebookAuthorize],
   ['GET', 'comments', listComments],
   ['PUT', 'comments/:id', updateComment, ['comment', 'update_status']],
   ['POST', 'comments/:id/reply', replyComment, ['comment', 'reply']],
@@ -103,6 +105,10 @@ async function handle(request) {
   if (path == 'threads/callback' && method == 'GET') {
     await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
     return threadsCallback(url)
+  }
+  if (path == 'facebook/callback' && method == 'GET') {
+    await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
+    return facebookCallback(url)
   }
 
   for (const [routeMethod, pattern, handler, activity] of routes) {

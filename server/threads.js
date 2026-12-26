@@ -1,6 +1,7 @@
 import { HttpError, env } from './http.js'
 import { db } from './db.js'
 import { decrypt, encrypt } from './crypto.js'
+import { metaCall } from './metacall.js'
 
 const HOST = 'https://graph.threads.com'
 const API = `${HOST}/v1.0`
@@ -14,22 +15,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // Threads counts an emoji as its UTF-8 bytes and everything else as one character.
 export const textLength = (text) => [...String(text)].reduce((sum, char) => sum + (/\p{Extended_Pictographic}/u.test(char) ? Buffer.byteLength(char) : 1), 0)
 
-async function call(url, { timeout = 15000, secrets = [], ...options } = {}) {
-  let response
-  try {
-    response = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeout) })
-  } catch {
-    // The original error may contain the full URL, including credentials.
-    throw new HttpError(502, 'Threads did not answer')
-  }
-  const data = await response.json().catch(() => ({}))
-  if (response.ok) return data
-  const error = data.error || {}
-  let message = String(error.message || data.error_message || response.status)
-  for (const value of [...secrets, options.headers?.authorization?.slice(7)].filter(Boolean)) message = message.replaceAll(value, '[redacted]')
-  message = message.replace(/https?:\/\/\S+/g, '[redacted URL]')
-  throw new HttpError(400, `Threads error${error.code ? ` ${error.code}` : ''}: ${message}${error.code === 190 ? '; please connect again' : ''}`)
-}
+const call = metaCall('Threads')
 
 export function authorizeUrl(redirectUri, state) {
   return `https://threads.com/oauth/authorize?${new URLSearchParams({ client_id: env('THREADS_APP_ID'), redirect_uri: redirectUri, scope: SCOPES, response_type: 'code', state })}`

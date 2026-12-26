@@ -1,7 +1,7 @@
 import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
 import { sendPrivateReply } from './instagram.js'
-import { hideComment, isThreads, mediaCaption, replyToComment } from './platform.js'
+import { hasMessages, hideComment, isFacebook, mediaCaption, replyToComment } from './platform.js'
 import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
@@ -53,8 +53,8 @@ async function captionContext(account, rule, comment) {
 // Finds the rule for a stored comment and answers now, or later when it has a delay.
 export async function autoReply(account, comment) {
   const rules = check(await db().from('rules').select('*').eq('user_id', account.user_id).order('created_at'))
-  // Threads has no direct messages, so a rule that promises one must not answer there.
-  const rule = matchRule(isThreads(account) ? rules.filter((item) => !item.dm_reply) : rules, comment)
+  // A rule that promises a DM must not answer where none can be sent.
+  const rule = matchRule(hasMessages(account) ? rules : rules.filter((item) => !item.dm_reply), comment)
   if (!rule) return
   if (rule.delay_seconds) return enqueue(account, rule, { comment_id: comment.id, incoming: comment.text })
   await runCommentRule(account, comment, rule)
@@ -66,7 +66,8 @@ export async function runCommentRule(account, comment, rule) {
   if (await answeredToday(rule, comment.from_id)) return
   const update = {}
   const errors = []
-  const context = { name: comment.from_username ? `@${comment.from_username}` : '' }
+  // Facebook gives a person's name, which is not something to put an @ before.
+  const context = { name: comment.from_username ? `${isFacebook(account) ? '' : '@'}${comment.from_username}` : '' }
   async function run(action, label, work) {
     let outgoing = ''
     let failure = ''
