@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
 const state = vi.hoisted(() => ({ inserts: [] }))
-const accounts = { ig: { id: 'ig', platform: 'instagram' }, th: { id: 'th', platform: 'threads' }, fb: { id: 'fb', platform: 'facebook' } }
+const accounts = { ig: { id: 'ig', platform: 'instagram' }, th: { id: 'th', platform: 'threads' }, fb: { id: 'fb', platform: 'facebook' }, yt: { id: 'yt', platform: 'youtube' } }
 vi.mock('../../server/instagram.js', () => ({ canPublish: () => true }))
 vi.mock('../../server/db.js', () => ({
   check: ({ data }) => data,
@@ -39,4 +39,12 @@ it('saves nothing when one account cannot take the post', async () => {
 })
 it('still accepts a single account from an older page', async () => {
   expect(await create({ accountIds: undefined, accountId: 'ig' })).toMatchObject({ accountId: 'ig' })
+})
+it('takes one titled video for YouTube and nothing else', async () => {
+  const video = { accountIds: ['yt'], media: [{ path: 'u/1.mp4' }] }
+  expect(await create({ ...video, caption: 'Judul\n' + 'x'.repeat(500) })).toHaveLength(1)
+  await expect(create({ accountIds: ['yt'] })).rejects.toThrow(/exactly one video/)
+  await expect(create({ ...video, caption: '' })).rejects.toThrow(/title/)
+  await expect(create({ ...video, caption: 'x'.repeat(101) })).rejects.toThrow(/100 characters/)
+  await expect(create({ ...video, caption: 'a < b' })).rejects.toThrow(/< or >/)
 })

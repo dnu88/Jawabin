@@ -2,6 +2,7 @@ import { HttpError } from './http.js'
 import { db } from './db.js'
 import { subscribePage } from './facebook.js'
 import { accountToken as threadsToken } from './threads.js'
+import { accountToken as youtubeToken } from './youtube.js'
 import { TAP_FIELD, accountProfile, applySubscription, subscriptionState, tokenInfo } from './instagram.js'
 
 // Verifies that Meta is allowed to deliver comments and messages for this
@@ -96,9 +97,9 @@ export async function checkAccounts(accounts, { force = false } = {}) {
   }
   const results = []
   for (const account of accounts) {
-    if (account.platform === 'threads') {
+    if (['threads', 'youtube'].includes(account.platform)) {
       // No webhook to verify here; asking for the token also renews it in time.
-      const error = await threadsToken(account).then(() => null, (failure) => failure.message)
+      const error = await (account.platform === 'youtube' ? youtubeToken : threadsToken)(account).then(() => null, (failure) => failure.message)
       results.push({ accountId: account.id, username: account.username, subscribed: !error, fields: ['replies'], action: error ? 'failed' : 'checked', error })
       continue
     }

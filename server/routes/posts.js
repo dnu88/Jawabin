@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { HttpError, json } from '../http.js'
 import { db, check } from '../db.js'
-import { canPublish, isFacebook, isThreads } from '../platform.js'
+import { canPublish, isFacebook, isThreads, isYoutube } from '../platform.js'
+import { MAX_TITLE, titleOf } from '../youtube.js'
 import { MAX_TEXT, textLength } from '../threads.js'
 import { firstRun } from '../posts.js'
 import { fileUrls, maxFileBytes, uploadTarget } from '../storage.js'
@@ -67,6 +68,12 @@ async function clean(user, body) {
     if (kind == 'story') throw new HttpError(400, 'stories are not supported for Facebook yet')
     if (paths.length > 1 && paths.some((path) => !path.endsWith('.jpg'))) throw new HttpError(400, 'a Facebook post holds images or one video, not both')
     if (!draft && !paths.length && !caption) throw new HttpError(400, 'write something or add a file')
+  } else if (isYoutube(account)) {
+    if (kind == 'story') throw new HttpError(400, 'YouTube has no stories')
+    if (!draft && (paths.length != 1 || paths[0].endsWith('.jpg'))) throw new HttpError(400, 'YouTube needs exactly one video')
+    if (!draft && !caption) throw new HttpError(400, 'YouTube needs a caption; its first line becomes the title')
+    if ([...titleOf(caption)].length > MAX_TITLE) throw new HttpError(400, 'the first line is the YouTube title and holds 100 characters at most')
+    if (/[<>]/.test(caption)) throw new HttpError(400, 'YouTube does not accept < or > in the text')
   } else if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (!draft && !canPublish(account)) throw new HttpError(400, 'reconnect this account to allow publishing')
   let ruleId = null

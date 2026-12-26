@@ -29,7 +29,8 @@ select cron.schedule('sosmio-automation-cleanup', '17 19 * * *', $$
   delete from cron.job_run_details where end_time < now() - interval '2 days';
 $$);
 
--- Fetches new Threads replies, because Meta only pushes them to reviewed apps.
+-- Fetches new Threads replies and YouTube comments: Meta only pushes them to
+-- reviewed apps, and YouTube does not push them at all.
 -- pg_net reuses a connection the server has closed after two idle minutes, so
 -- that call never arrives. It is sent again ten seconds later, twice at most.
 create table if not exists public.scheduler_calls (
@@ -50,7 +51,7 @@ declare
   retry boolean;
   request bigint;
 begin
-  if not exists (select 1 from public.accounts where platform = 'threads') then return; end if;
+  if not exists (select 1 from public.accounts where platform in ('threads', 'youtube')) then return; end if;
   select * into last from public.scheduler_calls where name = 'threads';
   retry := last.attempts < 3 and exists (
     select 1 from net._http_response where id = last.request_id and status_code is null and error_msg is not null and not coalesce(timed_out, false));

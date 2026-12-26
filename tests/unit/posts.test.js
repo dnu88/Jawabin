@@ -11,7 +11,7 @@ vi.mock('../../server/db.js', () => ({
       const filters = {}
       let values = null
       const run = () => {
-        if (table == 'accounts') return { data: { id: 'a', platform_user_id: '1' } }
+        if (table == 'accounts') return { data: { id: 'a', platform_user_id: '1', ...(state.platform && { platform: state.platform }) } }
         if (table == 'rules') return { data: state.rule }
         if (table != 'scheduled_posts' || !values) return { data: null }
         if (Object.entries(filters).some(([key, value]) => state.post[key] != value)) return { data: null }
@@ -37,12 +37,19 @@ vi.mock('../../server/instagram.js', () => ({
   mediaPermalink: async () => 'https://instagram.com/p/x',
   commentOnMedia: async (...args) => { state.calls.push(['comment', args[1], args[2]]) },
 }))
+vi.mock('../../server/youtube.js', () => ({
+  startUpload: async (_a, caption) => { state.calls.push(['start', caption]); return 'upload' },
+  continueUpload: async (_a, upload, url) => { state.calls.push(['send', upload, url]); return state.sent.shift() },
+  containerStatus: async () => ({ code: state.codes.all || 'FINISHED', detail: '' }),
+  publishContainer: async (_a, id) => { state.calls.push(['publish', id]); return state.publish() },
+  mediaPermalink: async (_a, id) => `https://youtu.be/${id}`, commentOnMedia: async () => {},
+}))
 const { advance, firstRun } = await import('../../server/posts.js')
 
 const make = (over = {}) => { state.post = { id: 'p', user_id: 'u', account_id: 'a', kind: 'post', caption: 'Halo', first_comment: '', rule_id: null, media: [{ path: 'u/1.jpg', type: 'image' }], publish_at: new Date().toISOString(), status: 'scheduled', revision: 'v1', containers: [], creation_id: '', attempts: 0, ...over } }
 const step = () => advance({ ...state.post })
 const published = () => state.calls.filter((call) => call[0] == 'publish')
-beforeEach(() => { Object.assign(state, { inserted: [], removed: [], calls: [], codes: {}, publish: () => '555', rule: null, shared: [] }); make() })
+beforeEach(() => { Object.assign(state, { inserted: [], removed: [], calls: [], codes: {}, publish: () => '555', rule: null, shared: [], platform: '', sent: [] }); make() })
 
 describe('scheduled post', () => {
   it('goes from file to published, with first comment, rule and cleanup', async () => {
@@ -106,5 +113,25 @@ describe('scheduled post', () => {
   it('starts ten minutes early, or right away', () => {
     expect(new Date(firstRun(Date.now() + 3600000)) - Date.now()).toBeGreaterThan(49 * 60000)
     expect(new Date(firstRun(Date.now())) - Date.now()).toBeLessThan(1000)
+  })
+})
+
+describe('YouTube post', () => {
+  beforeEach(() => { state.platform = 'youtube'; make({ media: [{ path: 'u/1.mp4', type: 'video' }] }) })
+  it('sends the video in turns, then publishes it once', async () => {
+    Object.assign(state, { sent: ['', 'vid'], publish: () => 'vid' })
+    await step(); await step()
+    expect(state.post).toMatchObject({ status: 'preparing', creation_id: '' })
+    await step(); await step(); await step()
+    expect(state.post).toMatchObject({ status: 'published', media_id: 'vid', permalink: 'https://youtu.be/vid' })
+    expect(state.calls.filter((call) => call[0] == 'start')).toHaveLength(1)
+    expect(published()).toHaveLength(1)
+  })
+  it('still finds the video when the last answer was lost', async () => {
+    Object.assign(state, { sent: ['vid'], publish: () => { throw Object.assign(new Error('gone'), { status: 502 }) } })
+    await step(); await step(); await step()
+    state.codes.all = 'PUBLISHED'
+    await step()
+    expect(state.post).toMatchObject({ status: 'published', permalink: 'https://youtu.be/vid' })
   })
 })

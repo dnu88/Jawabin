@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — YouTube (belum terbukti di channel nyata)
+
+- Channel YouTube bisa dihubungkan, dijadwalkan (tepat satu video), dan komentarnya dibalas otomatis atau manual.
+- Video diunggah privat lebih awal, bertahap 16 MB dan bisa dilanjutkan, lalu dijadikan publik pada jadwalnya. Baris pertama caption jadi judul.
+- Komentar baru dicek tiap 2 menit bersama Threads (`server/replypoll.js`), karena YouTube tidak mengirim notifikasi komentar.
+- Postingan yang diubah atau dihapus setelah videonya diunggah meninggalkan video privat di channel.
+- `server/platform.js` memilih aksi berdasarkan nama. Migrasi 0019. Kebijakan privasi menyebut YouTube API Services.
+
 ## 2026-12-27 — satu postingan ke beberapa akun
 
 - Postingan baru bisa dikirim ke sampai 10 akun sekaligus (Instagram, Threads, Facebook). Tiap akun mendapat postingannya sendiri, jadi satu

@@ -197,6 +197,17 @@ Buat konfigurasi Facebook Login for Business ketiga: token system user 60 hari, 
 Settings, lalu deploy ulang. Webhook Page (`feed`) didaftarkan otomatis oleh server saat Page dihubungkan. Terpasang
 2026-12-26: "Sosmio Facebook Page" (`1583068226987758`).
 
+## YouTube
+
+Project Google Cloud `sosmio` (akun `danubudiarto88@gmail.com`, tanpa tagihan) dengan YouTube Data API v3 dan client OAuth "Sosmio web".
+Callback: `https://sosmio.my.id/api/youtube/callback`. Vercel (Production): `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`. Setelah migrasi 0019,
+jalankan ulang `supabase/scheduler.sql`.
+
+- Status app masih **Testing**: hanya pengguna uji yang terdaftar yang bisa terhubung, dan aksesnya berakhir tiap 7 hari. Untuk umum, app harus
+  dipublikasikan dan diverifikasi Google.
+- Kuota bawaan per hari untuk seluruh app: 100 unggahan dan 10.000 unit. Pengecekan komentar memakai sekitar 720 unit per channel dan tiap
+  balasan 50 unit, jadi minta tambahan kuota sebelum mendekati 10 channel.
+
 ## Tombol DM
 
 Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;

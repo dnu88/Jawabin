@@ -1,11 +1,12 @@
 import { db, check } from './db.js'
 import { deleteFiles, fileUrls } from './storage.js'
-import { commentOnMedia, containerStatus, createContainer, createDraft, isFacebook, isThreads, mediaPermalink, publishContainer } from './platform.js'
+import { commentOnMedia, containerStatus, continueUpload, createContainer, createDraft, isFacebook, isThreads, isYoutube, mediaPermalink, publishContainer, startUpload } from './platform.js'
 
 const MINUTE = 60000
 // Work starts early, so a video is already processed when its time comes.
 const LEAD = 10 * MINUTE
 const GIVE_UP = 60 * MINUTE
+const UPLOAD_STEP = 15000 // sending a large video takes several short turns
 const UNSURE = 'The platform did not confirm the result. Check your profile before trying again.'
 
 const at = (time) => new Date(time).toISOString()
@@ -35,6 +36,7 @@ export async function cleanUploads() {
 }
 
 async function prepare(post, account) {
+  if (isYoutube(account)) return save(post, { status: 'preparing', containers: [await startUpload(account, post.caption)], next_run_at: at(Date.now()) })
   const urls = await fileUrls(post.media.map((item) => item.path), 7200)
   if (post.media.some((item) => !urls[item.path])) throw new Error('a file of this post is missing')
   const alone = post.media.length <= 1
@@ -56,7 +58,17 @@ async function prepare(post, account) {
   await save(post, { status: 'preparing', containers, creation_id: alone ? containers[0] : '', next_run_at: at(Date.now() + 10000) })
 }
 
-async function waitForMeta(post, account) {
+// YouTube cannot fetch a file by address, so it is sent from here, a part at a time.
+async function sendVideo(post, account) {
+  if (Date.now() > new Date(post.publish_at).getTime() + GIVE_UP) throw new Error('sending the video took too long')
+  const path = post.media[0].path
+  const url = (await fileUrls([path], 3600))[path]
+  if (!url) throw new Error('a file of this post is missing')
+  const id = await continueUpload(account, post.containers[0], url, Date.now() + UPLOAD_STEP)
+  return save(post, { ...(id && { creation_id: id }), next_run_at: at(Date.now() + (id ? 10000 : 0)) })
+}
+
+async function waitForPlatform(post, account) {
   const states = await Promise.all((post.creation_id ? [post.creation_id] : post.containers).map((id) => containerStatus(account, id)))
   const broken = states.find((state) => ['ERROR', 'EXPIRED'].includes(state.code))
   if (broken) throw new Error(broken.detail || 'the platform could not process the file')
@@ -110,10 +122,10 @@ async function publish(post, account) {
   await finish(claimed, account, mediaId)
 }
 
-// Publishing did not end cleanly: ask Meta what happened instead of trying again.
+// Publishing did not end cleanly: ask the platform what happened instead of trying again.
 async function settle(post, account, error) {
   const state = await containerStatus(account, post.creation_id).catch(() => null)
-  if (state?.code == 'PUBLISHED') return finish(post, account, '')
+  if (state?.code == 'PUBLISHED') return finish(post, account, isYoutube(account) ? post.creation_id : '')
   return fail(post, error && error.status != 502 ? error : UNSURE)
 }
 
@@ -122,7 +134,7 @@ export async function advance(post) {
   if (!account) return
   try {
     if (post.status == 'scheduled') await prepare(post, account)
-    else if (post.status == 'preparing') await waitForMeta(post, account)
+    else if (post.status == 'preparing') await (isYoutube(account) && !post.creation_id ? sendVideo : waitForPlatform)(post, account)
     else if (post.status == 'ready') await publish(post, account)
     else await settle(post, account)
   } catch (error) {

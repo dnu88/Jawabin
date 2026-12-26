@@ -370,7 +370,9 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
     orang lain dijawab otomatis di `@danubudiarto`.
   - **Facebook Page: posting teks terjadwal dan balasan otomatis terbukti 2026-12-26** di Page `danubudiarto` (`server/facebook.js`, migrasi
     0017); gambar dan video belum. Belum dibuat: story dan DM Page.
-  - Berikutnya YouTube, TikTok, LinkedIn, X, Shopee.
+  - **YouTube: selesai di kode** (`server/youtube.js`, migrasi 0019), tes di channel Indo Explained. Selesai bila satu video terjadwal terbit
+    dan satu komentar dijawab otomatis. Sebelum umum: verifikasi app Google.
+  - Berikutnya TikTok, LinkedIn, X, Shopee.
   - **Kirim satu postingan ke beberapa akun: terbukti 2026-12-27** dengan satu gambar di Instagram, Threads, dan Facebook (migrasi 0018).
     Video belum.
 

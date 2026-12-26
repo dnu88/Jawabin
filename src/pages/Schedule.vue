@@ -18,9 +18,10 @@ const allowed = (account) => !authEnabled || account?.canPublish
 const selected = computed(() => state.accounts.filter((account) => form.accountIds.includes(account._id)))
 const isThreads = computed(() => selected.value.some((account) => account.platform == 'threads'))
 const isFacebook = computed(() => selected.value.some((account) => account.platform == 'facebook'))
-const isInstagram = computed(() => selected.value.some((account) => !['threads', 'facebook'].includes(account.platform)))
+const isYoutube = computed(() => selected.value.some((account) => account.platform == 'youtube'))
+const isInstagram = computed(() => selected.value.some((account) => !['threads', 'facebook', 'youtube'].includes(account.platform)))
 const blocked = computed(() => selected.value.filter((account) => !allowed(account)))
-const platformLabel = (account) => ({ threads: ' · Threads', facebook: ' · Facebook' })[account?.platform] || ''
+const platformLabel = (account) => ({ threads: ' · Threads', facebook: ' · Facebook', youtube: ' · YouTube' })[account?.platform] || ''
 const commentRules = computed(() => state.rules.filter((rule) => (rule.channel || 'comment') == 'comment'))
 const hashtags = computed(() => (form.caption.match(/#[\p{L}\p{N}_]+/gu) || []).length)
 // Instagram's feed takes 4:5 to 1.91:1; other shapes are refused only at publishing time.
@@ -108,6 +109,11 @@ async function submit(draft = false) {
     : isThreads.value && form.caption.trim().length > 500 ? t('threads.tooLong')
     : isFacebook.value && form.kind == 'story' ? t('facebook.noStory')
     : isFacebook.value && form.media.length > 1 && form.media.some((item) => item.type == 'video') ? t('facebook.mixed')
+    : isYoutube.value && form.kind == 'story' ? t('youtube.noStory')
+    : isYoutube.value && (form.media.length != 1 || form.media[0].type != 'video') ? t('youtube.oneVideo')
+    : isYoutube.value && !form.caption.trim() ? t('youtube.needTitle')
+    : isYoutube.value && [...form.caption.trim().split('\n')[0].trim()].length > 100 ? t('youtube.longTitle')
+    : isYoutube.value && /[<>]/.test(form.caption) ? t('youtube.brackets')
     : isInstagram.value && !form.media.length ? t('schedule.form.needFile')
     : !form.media.length && !form.caption.trim() ? t('threads.empty')
     : when < Date.now() ? t('schedule.form.past')
@@ -239,6 +245,7 @@ onMounted(load)
       </fieldset>
       <p v-if="isThreads" class="text-xs text-base-content/60">{{ t('threads.hint') }}</p>
       <p v-if="isFacebook" class="text-xs text-base-content/60">{{ t('facebook.hint') }}</p>
+      <p v-if="isYoutube" class="text-xs text-base-content/60">{{ t('youtube.hint') }}</p>
       <p v-if="blocked.length" class="text-xs text-warning">{{ t('schedule.form.draftOnly', { accounts: blocked.map((account) => `@${account.username}`).join(', ') }) }}</p>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-base-content/70">{{ t('schedule.form.files') }}</span>

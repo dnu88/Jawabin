@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ rules: [], stored: [], known: [], calls: [], replies: [] }))
+const state = vi.hoisted(() => ({ rules: [], stored: [], known: [], calls: [], replies: [], platform: 'threads' }))
 vi.mock('../../server/db.js', () => ({
   check: ({ data, error }) => { if (error) throw new Error(error.message); return data },
   db: () => ({ from: (table) => {
     const q = {
-      select: () => q, eq: () => q, gte: () => q,
-      order: async () => ({ data: table == 'accounts' ? [{ id: 'a', user_id: 'u', platform: 'threads', username: 'toko', created_at: '2026-12-26T00:00:00Z' }] : state.rules }),
+      select: () => q, eq: () => q, gte: () => q, in: () => q,
+      order: async () => ({ data: table == 'accounts' ? [{ id: 'a', user_id: 'u', platform: state.platform, username: 'toko', created_at: '2026-12-26T00:00:00Z' }] : state.rules }),
       limit: async () => ({ data: [] }),
       update: () => ({ eq: async () => ({ data: null }) }),
       insert: (row) => {
@@ -24,12 +24,17 @@ vi.mock('../../server/threads.js', () => ({
   replyTo: async (_account, id, text) => state.calls.push([id, text]), hideReply: async () => {}, postText: async () => '',
   createContainer: async () => '1', containerStatus: async () => ({}), publishContainer: async () => '2', mediaPermalink: async () => '',
 }))
-const { pollThreads } = await import('../../server/threadspoll.js')
+vi.mock('../../server/youtube.js', () => ({
+  startUpload: async () => '', continueUpload: async () => '',
+  listComments: async () => state.replies.map((item) => ({ ...item, postId: 'vid' })),
+  replyToComment: async (_account, id, text) => state.calls.push(['youtube', id, text]),
+}))
+const { pollReplies } = await import('../../server/replypoll.js')
 
 const rule = (over = {}) => ({ id: 'r', name: 'Harga', type: 'keyword', keywords: ['harga'], reply: 'Halo {name}', is_active: true, ...over })
 const reply = (over = {}) => ({ id: '1', text: 'harga?', username: 'rina', timestamp: '2026-12-26T05:00:00+0000', ...over })
-const run = async () => (await pollThreads()).json()
-beforeEach(() => Object.assign(state, { rules: [rule()], stored: [], known: [], calls: [], replies: [reply()] }))
+const run = async () => (await pollReplies()).json()
+beforeEach(() => Object.assign(state, { rules: [rule()], stored: [], known: [], calls: [], replies: [reply()], platform: 'threads' }))
 
 it('answers a new reply once, however often it is seen', async () => {
   expect(await run()).toEqual({ accounts: 1, replies: 1, failed: 0 })
@@ -47,4 +52,10 @@ it('stores the reply but does not answer with a rule that promises a DM', async 
   await run()
   expect(state.stored).toHaveLength(1)
   expect(state.calls).toEqual([])
+})
+it('answers a YouTube comment through its own connector', async () => {
+  state.platform = 'youtube'
+  expect(await run()).toEqual({ accounts: 1, replies: 1, failed: 0 })
+  expect(state.calls).toEqual([['youtube', '1', 'Halo @rina']])
+  expect(state.stored[0]).toMatchObject({ media_id: 'vid', from_username: 'rina' })
 })

@@ -9,9 +9,10 @@ import { createRule, deleteRule, listRules, updateRule } from '../server/routes/
 import { listContacts, listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
-import { pollThreads } from '../server/threadspoll.js'
+import { pollReplies } from '../server/replypoll.js'
 import { threadsAuthorize, threadsCallback } from '../server/routes/threads.js'
 import { facebookAuthorize, facebookCallback } from '../server/routes/facebook.js'
+import { youtubeAuthorize, youtubeCallback } from '../server/routes/youtube.js'
 import { cleanUploads } from '../server/posts.js'
 import { createPost, createUpload, deletePost, listPosts, updatePost } from '../server/routes/posts.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
@@ -40,6 +41,7 @@ const routes = [
   ['GET', 'instagram/authorize', instagramAuthorize],
   ['GET', 'threads/authorize', threadsAuthorize],
   ['GET', 'facebook/authorize', facebookAuthorize],
+  ['GET', 'youtube/authorize', youtubeAuthorize],
   ['GET', 'comments', listComments],
   ['PUT', 'comments/:id', updateComment, ['comment', 'update_status']],
   ['POST', 'comments/:id/reply', replyComment, ['comment', 'reply']],
@@ -96,7 +98,7 @@ async function handle(request) {
   if (['cron/jobs', 'cron/threads'].includes(path) && method == 'POST') {
     const secret = process.env.JOB_RUNNER_SECRET
     if (!secret || !safeEqual(request.headers.get('authorization') || '', `Bearer ${secret}`)) throw new HttpError(401, 'unauthorized')
-    return path == 'cron/threads' ? pollThreads() : runDueJobs()
+    return path == 'cron/threads' ? pollReplies() : runDueJobs()
   }
   if (path == 'instagram/callback' && method == 'GET') {
     await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
@@ -109,6 +111,10 @@ async function handle(request) {
   if (path == 'facebook/callback' && method == 'GET') {
     await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
     return facebookCallback(url)
+  }
+  if (path == 'youtube/callback' && method == 'GET') {
+    await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
+    return youtubeCallback(url)
   }
 
   for (const [routeMethod, pattern, handler, activity] of routes) {

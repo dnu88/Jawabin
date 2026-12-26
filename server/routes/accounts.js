@@ -9,7 +9,7 @@ import { logActivity } from '../activity.js'
 const accountDoc = (row) => ({
   _id: row.id, platform: row.platform, username: row.username, name: row.name, picture: row.picture,
   createdAt: row.created_at, tokenExpiresAt: row.token_expires_at,
-  tokenAutoRenews: !['unified_login', 'facebook_login'].includes(row.auth_mode),
+  tokenAutoRenews: !['unified_login', 'facebook_login', 'youtube_login'].includes(row.auth_mode),
   canPublish: canPublish(row),
 })
 const callbackUrl = (url) => `${url.origin}/api/instagram/callback`

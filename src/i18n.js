@@ -69,6 +69,11 @@ const messages = {
         bad: { video: 'Use an MP4 or MOV video', size: 'The video is larger than 300 MB', image: 'This image cannot be read. Try JPEG or PNG.' },
       },
     },
+    youtube: {
+      connect: 'Connect YouTube', hint: 'YouTube: exactly one video. The first line becomes the title (100 characters), the whole caption the description. It is uploaded privately and made public on time.',
+      noStory: 'YouTube has no stories', oneVideo: 'YouTube needs exactly one video', needTitle: 'YouTube needs a caption; its first line becomes the title',
+      longTitle: 'The first line is the YouTube title and holds 100 characters at most', brackets: 'YouTube does not accept < or > in the text',
+    },
     facebook: {
       connect: 'Connect Facebook Page', hint: 'Facebook: text, up to 10 images, or one video (3 to 90 seconds, becomes a reel). No stories yet.',
       noStory: 'Stories are not supported for Facebook yet', mixed: 'A Facebook post holds images or one video, not both',
@@ -217,6 +222,11 @@ const messages = {
         oneFile: 'Story hanya berisi satu file', storySize: 'Video story maksimal 100 MB', tenFiles: 'Postingan maksimal berisi 10 file', hashtags: 'Hashtag maksimal 30',
         bad: { video: 'Pakai video MP4 atau MOV', size: 'Videonya lebih dari 300 MB', image: 'Gambar ini tidak bisa dibaca. Coba JPEG atau PNG.' },
       },
+    },
+    youtube: {
+      connect: 'Hubungkan YouTube', hint: 'YouTube: tepat satu video. Baris pertama jadi judul (100 karakter), seluruh caption jadi deskripsi. Diunggah privat, lalu dijadikan publik tepat waktu.',
+      noStory: 'YouTube tidak punya story', oneVideo: 'YouTube butuh tepat satu video', needTitle: 'YouTube butuh caption; baris pertamanya jadi judul',
+      longTitle: 'Baris pertama adalah judul YouTube, maksimal 100 karakter', brackets: 'YouTube tidak menerima tanda < atau > di teks',
     },
     facebook: {
       connect: 'Hubungkan Facebook Page', hint: 'Facebook: teks, maksimal 10 gambar, atau satu video (3 sampai 90 detik, menjadi reel). Belum bisa story.',

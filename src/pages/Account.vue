@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import { t, formatRelative, formatDate, formatDay } from '../i18n'
-import { getAccounts, getAccountsHealth, removeAccount, getFacebookAuthorizeUrl, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl } from '../api'
+import { getAccounts, getAccountsHealth, removeAccount, getFacebookAuthorizeUrl, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl, getYoutubeAuthorizeUrl } from '../api'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 import { tokenExpiry } from '../tokenexpiry'
@@ -36,8 +36,8 @@ async function loadHealth(force = false) {
   state.checking = false
 }
 
-const authorizeUrls = { facebook: getFacebookAuthorizeUrl, instagram: getInstagramAuthorizeUrl, threads: getThreadsAuthorizeUrl }
-const icons = { facebook: 'mingcute:facebook-line', threads: 'mingcute:threads-line' }
+const authorizeUrls = { facebook: getFacebookAuthorizeUrl, instagram: getInstagramAuthorizeUrl, threads: getThreadsAuthorizeUrl, youtube: getYoutubeAuthorizeUrl }
+const icons = { facebook: 'mingcute:facebook-line', threads: 'mingcute:threads-line', youtube: 'mingcute:youtube-line' }
 
 async function connect(platform = 'instagram') {
   state.connecting = true
@@ -78,6 +78,10 @@ onMounted(() => {
 <template>
   <Page :title="t('account.title')" :description="t('account.hint')" back="">
     <template #action>
+      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('youtube.connect')" @click="connect('youtube')">
+        <Icon icon="mingcute:youtube-line" />
+        <span class="sm:inline hidden">{{ t('youtube.connect') }}</span>
+      </button>
       <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('facebook.connect')" @click="connect('facebook')">
         <Icon icon="mingcute:facebook-line" />
         <span class="sm:inline hidden">{{ t('facebook.connect') }}</span>
@@ -125,7 +129,7 @@ onMounted(() => {
             <span v-if="state.health[doc._id].error" class="text-error">
               {{ t('account.webhook.failed', { message: state.health[doc._id].error }) }}
             </span>
-            <span v-else-if="doc.platform == 'threads'" class="text-success">{{ t('threads.checked') }}</span>
+            <span v-else-if="['threads', 'youtube'].includes(doc.platform)" class="text-success">{{ t('threads.checked') }}</span>
             <span v-else-if="state.health[doc._id].subscribed" class="text-success">
               {{ t(`account.webhook.${state.health[doc._id].action == 'resubscribed' ? 'repaired' : 'ok'}`, { fields: (state.health[doc._id].fields || []).join(', ') }) }}
             </span>

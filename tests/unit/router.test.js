@@ -139,7 +139,7 @@ describe('account health', () => {
     vi.stubEnv('JOB_RUNNER_SECRET', 'job-secret')
     expect((await call('POST', '/api/cron/threads', { token: 'wrong' })).status).toBe(401)
     vi.unstubAllEnvs()
-    for (const platform of ['threads', 'facebook']) {
+    for (const platform of ['threads', 'facebook', 'youtube']) {
       const back = await call('GET', `/api/${platform}/callback?code=x&state=forged`, { token: null })
       expect(back.headers.get('location')).toMatch(/\/user\/account\?error=/)
     }

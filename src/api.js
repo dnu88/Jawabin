@@ -578,6 +578,11 @@ export async function getFacebookAuthorizeUrl() {
   return (await request('GET', '/facebook/authorize')).url
 }
 
+export async function getYoutubeAuthorizeUrl() {
+  if (!authEnabled) throw new Error('YouTube needs a signed-in account')
+  return (await request('GET', '/youtube/authorize')).url
+}
+
 export async function getThreadsAuthorizeUrl() {
   if (!authEnabled) throw new Error('Threads needs a signed-in account')
   return (await request('GET', '/threads/authorize')).url

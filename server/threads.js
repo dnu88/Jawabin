@@ -111,6 +111,8 @@ export async function listThreads(account, limit = 25) {
   return Array.isArray(data) ? data : []
 }
 
+export const listPosts = async (account) => (await listThreads(account, 50)).map((item) => ({ ...item, caption: item.text }))
+
 export async function postText(account, id) {
   return String((await call(`${API}/${encodeURIComponent(id)}?fields=text`, { headers: bearer(await accountToken(account)), timeout: 4000 })).text || '')
 }
