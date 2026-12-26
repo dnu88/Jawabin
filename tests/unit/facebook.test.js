@@ -31,19 +31,27 @@ it('refuses an expired connection', () => {
 })
 
 describe('posting', () => {
-  it('prepares images as one hidden post and publishes it with one call', async () => {
-    answers({ id: '1' }, { id: '2' }, { id: '10_5' })
-    expect(await facebook.createDraft(page(), { text: 'Halo', images: ['https://a', 'https://b'] })).toBe('10_5')
+  it('uploads images hidden and creates the post only when it is due', async () => {
+    answers({ id: '1' }, { id: '2' })
+    const draft = await facebook.createDraft(page(), { text: 'Halo', images: ['https://a', 'https://b'] })
+    expect(draft).toBe('photos:1,2')
+    expect(calls.map((call) => call.path)).toEqual(['10/photos', '10/photos'])
     expect(calls[0].body).toEqual({ url: 'https://a', published: false })
-    expect(calls[2]).toMatchObject({ path: '10/feed', body: { published: false, message: 'Halo', attached_media: [{ media_fbid: '1' }, { media_fbid: '2' }] } })
-    answers({ success: true })
-    expect(await facebook.publishContainer(page(), '10_5', 'Halo')).toBe('10_5')
-    expect(calls[0]).toMatchObject({ path: '10_5', body: { is_published: true } })
+    answers({ id: '10_5' })
+    expect(await facebook.publishContainer(page(), draft, 'Halo')).toBe('10_5')
+    expect(calls[0]).toMatchObject({ path: '10/feed', body: { published: true, message: 'Halo', attached_media: [{ media_fbid: '1' }, { media_fbid: '2' }] } })
   })
-  it('reads back whether a post went out', async () => {
-    answers({ is_published: false }, { is_published: true })
-    expect((await facebook.containerStatus(page(), '10_5')).code).toBe('FINISHED')
-    expect((await facebook.containerStatus(page(), '10_5')).code).toBe('PUBLISHED')
+  it('posts plain text without touching Facebook beforehand', async () => {
+    answers({ id: '10_6' })
+    const draft = await facebook.createDraft(page(), { text: 'Halo' })
+    expect(calls).toHaveLength(0)
+    await facebook.publishContainer(page(), draft, 'Halo')
+    expect(calls[0].body).toEqual({ published: true, message: 'Halo' })
+  })
+  it('never claims an unconfirmed post went out', async () => {
+    answers({})
+    await expect(facebook.publishContainer(page(), 'photos:', 'Halo')).rejects.toMatchObject({ status: 502 })
+    expect((await facebook.containerStatus(page(), 'photos:')).code).toBe('FINISHED')
   })
   it('lets Facebook fetch a video, even when that answer is slow', async () => {
     answers({ video_id: '77' }, new Error('timeout'))

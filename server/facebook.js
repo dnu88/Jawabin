@@ -4,7 +4,9 @@ import { metaCall } from './metacall.js'
 
 const API = 'https://graph.facebook.com/v27.0'
 const UPLOAD = 'https://rupload.facebook.com/video-upload/v27.0'
-const REEL = 'reel:' // marks a container that is a video, not a post
+// What a prepared post waits as: an uploaded video, or the ids of hidden photos.
+const REEL = 'reel:'
+const PHOTOS = 'photos:'
 const call = metaCall('Facebook')
 const bearer = (token) => ({ authorization: `Bearer ${token}` })
 const validId = (value) => typeof value === 'string' && /^\d+$/.test(value)
@@ -76,8 +78,8 @@ export async function subscribePage(account) {
   return { fields, repaired: true }
 }
 
-// Prepares a post nobody can see yet. Publishing it later is one call whose
-// result can be read back, so a lost answer never leads to a second post.
+// Uploads the files ahead of time. The post itself is only created when it is
+// due: Facebook refuses to publish a hidden post afterwards (error 10).
 export async function createDraft(account, { text, images = [], video }) {
   const page = account.platform_user_id
   if (video) {
@@ -89,17 +91,14 @@ export async function createDraft(account, { text, images = [], video }) {
     return REEL + id
   }
   const photos = await Promise.all(images.map((url) => post(account, `${page}/photos`, { url, published: false })))
-  const { id } = await post(account, `${page}/feed`, {
-    published: false, ...(text && { message: text }), ...(photos.length && { attached_media: photos.map((photo) => ({ media_fbid: photo.id })) }),
-  })
-  if (!/^\d+_\d+$/.test(String(id || ''))) throw new HttpError(502, 'Facebook did not accept the post')
-  return id
+  return PHOTOS + photos.map((photo) => photo.id).join(',')
 }
 
 const done = (phase) => String(phase?.status || '').startsWith('complete')
 
 export async function containerStatus(account, id) {
-  if (!id.startsWith(REEL)) return { code: (await get(account, `${node(id)}?fields=is_published`)).is_published ? 'PUBLISHED' : 'FINISHED', detail: '' }
+  // Nothing to look up for photos: after a lost answer the owner is asked to check the Page.
+  if (id.startsWith(PHOTOS)) return { code: 'FINISHED', detail: '' }
   const { status = {} } = await get(account, `${node(id.slice(REEL.length))}?fields=status`)
   const phases = [status.uploading_phase, status.processing_phase, status.publishing_phase]
   const failure = phases.find((phase) => phase?.error || phase?.errors?.length || phase?.status === 'error')
@@ -109,9 +108,13 @@ export async function containerStatus(account, id) {
 }
 
 export async function publishContainer(account, id, text) {
-  if (!id.startsWith(REEL)) {
-    if ((await post(account, node(id), { is_published: true })).success !== true) throw new HttpError(502, 'Facebook did not confirm the post')
-    return id
+  if (id.startsWith(PHOTOS)) {
+    const photos = id.slice(PHOTOS.length).split(',').filter(Boolean)
+    const created = await post(account, `${account.platform_user_id}/feed`, {
+      published: true, ...(text && { message: text }), ...(photos.length && { attached_media: photos.map((photo) => ({ media_fbid: photo })) }),
+    })
+    if (!/^\d+_\d+$/.test(String(created.id || ''))) throw new HttpError(502, 'Facebook did not confirm the post')
+    return created.id
   }
   const video = id.slice(REEL.length)
   await post(account, `${account.platform_user_id}/video_reels`, { video_id: video, upload_phase: 'finish', video_state: 'PUBLISHED', description: text || '' })

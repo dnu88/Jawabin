@@ -3,7 +3,8 @@
 ## 2026-12-26 — Facebook Page (belum terbukti di Page nyata)
 
 - Page bisa dihubungkan, dijadwalkan (teks, sampai 10 gambar, atau satu video sebagai reel), dan komentarnya dibalas otomatis atau manual.
-- Postingan disiapkan tersembunyi lalu diterbitkan dengan satu panggilan yang hasilnya bisa dibaca ulang, jadi tidak terbit dua kali.
+- Gambar diunggah tersembunyi lebih awal, lalu postingan dibuat saat jadwalnya: Meta menolak menerbitkan postingan tersembunyi (error 10).
+  Bila jawaban Meta hilang, postingan ditandai gagal dan tidak dikirim ulang.
 - Belum ada: story, DM Page (aturan yang mengirim DM dilewati), dan gambar bercampur video.
 - Konfigurasi login Meta terpisah (`FACEBOOK_LOGIN_CONFIG_ID`); login Instagram tidak berubah. Migrasi 0017.
 
