@@ -110,7 +110,9 @@ function seed() {
     webhooks: [{ url: 'https://toko.example.com/hooks/sosmio', token: 'rahasia-toko' }],
     webhookLogs: seedWebhookLogs(),
     activities: seedActivities(),
-    accounts: [{ _id: 'acc1', platform: 'instagram', username: 'toko.contoh', name: 'Toko Contoh', picture: '', createdAt: hoursAgo(240) }],
+    accounts: [{ _id: 'acc1', platform: 'instagram', username: 'toko.contoh', name: 'Toko Contoh', picture: '', createdAt: hoursAgo(240) },
+      { _id: 'acc2', platform: 'threads', username: 'toko.contoh', name: 'Toko Contoh', picture: '', createdAt: hoursAgo(120) },
+      { _id: 'acc3', platform: 'facebook', username: 'Toko Contoh', name: 'Toko Contoh', picture: '', createdAt: hoursAgo(120) }],
     rules: [
       { _id: 'r1', accountId: '', name: 'Tanya harga', type: 'keyword', channel: 'comment', keywords: ['harga', 'price', 'berapa'], reply: 'Halo kak! Harganya Rp149.000, sudah termasuk ongkir se-Jawa ya 😊', prompt: '', isActive: true },
       { _id: 'r2', accountId: '', name: 'Balasan AI umum', type: 'ai', channel: 'comment', keywords: [], reply: '', prompt: 'Toko buka 09.00–21.00 WIB. Bisa COD. Jawab singkat dan ramah.', isActive: false },
@@ -502,6 +504,10 @@ export async function getPosts() {
 export async function savePost(id, values) {
   if (authEnabled) return request(id ? 'PUT' : 'POST', id ? `/posts/${id}` : '/posts', values)
   await wait()
+  if (values.accountIds) {
+    const { accountIds, ...rest } = values
+    return Promise.all(accountIds.map((accountId) => savePost('', { ...rest, accountId })))
+  }
   const post = { ...values, _id: id || randomId(8), status: values.draft ? 'draft' : 'scheduled', permalink: '', error: '' }
   const index = demoPosts.findIndex((item) => item._id == id)
   if (index < 0) demoPosts.push(post)

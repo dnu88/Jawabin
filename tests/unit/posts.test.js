@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // One scheduled post in memory; updates only land when revision and status match.
-const state = vi.hoisted(() => ({ post: null, inserted: [], removed: [], calls: [], codes: {}, publish: null, rule: null }))
+const state = vi.hoisted(() => ({ post: null, inserted: [], removed: [], calls: [], codes: {}, publish: null, rule: null, shared: [] }))
 vi.mock('../../server/db.js', () => ({
   check: ({ data, error }) => { if (error) throw new Error(error.message); return data },
   db: () => ({
+    rpc: async (_name, { p_paths: paths }) => ({ data: paths.filter((path) => !state.shared.includes(path)).map((path) => ({ path })) }),
     storage: { from: () => ({ createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `https://files/${path}` })) }), remove: async (paths) => { state.removed.push(...paths); return {} } }) },
     from: (table) => {
       const filters = {}
@@ -41,7 +42,7 @@ const { advance, firstRun } = await import('../../server/posts.js')
 const make = (over = {}) => { state.post = { id: 'p', user_id: 'u', account_id: 'a', kind: 'post', caption: 'Halo', first_comment: '', rule_id: null, media: [{ path: 'u/1.jpg', type: 'image' }], publish_at: new Date().toISOString(), status: 'scheduled', revision: 'v1', containers: [], creation_id: '', attempts: 0, ...over } }
 const step = () => advance({ ...state.post })
 const published = () => state.calls.filter((call) => call[0] == 'publish')
-beforeEach(() => { Object.assign(state, { inserted: [], removed: [], calls: [], codes: {}, publish: () => '555', rule: null }); make() })
+beforeEach(() => { Object.assign(state, { inserted: [], removed: [], calls: [], codes: {}, publish: () => '555', rule: null, shared: [] }); make() })
 
 describe('scheduled post', () => {
   it('goes from file to published, with first comment, rule and cleanup', async () => {
@@ -52,6 +53,12 @@ describe('scheduled post', () => {
     expect(state.post).toMatchObject({ status: 'published', media_id: '555', permalink: 'https://instagram.com/p/x', error: '' })
     expect(state.inserted[0]).toEqual(['rules', { name: 'Link', channel: 'comment', is_active: true, account_id: 'a', media_id: '555', media_label: 'Halo' }])
     expect(state.removed).toEqual(['u/1.jpg'])
+  })
+  it('keeps a file that another waiting post still needs', async () => {
+    state.shared = ['u/1.jpg']
+    await step(); await step(); await step()
+    expect(state.post.status).toBe('published')
+    expect(state.removed).toEqual([])
   })
   it('builds a carousel from finished files', async () => {
     make({ media: [{ path: '1.jpg', type: 'image' }, { path: '2.mp4', type: 'video' }] })

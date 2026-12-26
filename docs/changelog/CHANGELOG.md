@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-27 — satu postingan ke beberapa akun
+
+- Postingan baru bisa dikirim ke sampai 10 akun sekaligus (Instagram, Threads, Facebook). Tiap akun mendapat postingannya sendiri, jadi satu
+  yang gagal tidak menahan yang lain, dan masing-masing bisa diubah atau dihapus terpisah.
+- Semua disimpan sekaligus atau tidak sama sekali. Batas tiap platform diperiksa sebelum disimpan.
+- File bersama baru dihapus setelah tidak ada postingan belum terbit yang memakainya (`unused_post_files`, migrasi 0018). Kolom
+  `post_uploads.post_id` tidak dipakai lagi.
+- Belum terbukti: penerbitan ke beberapa akun nyata sekaligus.
+
 ## 2026-12-26 — Facebook Page
 
 - Terbukti di Page `danubudiarto`: postingan teks terjadwal terbit untuk publik, dan satu komentar dijawab otomatis. Belum terbukti: gambar,

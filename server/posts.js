@@ -17,17 +17,18 @@ async function save(post, values) {
 }
 const fail = (post, error) => save(post, { status: 'failed', error: String(error.message || error).slice(0, 500) })
 
-export async function removeFiles(paths) {
-  if (!paths.length) return
-  await deleteFiles(paths)
-  check(await db().from('post_uploads').delete().in('path', paths))
+// Removes the given files, or all of the past days, that no waiting post uses any more.
+async function removeUnused(paths = null) {
+  if (paths && !paths.length) return
+  const unused = (check(await db().rpc('unused_post_files', { p_paths: paths })) || []).map((row) => row.path)
+  if (!unused.length) return
+  await deleteFiles(unused)
+  check(await db().from('post_uploads').delete().in('path', unused))
 }
 
-// Uploads that never became a post, or whose post or owner is gone.
 export async function cleanUploads() {
   try {
-    const rows = check(await db().from('post_uploads').select('path').is('post_id', null).lt('created_at', at(Date.now() - 24 * 60 * MINUTE)).limit(500)) || []
-    await removeFiles(rows.map((row) => row.path))
+    await removeUnused()
   } catch (error) {
     console.error('upload cleanup failed', error.message)
   }
@@ -83,7 +84,7 @@ async function finish(post, account, mediaId) {
     if (post.first_comment) await extra('First comment', () => commentOnMedia(account, mediaId, post.first_comment))
     if (post.rule_id) await extra('Rule', () => attachRule(post, mediaId))
   } else if (post.first_comment || post.rule_id) notes.push(UNSURE)
-  await removeFiles(post.media.map((item) => item.path)).catch((error) => console.error('post files not removed', error.message))
+  await removeUnused(post.media.map((item) => item.path)).catch((error) => console.error('post files not removed', error.message))
   if (notes.length) check(await db().from('scheduled_posts').update({ error: notes.join(' · ').slice(0, 500) }).eq('id', post.id))
 }
 

@@ -12,17 +12,19 @@ import { confirm } from '../confirm'
 
 const EDITABLE = ['draft', 'scheduled', 'preparing', 'ready', 'failed']
 const state = reactive({ loading: true, connecting: false, tab: 'upcoming', docs: [], accounts: [], rules: [] })
-const form = reactive({ open: false, id: '', loading: false, uploading: 0, progress: 0, error: '', kind: 'post', accountId: '', caption: '', firstComment: '', ruleId: '', publishAt: '', media: [] })
+const form = reactive({ open: false, id: '', loading: false, uploading: 0, progress: 0, error: '', kind: 'post', accountIds: [], caption: '', firstComment: '', ruleId: '', publishAt: '', media: [] })
 
 const allowed = (account) => !authEnabled || account?.canPublish
-const selected = computed(() => state.accounts.find((account) => account._id == form.accountId))
-const isThreads = computed(() => selected.value?.platform == 'threads')
-const isFacebook = computed(() => selected.value?.platform == 'facebook')
+const selected = computed(() => state.accounts.filter((account) => form.accountIds.includes(account._id)))
+const isThreads = computed(() => selected.value.some((account) => account.platform == 'threads'))
+const isFacebook = computed(() => selected.value.some((account) => account.platform == 'facebook'))
+const isInstagram = computed(() => selected.value.some((account) => !['threads', 'facebook'].includes(account.platform)))
+const blocked = computed(() => selected.value.filter((account) => !allowed(account)))
 const platformLabel = (account) => ({ threads: ' · Threads', facebook: ' · Facebook' })[account?.platform] || ''
 const commentRules = computed(() => state.rules.filter((rule) => (rule.channel || 'comment') == 'comment'))
 const hashtags = computed(() => (form.caption.match(/#[\p{L}\p{N}_]+/gu) || []).length)
 // Instagram's feed takes 4:5 to 1.91:1; other shapes are refused only at publishing time.
-const oddShape = computed(() => !isThreads.value && !isFacebook.value && form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
+const oddShape = computed(() => isInstagram.value && form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
 const username = (id) => state.accounts.find((account) => account._id == id)?.username || ''
 
 const days = computed(() => {
@@ -64,7 +66,7 @@ async function load(quiet = false) {
 function openForm(post = null) {
   const account = state.accounts.find(allowed) || state.accounts[0]
   Object.assign(form, {
-    open: true, id: post?._id || '', loading: false, uploading: 0, error: '', kind: post?.kind || 'post', accountId: post?.accountId || account?._id || '',
+    open: true, id: post?._id || '', loading: false, uploading: 0, error: '', kind: post?.kind || 'post', accountIds: [post?.accountId || account?._id].filter(Boolean),
     caption: post?.caption || '', firstComment: post?.firstComment || '', ruleId: post?.ruleId || '',
     publishAt: toLocal(post?.publishAt || nextHour()), media: (post?.media || []).map((item) => ({ ...item })),
   })
@@ -99,15 +101,15 @@ function move(index, by) {
 async function submit(draft = false) {
   if (form.loading || form.uploading) return
   const when = new Date(form.publishAt)
-  form.error = !form.accountId ? t('schedule.form.needAccount')
+  form.error = !selected.value.length ? t('schedule.form.needAccount')
     : Number.isNaN(when.getTime()) ? t('schedule.form.needTime')
     : draft ? ''
     : isThreads.value && form.kind == 'story' ? t('threads.noStory')
     : isThreads.value && form.caption.trim().length > 500 ? t('threads.tooLong')
     : isFacebook.value && form.kind == 'story' ? t('facebook.noStory')
     : isFacebook.value && form.media.length > 1 && form.media.some((item) => item.type == 'video') ? t('facebook.mixed')
-    : (isThreads.value || isFacebook.value) && !form.media.length && !form.caption.trim() ? t('threads.empty')
-    : !isThreads.value && !isFacebook.value && !form.media.length ? t('schedule.form.needFile')
+    : isInstagram.value && !form.media.length ? t('schedule.form.needFile')
+    : !form.media.length && !form.caption.trim() ? t('threads.empty')
     : when < Date.now() ? t('schedule.form.past')
     : form.kind == 'story' && form.media.length > 1 ? t('schedule.form.oneFile')
     : form.kind == 'story' && form.media.some((item) => item.size > MAX_STORY_BYTES) ? t('schedule.form.storySize')
@@ -116,10 +118,10 @@ async function submit(draft = false) {
   form.loading = true
   try {
     await savePost(form.id, {
-      kind: form.kind, accountId: form.accountId, caption: form.caption, firstComment: form.firstComment, ruleId: form.ruleId,
+      kind: form.kind, ...(form.id ? { accountId: form.accountIds[0] } : { accountIds: selected.value.map((account) => account._id) }), caption: form.caption, firstComment: form.firstComment, ruleId: form.ruleId,
       media: form.media.map(({ path, type, url }) => (authEnabled ? { path } : { path, type, url })), publishAt: when.toISOString(), draft,
     })
-    showToast(t(draft ? 'schedule.toast.draft' : 'schedule.toast.saved'), 'success')
+    showToast(t(draft ? 'schedule.toast.draft' : selected.value.length > 1 ? 'schedule.toast.many' : 'schedule.toast.saved', { count: selected.value.length }), 'success')
     form.open = false
     state.tab = 'upcoming'
     load(true)
@@ -219,24 +221,25 @@ onMounted(load)
 
   <UiModal v-model="form.open" :title="t(form.id ? 'schedule.edit' : 'schedule.create')">
     <form class="w-full flex flex-col gap-4" @submit.prevent="submit()">
-      <div class="grid grid-cols-2 gap-3">
-        <div class="min-w-0 flex flex-col gap-1">
-          <label for="post-kind" class="text-xs text-base-content/70">{{ t('schedule.form.kind') }}</label>
-          <select id="post-kind" v-model="form.kind" class="w-full select">
-            <option value="post">{{ t('schedule.kind.post') }}</option>
-            <option value="story">{{ t('schedule.kind.story') }}</option>
-          </select>
-        </div>
-        <div class="min-w-0 flex flex-col gap-1">
-          <label for="post-account" class="text-xs text-base-content/70">{{ t('schedule.form.account') }}</label>
-          <select id="post-account" v-model="form.accountId" class="w-full select">
-            <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}{{ platformLabel(account) }}</option>
-          </select>
-        </div>
+      <div class="flex flex-col gap-1">
+        <label for="post-kind" class="text-xs text-base-content/70">{{ t('schedule.form.kind') }}</label>
+        <select id="post-kind" v-model="form.kind" class="w-full select">
+          <option value="post">{{ t('schedule.kind.post') }}</option>
+          <option value="story">{{ t('schedule.kind.story') }}</option>
+        </select>
       </div>
+      <fieldset class="min-w-0 flex flex-col gap-1">
+        <legend class="mb-1 text-xs text-base-content/70">{{ t(form.id ? 'schedule.form.account' : 'schedule.form.accounts') }}</legend>
+        <label v-for="account in state.accounts" :key="account._id" class="flex items-center gap-3 py-1.5 text-sm cursor-pointer">
+          <input v-if="form.id" type="radio" name="post-account" class="radio radio-sm" :checked="form.accountIds[0] == account._id" @change="form.accountIds = [account._id]" />
+          <input v-else v-model="form.accountIds" type="checkbox" class="checkbox checkbox-sm" :value="account._id" />
+          <span class="min-w-0 truncate">@{{ account.username }}{{ platformLabel(account) || ' · Instagram' }}</span>
+        </label>
+        <p v-if="!form.id && selected.length > 1" class="text-xs text-base-content/60">{{ t('schedule.form.each') }}</p>
+      </fieldset>
       <p v-if="isThreads" class="text-xs text-base-content/60">{{ t('threads.hint') }}</p>
       <p v-if="isFacebook" class="text-xs text-base-content/60">{{ t('facebook.hint') }}</p>
-      <p v-if="selected && !allowed(selected)" class="text-xs text-warning">{{ t('schedule.form.draftOnly') }}</p>
+      <p v-if="blocked.length" class="text-xs text-warning">{{ t('schedule.form.draftOnly', { accounts: blocked.map((account) => `@${account.username}`).join(', ') }) }}</p>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-base-content/70">{{ t('schedule.form.files') }}</span>
         <div class="flex flex-wrap gap-2">
@@ -284,7 +287,7 @@ onMounted(load)
       <span v-if="form.error" class="text-xs text-error" role="alert">{{ form.error }}</span>
       <div class="w-full flex items-center gap-3">
         <button type="button" class="btn flex-1" :disabled="form.loading || !!form.uploading" @click="submit(true)">{{ t('schedule.form.draft') }}</button>
-        <button type="submit" class="btn btn-primary flex-1" :disabled="form.loading || !!form.uploading || !allowed(selected)">
+        <button type="submit" class="btn btn-primary flex-1" :disabled="form.loading || !!form.uploading || !!blocked.length">
           <span v-if="form.loading" class="loading loading-xs" />
           {{ t('schedule.form.save') }}
         </button>

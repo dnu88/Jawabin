@@ -10,6 +10,7 @@ const EXTENSIONS = { 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/quicktime':
 const MB = 1024 * 1024
 const STORY_BYTES = 100 * MB // Meta's limit for a story video
 const USER_BYTES = 2048 * MB // files one user may have waiting
+const MAX_ACCOUNTS = 10
 const EDITABLE = ['draft', 'scheduled', 'preparing', 'ready', 'failed']
 
 const postDoc = (row, urls = {}) => ({
@@ -83,24 +84,26 @@ async function clean(user, body) {
   }
 }
 
-// Files no longer in the post are left without one, and the daily cleanup removes them.
-async function linkFiles(row) {
-  check(await db().from('post_uploads').update({ post_id: null }).eq('post_id', row.id))
-  if (row.media.length) check(await db().from('post_uploads').update({ post_id: row.id }).in('path', row.media.map((item) => item.path)))
-  return json(postDoc(row))
-}
-
+// One post per account, saved together or not at all. Each then goes its own way,
+// so a refusal by one platform never holds back the others.
 export async function createPost(user, body) {
-  return linkFiles(check(await db().from('scheduled_posts').insert({ ...(await clean(user, body)), user_id: user.id }).select().single()))
+  const many = Array.isArray(body.accountIds)
+  const ids = many ? [...new Set(body.accountIds.map(String))] : [body.accountId]
+  if (!ids.length) throw new HttpError(400, 'choose at least one account')
+  if (ids.length > MAX_ACCOUNTS) throw new HttpError(400, `choose ${MAX_ACCOUNTS} accounts at most`)
+  const rows = []
+  for (const accountId of ids) rows.push({ ...(await clean(user, { ...body, accountId })), user_id: user.id })
+  const saved = check(await db().from('scheduled_posts').insert(rows).select())
+  return json(many ? saved.map((row) => postDoc(row)) : postDoc(saved[0]))
 }
 
 export async function updatePost(user, body, _url, id) {
   const row = check(await db().from('scheduled_posts').update(await clean(user, body)).eq('user_id', user.id).eq('id', id).in('status', EDITABLE).select().maybeSingle())
   if (!row) throw new HttpError(409, 'this post is already being published')
-  return linkFiles(row)
+  return json(postDoc(row))
 }
 
-// Removes it from Sosmio only; a published post stays on Instagram.
+// Removes it from Sosmio only; a published post stays on its platform.
 export async function deletePost(user, _body, _url, id) {
   const row = check(await db().from('scheduled_posts').delete().eq('user_id', user.id).eq('id', id).neq('status', 'publishing').select().maybeSingle())
   if (!row) throw new HttpError(409, 'this post is already being published')

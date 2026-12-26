@@ -1,0 +1,42 @@
+import { beforeEach, expect, it, vi } from 'vitest'
+
+const state = vi.hoisted(() => ({ inserts: [] }))
+const accounts = { ig: { id: 'ig', platform: 'instagram' }, th: { id: 'th', platform: 'threads' }, fb: { id: 'fb', platform: 'facebook' } }
+vi.mock('../../server/instagram.js', () => ({ canPublish: () => true }))
+vi.mock('../../server/db.js', () => ({
+  check: ({ data }) => data,
+  db: () => ({ from: (table) => {
+    const filters = {}
+    const q = {
+      select: () => q,
+      eq: (key, value) => { filters[key] = value; return q },
+      in: async (_key, paths) => ({ data: paths.map((path) => ({ path, size_bytes: 1 })) }),
+      maybeSingle: async () => ({ data: accounts[filters.id] || null }),
+      insert: (rows) => { state.inserts.push([table, rows]); return { select: async () => ({ data: rows.map((row, index) => ({ id: `p${index}`, permalink: '', ...row })) }) } },
+    }
+    return q
+  } }),
+}))
+const { createPost } = await import('../../server/routes/posts.js')
+
+const body = (over = {}) => ({ accountIds: ['ig', 'th', 'fb'], caption: 'Halo', media: [{ path: 'u/1.jpg' }], publishAt: new Date(Date.now() + 3600000).toISOString(), ...over })
+const create = async (over) => (await createPost({ id: 'u' }, body(over))).json()
+beforeEach(() => { state.inserts = [] })
+
+it('saves one post per account in a single insert, sharing the file', async () => {
+  const posts = await create({ accountIds: ['ig', 'th', 'fb', 'ig'] })
+  expect(posts.map((post) => post.accountId)).toEqual(['ig', 'th', 'fb'])
+  expect(state.inserts).toHaveLength(1)
+  const rows = state.inserts[0][1]
+  expect(rows.map((row) => row.media[0].path)).toEqual(['u/1.jpg', 'u/1.jpg', 'u/1.jpg'])
+  expect(new Set(rows.map((row) => row.revision)).size).toBe(3)
+})
+it('saves nothing when one account cannot take the post', async () => {
+  await expect(create({ caption: 'x'.repeat(501) })).rejects.toThrow(/Threads/)
+  await expect(create({ accountIds: ['ig', 'someone-else'] })).rejects.toThrow(/account not found/)
+  await expect(create({ accountIds: [] })).rejects.toThrow(/at least one/)
+  expect(state.inserts).toEqual([])
+})
+it('still accepts a single account from an older page', async () => {
+  expect(await create({ accountIds: undefined, accountId: 'ig' })).toMatchObject({ accountId: 'ig' })
+})
