@@ -36,7 +36,10 @@ async function handleComment(igUserId, value, modes) {
 
 // The Page feed reports posts, likes and shares too; only new comments matter.
 async function handlePageComment(pageId, value, modes) {
-  if (value?.item != 'comment' || value.verb != 'add' || !value.comment_id || !value.message) return 'ignored'
+  if (value?.item != 'comment' || value.verb != 'add' || !value.comment_id || !value.message) {
+    // The shape only, never the content, so a missed comment can be explained.
+    return `ignored ${value?.item}/${value?.verb} [${Object.keys(value || {}).sort().join(',')}]`.slice(0, 200)
+  }
   if (!modes.has('unified_login')) return 'mode mismatch'
   const account = check(await db().from('accounts').select('*').eq('platform', 'facebook').eq('platform_user_id', String(pageId)).maybeSingle())
   if (!account) return 'unknown account'
