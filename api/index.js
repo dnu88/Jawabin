@@ -8,6 +8,7 @@ import { listComments, replyComment, updateComment } from '../server/routes/comm
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
 import { listContacts, listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
+import { openLink } from '../server/links.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
 import { siteVerification } from '../server/routes/siteverify.js'
 import { deleteProfile, getProfile, putNotification } from '../server/routes/profile.js'
@@ -68,6 +69,8 @@ async function handle(request) {
   if (path == 'health') return json({ ok: true })
   // Search Console ownership check: answered from the token in the URL itself.
   if (path == 'siteverify' && method == 'GET') return siteVerification(url.searchParams.get('file'))
+  // Short links inside automatic DMs (server/links.js).
+  if (path.startsWith('l/') && method == 'GET') return openLink(request, path.slice(2))
   if (path == 'webhook/meta') return method == 'GET' ? verifyWebhook(url) : receiveWebhook(request)
   // Vercel cron: verifies and repairs the webhook subscription on every account
   // without anyone opening the app. Vercel sends `authorization: Bearer $CRON_SECRET`.

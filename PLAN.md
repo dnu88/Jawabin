@@ -359,7 +359,8 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Tahap 2 — **terbukti di Instagram nyata 2026-12-26** (`@dapur.motion`): aturan satu postingan, jeda 10 detik, DM bertombol, lalu link setelah
   tombol diketuk; daftar postingan terbaca dengan token asli (migrasi 0012, penjadwal `supabase/scheduler.sql`). Belum terbukti: tombol link
   langsung tanpa ketukan dan caption postingan sebagai konteks AI.
-  Belum dibuat dari Repliz: wajib follow, hitung klik, pengingat, minta email/nomor HP, carousel.
+- Tahap 2b — **selesai di kode** (migrasi 0013): hitung klik (`server/links.js`) dan wajib follow (`receivePostback` di `server/chat.js`).
+  Status follow belum terbukti dengan akun nyata. Belum dibuat dari Repliz: pengingat, minta email/nomor HP, carousel DM.
 - Tahap 3: jadwal posting (butuh izin publikasi konten Meta, App Review tambahan, dan penyimpanan media), operator, broadcast.
 - Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
 

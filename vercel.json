@@ -16,6 +16,10 @@
       "destination": "/api/index?__path=$1"
     },
     {
+      "source": "/l/:id",
+      "destination": "/api/index?__path=l/:id"
+    },
+    {
       "source": "/:file(google[a-zA-Z0-9]+\\.html)",
       "destination": "/api/index?__path=siteverify&file=:file"
     },

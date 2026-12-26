@@ -4,6 +4,7 @@ import { hideComment, mediaCaption, replyToComment, sendPrivateReply } from './i
 import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
+import { trackedUrl } from './links.js'
 
 const SYSTEM = [
   'You reply to comments on a business social media account.',
@@ -36,9 +37,9 @@ export function matchRule(rules, comment, channel = 'comment') {
 
 // The DM that goes with a comment: plain text, a link button, or a button the
 // person taps to receive the link (see receivePostback in server/chat.js).
-function dmButton(rule) {
+async function dmButton(account, rule, comment) {
   if (rule.button_text) return { type: 'postback', title: rule.button_text, payload: `rule:${rule.id}` }
-  if (rule.link_url) return { type: 'web_url', title: rule.link_title, url: rule.link_url }
+  if (rule.link_url) return { type: 'web_url', title: rule.link_title, url: await trackedUrl(account, rule, comment.from_id) }
 }
 
 // The caption only helps the AI; a failed lookup must not cost the answer.
@@ -98,7 +99,7 @@ export async function runCommentRule(account, comment, rule) {
   if (rule.dm_reply) {
     await run('dm', 'DM: ', async () => {
       const message = renderTemplate(rule.dm_reply, context)
-      await sendPrivateReply(account, comment.platform_comment_id, message, dmButton(rule))
+      await sendPrivateReply(account, comment.platform_comment_id, message, await dmButton(account, rule, comment))
       Object.assign(update, { status: 'resolved', dm_text: message, replied_by: update.replied_by || 'rule' })
       return message
     })

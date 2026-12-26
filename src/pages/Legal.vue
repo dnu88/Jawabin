@@ -36,7 +36,7 @@ const sections = computed(() =>
     ? [
         {
           title: 'Data yang kami kumpulkan',
-          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut, termasuk nama pengguna Instagram pengirimnya.',
+          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut, termasuk nama pengguna Instagram pengirimnya. Jika aturan balasan Anda mengirim link, kami mencatat apakah penerima membukanya. Jika aturan itu meminta follow, kami menanyakan status follow penerima ke Meta saat itu juga dan tidak menyimpan jawabannya.',
         },
         {
           title: 'Cara kami memakai data',

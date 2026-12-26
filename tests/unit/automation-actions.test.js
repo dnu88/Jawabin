@@ -17,6 +17,7 @@ vi.mock('../../server/db.js', () => ({
     },
   }),
 }))
+vi.mock('../../server/links.js', () => ({ trackedUrl: async (_account, rule) => rule.link_url }))
 vi.mock('../../server/instagram.js', () => {
   const act = (name) => async (_account, id, text, button) => {
     state.calls.push(button ? [name, id, text, button] : [name, id, text])

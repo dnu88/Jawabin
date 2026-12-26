@@ -384,6 +384,14 @@ export async function sendMessage(account, recipientId, text, button) {
   })
 }
 
+// Whether a person follows the account. Meta only answers after they wrote to us
+// or tapped a button; undefined means Meta did not say.
+export async function followsAccount(account, personId) {
+  const token = await accountToken(account)
+  const profile = await call(`${graph(account)}/${encodeURIComponent(personId)}?fields=is_user_follow_business`, { headers: bearer(token), timeout: 4000 })
+  return typeof profile.is_user_follow_business === 'boolean' ? profile.is_user_follow_business : undefined
+}
+
 // Username of someone who wrote to us. Webhooks carry only the scoped id; Meta
 // answers this lookup only for people who messaged the account first.
 export async function participantUsername(account, participantId) {

@@ -13,6 +13,7 @@ function flowFields(rule = {}) {
   return {
     mediaId: rule.mediaId || '', mediaLabel: rule.mediaLabel || '', delaySeconds: rule.delaySeconds || 0, useCaption: !!rule.useCaption,
     buttonText: rule.buttonText || '', linkText: rule.linkText || '', linkTitle: rule.linkTitle || '', linkUrl: rule.linkUrl || '',
+    requireFollow: !!rule.requireFollow, followText: rule.followText || '',
   }
 }
 const state = reactive({ loading: true, docs: [], accounts: [] })
@@ -61,7 +62,9 @@ async function submit() {
   if (form.channel != 'comment' || !form.accountId) Object.assign(flow, { mediaId: '', mediaLabel: '' })
   if (flow.mediaId) flow.mediaLabel = posts.docs.find((post) => post._id == flow.mediaId)?.caption || flow.mediaLabel
   if (!dmReply || !flow.linkUrl.trim()) Object.assign(flow, { buttonText: '', linkText: '', linkTitle: '', linkUrl: '' })
-  const linked = !flow.linkUrl || (flow.linkTitle.trim() && (!flow.buttonText.trim() || flow.linkText.trim()))
+  if (!flow.linkUrl || !flow.buttonText.trim()) flow.requireFollow = false
+  if (!flow.requireFollow) flow.followText = ''
+  const linked = !flow.linkUrl || (flow.linkTitle.trim() && (!flow.buttonText.trim() || flow.linkText.trim()) && (!flow.requireFollow || flow.followText.trim()))
   form.error = !filled ? t('automation.form.required') : linked ? '' : t('automation.form.linkRequired')
   if (form.error) return
   form.loading = true
@@ -153,6 +156,8 @@ onMounted(load)
           <p class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ rule.publicReply === false ? '' : rule.type == 'ai' ? rule.prompt : rule.reply }}</p>
           <p v-if="rule.dmReply" class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ t('automation.sendsDm', { text: rule.dmReply }) }}</p>
           <p v-if="rule.linkUrl" class="text-xs text-base-content/60 wrap-anywhere">{{ rule.buttonText ? `[${rule.buttonText}] → ` : '' }}[{{ rule.linkTitle }}] {{ rule.linkUrl }}</p>
+          <p v-if="rule.requireFollow" class="text-xs text-base-content/60">{{ t('automation.followFirst') }}</p>
+          <p v-if="rule.linksSent" class="text-xs font-medium">{{ t('automation.opened', { opened: rule.linksOpened, sent: rule.linksSent }) }}</p>
           <p v-if="rule.mediaId" class="text-xs text-base-content/60 line-clamp-1 wrap-anywhere">{{ t('automation.onPost', { post: rule.mediaLabel || rule.mediaId }) }}</p>
           <p v-if="rule.hideComment" class="text-xs text-base-content/60">{{ t('automation.hides') }}</p>
         </div>
@@ -281,6 +286,17 @@ onMounted(load)
           <label for="rule-link-text" class="text-xs text-base-content/70">{{ t('automation.form.linkText') }}</label>
           <textarea id="rule-link-text" v-model="form.linkText" rows="2" maxlength="640" class="w-full textarea" />
         </div>
+        <template v-if="form.buttonText.trim()">
+          <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
+            {{ t('automation.form.follow') }}
+            <input id="rule-follow" v-model="form.requireFollow" type="checkbox" class="toggle toggle-sm" />
+          </label>
+          <div v-if="form.requireFollow" class="flex flex-col gap-1">
+            <label for="rule-follow-text" class="text-xs text-base-content/70">{{ t('automation.form.followText') }}</label>
+            <textarea id="rule-follow-text" v-model="form.followText" rows="2" maxlength="640" class="w-full textarea" />
+            <p class="text-xs text-base-content/60">{{ t('automation.form.followHint') }}</p>
+          </div>
+        </template>
         </template>
       </div>
       <label v-if="onComments && form.type == 'keyword'" class="flex items-center justify-between gap-3 text-sm cursor-pointer">

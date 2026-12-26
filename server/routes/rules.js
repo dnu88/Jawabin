@@ -9,6 +9,7 @@ const ruleDoc = (row) => ({
   dmReply: row.dm_reply || '', hideComment: !!row.hide_comment, oncePerDay: !!row.once_per_day,
   mediaId: row.media_id || '', mediaLabel: row.media_label || '', delaySeconds: row.delay_seconds || 0, useCaption: !!row.use_caption,
   buttonText: row.button_text || '', linkText: row.link_text || '', linkTitle: row.link_title || '', linkUrl: row.link_url || '',
+  requireFollow: !!row.require_follow, followText: row.follow_text || '',
 })
 
 const CHANNELS = ['comment', 'chat', 'both', 'story']
@@ -44,6 +45,7 @@ async function clean(user, body) {
     media_id: channel == 'comment' ? String(body.mediaId || '') : '',
     media_label: '',
     button_text: '', link_text: '', link_title: '', link_url: '',
+    require_follow: false, follow_text: '',
   }
   if (values.media_id) {
     if (!/^\d+$/.test(values.media_id) || !values.account_id) throw new HttpError(400, 'choose the account of the post')
@@ -54,10 +56,16 @@ async function clean(user, body) {
     values.link_title = String(body.linkTitle || '').trim()
     values.button_text = String(body.buttonText || '').trim()
     values.link_text = values.button_text ? String(body.linkText || '').trim() : ''
+    if (body.requireFollow === true) {
+      // Meta reveals the follow status only after a tap, so the button is part of the deal.
+      values.require_follow = true
+      values.follow_text = String(body.followText || '').trim()
+      if (!values.button_text || !values.follow_text) throw new HttpError(400, 'asking for a follow needs the tap button and a message')
+    }
     if (!secure(values.link_url) || values.link_url.length > 1000) throw new HttpError(400, 'the link must start with https://')
     if (!values.link_title || (values.button_text && !values.link_text)) throw new HttpError(400, 'fill in the button and the message with the link')
     if ([values.link_title, values.button_text].some((text) => text.length > BUTTON_TITLE)) throw new HttpError(400, 'button text is too long (20 characters max)')
-    if ([values.dm_reply, values.link_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
+    if ([values.dm_reply, values.link_text, values.follow_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
   }
   if (!values.name) throw new HttpError(400, 'name is required')
   if (type == 'keyword' && !values.keywords.length) throw new HttpError(400, 'keywords are required')
@@ -75,7 +83,12 @@ async function clean(user, body) {
 }
 
 export async function listRules(user) {
-  return json(check(await db().from('rules').select('*').eq('user_id', user.id).order('created_at')).map(ruleDoc))
+  const rows = check(await db().from('rules').select('*').eq('user_id', user.id).order('created_at'))
+  const stats = check(await db().from('rule_link_stats').select('*').eq('user_id', user.id)) || []
+  return json(rows.map((row) => {
+    const links = stats.find((item) => item.rule_id == row.id)
+    return { ...ruleDoc(row), linksSent: links?.sent || 0, linksOpened: links?.opened || 0 }
+  }))
 }
 
 export async function createRule(user, body) {

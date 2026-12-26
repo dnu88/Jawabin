@@ -118,7 +118,8 @@ vi.mock('@supabase/supabase-js', () => {
 })
 
 vi.mock('../../server/ai.js', () => ({ generate: vi.fn(), loadSettings: vi.fn(), logUsage: vi.fn() }))
-vi.mock('../../server/instagram.js', () => ({ sendMessage: vi.fn(), participantUsername: vi.fn() }))
+const followsAccount = vi.hoisted(() => vi.fn())
+vi.mock('../../server/instagram.js', () => ({ followsAccount: (...args) => followsAccount(...args), sendMessage: vi.fn(), participantUsername: vi.fn() }))
 
 const { participantUsername, sendMessage } = await import('../../server/instagram.js')
 const { generate, loadSettings, logUsage } = await import('../../server/ai.js')
@@ -429,7 +430,8 @@ describe('receivePostback', () => {
     expect((await receivePostback(account, tap())).replied).toBe(true)
     expect((await receivePostback(account, tap())).duplicate).toBe(true)
     expect(sendMessage).toHaveBeenCalledTimes(1)
-    expect(sendMessage).toHaveBeenCalledWith(account, 'igsid-9', 'Ini link-nya @rina', { type: 'web_url', title: 'Buka', url: 'https://toko.id/a' })
+    expect(sendMessage).toHaveBeenCalledWith(account, 'igsid-9', 'Ini link-nya @rina', { type: 'web_url', title: 'Buka', url: expect.stringMatching(/^https:\/\/sosmio\.my\.id\/l\//) })
+    expect(state.messages.at(-1).text).toContain('https://toko.id/a')
     expect(windowOpen(state.chats[0])).toBe(true)
   })
 
@@ -440,5 +442,29 @@ describe('receivePostback', () => {
     await receivePostback(account, tap({ postback: { mid: 'tap-2', title: 'Kirim', payload: `rule:${id}` } }))
     expect((await receivePostback(account, tap({ postback: { mid: 'tap-3', payload: 'other' } }))).ignored).toBe(true)
     expect(sendMessage).not.toHaveBeenCalled()
+  })
+
+  describe('when the rule asks for a follow', () => {
+    const gated = () => linkRule({ require_follow: true, follow_text: 'Follow dulu ya {name}' })
+    const sentButton = () => sendMessage.mock.calls.at(-1)[3]
+
+    it('asks a non-follower, then sends the link after following and tapping again', async () => {
+      state.rules = [gated()]
+      participantUsername.mockResolvedValue('rina')
+      followsAccount.mockResolvedValueOnce(false).mockResolvedValueOnce(true)
+      await receivePostback(account, tap())
+      expect(sendMessage.mock.calls.at(-1)[2]).toBe('Follow dulu ya @rina')
+      expect(sentButton()).toEqual({ type: 'postback', title: 'Kirim', payload: `rule:${id}` })
+      await receivePostback(account, tap({ postback: { mid: 'tap-again', title: 'Kirim', payload: `rule:${id}` } }))
+      expect(sentButton()).toMatchObject({ type: 'web_url' })
+    })
+
+    it.each([['does not say', async () => undefined], ['fails', async () => { throw new Error('down') }]])('still sends the link when Meta %s', async (_name, answer) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      state.rules = [gated()]
+      followsAccount.mockImplementationOnce(answer)
+      await receivePostback(account, tap())
+      expect(sentButton()).toMatchObject({ type: 'web_url' })
+    })
   })
 })

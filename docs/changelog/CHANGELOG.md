@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — hitung klik dan wajib follow
+
+- Link dari aturan dikirim sebagai link pribadi `sosmio.my.id/l/...`; kartu aturan menampilkan berapa link yang dibuka. Pratinjau otomatis
+  tidak dihitung, dan link tetap jalan walau aturannya dihapus. Kalau pencatatan gagal, link asli yang dikirim.
+- Aturan bertombol bisa meminta follow dulu. Hanya jawaban "belum follow" yang jelas dari Meta yang menahan link.
+- Kebijakan privasi menyebut keduanya. Migrasi 0013.
+- Belum terbukti di Instagram nyata: status follow.
+
 ## 2026-12-26 — automasi tahap 2
 
 - DM ke pengomentar bisa membawa tombol link, atau tombol yang harus diketuk dulu sebelum link dikirim.

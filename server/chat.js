@@ -2,7 +2,8 @@ import { HttpError } from './http.js'
 import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
 import { matchRule } from './autoreply.js'
-import { participantUsername, sendMessage } from './instagram.js'
+import { followsAccount, participantUsername, sendMessage } from './instagram.js'
+import { trackedUrl } from './links.js'
 import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
@@ -75,6 +76,17 @@ async function openChat(account, sender, at, text) {
   )
 }
 
+// Only a clear "no" holds the link back. When Meta cannot tell, a follower must
+// not be locked out of what they were promised.
+async function mayReceive(account, personId) {
+  try {
+    return (await followsAccount(account, personId)) !== false
+  } catch (error) {
+    console.warn('follow status unreadable', error.message)
+    return true
+  }
+}
+
 // Someone tapped the button of a rule's first DM: the tap counts as their
 // answer, so the link may be sent now. Same storage rules as receiveMessage.
 export async function receivePostback(account, value) {
@@ -90,9 +102,18 @@ export async function receivePostback(account, value) {
     const rule = check(await db().from('rules').select('*').eq('user_id', account.user_id).eq('id', ruleId).maybeSingle())
     if (!rule?.is_active || !rule.link_url) return { chat, replied: false }
     chat = await nameChat(account, chat)
-    const text = renderTemplate(rule.link_text, { name: chat.participant_username ? `@${chat.participant_username}` : '' })
+    const name = chat.participant_username ? `@${chat.participant_username}` : ''
+    const base = { channel: 'chat', incoming: title, repliedBy: 'rule' }
+    if (rule.require_follow && !(await mayReceive(account, sender))) {
+      // The same button again: after following, one more tap sends the link.
+      const replied = await deliver(account, chat, rule, {
+        ...base, button: { type: 'postback', title: rule.button_text, payload: `rule:${rule.id}` }, compose: async () => renderTemplate(rule.follow_text, { name }),
+      })
+      return { chat, replied, needsFollow: true }
+    }
     const replied = await deliver(account, chat, rule, {
-      channel: 'chat', incoming: title, repliedBy: 'rule', button: { type: 'web_url', title: rule.link_title, url: rule.link_url }, compose: async () => text,
+      ...base, link: rule.link_url, button: { type: 'web_url', title: rule.link_title, url: await trackedUrl(account, rule, sender) },
+      compose: async () => renderTemplate(rule.link_text, { name }),
     })
     return { chat, replied }
   } catch (error) {
@@ -177,14 +198,14 @@ export async function runChatRule(account, chat, rule, message) {
 }
 
 // Sends one automatic DM and records it in the report and the conversation.
-async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, compose }) {
+async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, link, compose }) {
   const entry = { channel, action: 'dm', person_id: chat.participant_id, person_name: chat.participant_username || '', incoming }
   const row = { user_id: account.user_id, chat_id: chat.id, direction: 'out', replied_by: repliedBy }
   let shown = ''
   try {
     const reply = await compose()
     if (!reply) throw new Error('reply is empty')
-    shown = button ? `${reply}\n${button.url}` : reply
+    shown = button ? `${reply}\n${link || `[${button.title}]`}` : reply
     await (button ? sendMessage(account, chat.participant_id, reply, button) : sendMessage(account, chat.participant_id, reply))
   } catch (error) {
     // Keep the failure visible in the thread instead of only in the logs.

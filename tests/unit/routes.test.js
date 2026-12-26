@@ -81,6 +81,7 @@ describe('rules.createRule validation', () => {
     await expect(rules.createRule(user, { ...base, buttonText: 'Kirim' })).rejects.toThrowError(/fill in the button/)
     await expect(rules.createRule(user, { ...base, linkTitle: 'x'.repeat(21) })).rejects.toThrowError(/20 characters/)
     await expect(rules.createRule(user, { ...base, dmReply: 'x'.repeat(641) })).rejects.toThrowError(/640/)
+    await expect(rules.createRule(user, { ...base, requireFollow: true, followText: 'Follow dulu' })).rejects.toThrowError(/needs the tap button/)
     await expect(rules.createRule(user, { ...base, mediaId: '123' })).rejects.toThrowError(/account of the post/)
   })
 
@@ -130,7 +131,7 @@ describe('rules.createRule validation', () => {
     const doc = await (await rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: 'Cek bio' })).json()
     expect(doc).toEqual({
       exactMatch: false, exclude: [], publicReply: true, dmReply: '', hideComment: false, oncePerDay: false,
-      mediaId: '', mediaLabel: '', delaySeconds: 0, useCaption: false, buttonText: '', linkText: '', linkTitle: '', linkUrl: '',
+      mediaId: '', mediaLabel: '', delaySeconds: 0, useCaption: false, buttonText: '', linkText: '', linkTitle: '', linkUrl: '', requireFollow: false, followText: '',
       _id: 'r1',
       accountId: '',
       name: 'Harga',
