@@ -546,7 +546,7 @@ Tanpa ini hanya akun tester yang bisa terhubung. Video demo lama sudah hilang da
 | Ikon aplikasi 1024×1024, kategori, email kontak | Pemilik |
 | Verifikasi bisnis | Pemilik; NIB perorangan (usaha Sosmio, KBLI 58290) menunggu verifikasi petugas OSS (`docs/meta-business-verification.md`) |
 | Deskripsi pemakaian tiap izin | Siap salin: `docs/meta-app-review.md`; hal terbuka ada di bagian 5 |
-| Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Naskah siap: `docs/meta-review-video-script.md`; menunggu akun demo dan rekaman pemilik |
+| Rekaman layar tiap izin (`instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) | Naskah siap: `docs/meta-review-video-script.md`; akun demo `@dapur.motion` terhubung 2026-12-26; menunggu tes nyata di akun itu dan rekaman pemilik |
 | Domain bersih dari peringatan browser | Bersih per 2026-12-23, pernah naik turun (langkah 1); peninjau Meta tidak akan melewati interstitial |
 
 ### 4. Sebelum membuka pendaftaran ke umum

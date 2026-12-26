@@ -105,8 +105,9 @@ post and delays are still unproven on Instagram; prove each before recording it.
    account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
    `@dapur.motion`: accepted as Instagram Tester on 2026-12-26, and the Sosmio demo user exists. It is **not connected**: Meta's
    account picker for the owner's Facebook (Danu Budiarto) lists only `danubudiarto` and `indo.explained`, because this account belongs to
-   the portfolio "Dapur Motion" (`2115357989116474`). On 2026-12-26 the owner's Facebook joined it with basic access plus Content, Messages
-   and Community activity on that account. That is not enough: Meta's login dialog says "You need full control of this business portfolio".
+   the portfolio "Dapur Motion" (`2115357989116474`). Meta's login dialog requires full control of the portfolio, so the
+   owner's Facebook was given it. **Connected to the Sosmio demo user on 2026-12-26**; webhook fields and scopes were read back. This account is
+   also used for selling: new customer DMs will be visible to reviewers. Still open: one real comment and one real DM on it.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
 4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment
