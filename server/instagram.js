@@ -332,6 +332,23 @@ export async function replyToComment(account, commentId, message) {
   })
 }
 
+// Hides a comment from everyone except its author and the account owner.
+export async function hideComment(account, commentId) {
+  const token = await accountToken(account)
+  return call(`${graph(account)}/${encodeURIComponent(commentId)}?hide=true`, { method: 'POST', headers: bearer(token) })
+}
+
+// One private message to someone who commented. Meta allows exactly one, within
+// seven days of the comment; anything further needs the person to answer first.
+export async function sendPrivateReply(account, commentId, text) {
+  const token = await accountToken(account)
+  return call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ recipient: { comment_id: String(commentId) }, message: { text } }),
+  })
+}
+
 // Sends a direct message. recipientId is the Instagram-scoped id of the person
 // who wrote to us; Meta only accepts it inside the 24-hour reply window.
 export async function sendMessage(account, recipientId, text) {

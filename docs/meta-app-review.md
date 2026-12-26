@@ -29,15 +29,16 @@ Requirements below were read from Meta's documentation on 2026-12-24:
 
 > Sosmio uses instagram_manage_comments to show the comments customers leave on the connected account's posts and to publish the
 > owner's replies. On the Comment page the owner reads a new comment, clicks Reply, writes an answer and clicks Send; the reply
-> appears on Instagram under that comment. The owner can also write a rule that replies to comments containing a chosen keyword.
-> Sosmio only handles comments on the connected account's own content. It does not hide or delete comments on Instagram.
+> appears on Instagram under that comment. The owner can also write a rule that replies to comments, or hides comments that contain
+> keywords the owner chose, such as spam. Sosmio only handles comments on the connected account's own content and never deletes them.
 
 ### `instagram_manage_messages`
 
 > Sosmio uses instagram_manage_messages to show direct messages customers send to the connected account and to send the owner's
 > replies. On the Conversation page the owner opens a conversation, reads the message and replies. The owner can also write a keyword
-> rule that answers common questions, and can turn it off at any time. Sosmio only replies to people who messaged the business first,
-> and the reply box is disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
+> rule that answers common questions, and can turn it off at any time. A rule can also send one private reply to a person who
+> commented on the business's post. Sosmio only messages people who commented on or messaged the business first, and the reply box is
+> disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
 
 ### `public_profile`
 
@@ -93,14 +94,17 @@ Do not guess answers about requests from public authorities or formal security c
 | `instagram_manage_comments` | 2026-11-16, delivery 6: comment from another account stored; manual reply visible on Instagram. **Automatic comment reply is not proven**, so the video shows only the manual reply. |
 | `instagram_manage_messages` | 2026-12-23, delivery 22: DM stored, keyword rule replied in about four seconds, and a manual reply was sent, all confirmed by the owner. |
 
-Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider.
+Internal: DMs did not arrive in November and the cause was never established. AI replies have never run against a real provider. DM to a commenter, hiding
+a comment and story-reply rules (released 2026-12-26) have only been tested with a stand-in for Instagram; prove each before recording it.
 
 ## 5. Open before submission
 
 1. **Business verification.** Waiting for the NIB, then Meta. See [`meta-business-verification.md`](meta-business-verification.md).
 2. **Demo account.** Reviewers need a working login. The owner's account holds real customers' DMs, so do not share it. One Instagram
    account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
-   `@dapur.motion`, owned by the owner (stated 2026-12-24); not yet invited as a tester or connected.
+   `@dapur.motion`: accepted as Instagram Tester on 2026-12-26, and the Sosmio demo user exists. It is **not connected**: Meta's
+   account picker for the owner's Facebook (Danu Budiarto) lists only `danubudiarto` and `indo.explained`, because this account belongs to
+   another business portfolio.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
    The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
 4. **Page permissions (unresolved).** Meta's reference lists `pages_show_list` and `pages_read_engagement` as dependencies of the comment

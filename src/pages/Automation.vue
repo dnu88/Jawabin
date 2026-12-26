@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive } from 'vue'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
@@ -9,13 +9,15 @@ import { showToast } from '../toast'
 import { confirm } from '../confirm'
 
 const state = reactive({ loading: true, docs: [], accounts: [] })
-const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true })
+const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, oncePerDay: false })
+const onComments = computed(() => ['comment', 'both'].includes(form.channel))
+const split = (text) => text.split(',').map((word) => word.trim()).filter(Boolean)
 
 const accountName = (id) => {
   const account = state.accounts.find((item) => item._id == id)
   return account ? `@${account.username}` : t('automation.all')
 }
-const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive })
+const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, oncePerDay: rule.oncePerDay })
 
 async function load() {
   state.loading = true
@@ -33,18 +35,24 @@ function openForm(rule = null) {
     open: true, id: rule?._id || '', loading: false, error: '',
     name: rule?.name || '', type: rule?.type || 'keyword', channel: rule?.channel || 'comment', keywords: (rule?.keywords || []).join(', '),
     reply: rule?.reply || '', prompt: rule?.prompt || '', accountId: rule?.accountId || '', isActive: rule?.isActive ?? true,
+    exactMatch: !!rule?.exactMatch, exclude: (rule?.exclude || []).join(', '), publicReply: rule?.publicReply ?? true,
+    dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, oncePerDay: !!rule?.oncePerDay,
   })
 }
 
 async function submit() {
   if (form.loading) return
-  const keywords = form.keywords.split(',').map((word) => word.trim()).filter(Boolean)
-  const filled = form.name.trim() && (form.type == 'keyword' ? keywords.length && form.reply.trim() : form.prompt.trim())
+  const keywords = split(form.keywords)
+  const publicReply = form.channel != 'comment' || form.publicReply
+  const hideComment = onComments.value && form.type == 'keyword' && form.hideComment
+  const dmReply = onComments.value ? form.dmReply.trim() : ''
+  const answer = form.type == 'ai' ? form.prompt.trim() : form.reply.trim()
+  const filled = form.name.trim() && (form.type != 'keyword' || keywords.length) && (publicReply ? answer : dmReply || hideComment)
   form.error = filled ? '' : t('automation.form.required')
   if (form.error) return
   form.loading = true
   try {
-    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive })
+    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, oncePerDay: form.oncePerDay })
     showToast(t('automation.toast.saved'), 'success')
     form.open = false
     load()
@@ -114,7 +122,9 @@ onMounted(load)
           <div v-if="rule.type == 'keyword'" class="flex flex-wrap gap-1">
             <span v-for="word in rule.keywords" :key="word" class="px-1.5 py-px text-[11px] font-mono bg-base-200 rounded-bubble [--bubble-r:0.35rem]">{{ word }}</span>
           </div>
-          <p class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ rule.type == 'keyword' ? rule.reply : rule.prompt }}</p>
+          <p class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ rule.publicReply === false ? '' : rule.type == 'ai' ? rule.prompt : rule.reply }}</p>
+          <p v-if="rule.dmReply" class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ t('automation.sendsDm', { text: rule.dmReply }) }}</p>
+          <p v-if="rule.hideComment" class="text-xs text-base-content/60">{{ t('automation.hides') }}</p>
         </div>
         <div class="shrink-0 flex items-center gap-1">
           <input type="checkbox" class="toggle toggle-sm mr-1" :checked="rule.isActive" :aria-label="t('automation.active')" @change="toggle(rule)" />
@@ -151,6 +161,7 @@ onMounted(load)
           <option value="comment">{{ t('automation.channel.comment') }}</option>
           <option value="chat">{{ t('automation.channel.chat') }}</option>
           <option value="both">{{ t('automation.channel.both') }}</option>
+          <option value="story">{{ t('automation.channel.story') }}</option>
         </select>
         <p class="text-xs text-base-content/60">{{ t('automation.form.channelHint') }}</p>
       </div>
@@ -159,6 +170,7 @@ onMounted(load)
           <label for="rule-type" class="text-xs text-base-content/70">{{ t('automation.form.kind') }}</label>
           <select id="rule-type" v-model="form.type" class="w-full select">
             <option value="keyword">{{ t('automation.type.keyword') }}</option>
+            <option value="text">{{ t('automation.type.text') }}</option>
             <option value="ai">{{ t('automation.type.ai') }}</option>
           </select>
         </div>
@@ -176,16 +188,45 @@ onMounted(load)
           <input id="rule-keywords" v-model="form.keywords" type="text" class="w-full input" placeholder="harga, price, berapa" />
           <p class="text-xs text-base-content/60">{{ t('automation.form.keywordsHint') }}</p>
         </div>
-        <div class="flex flex-col gap-1">
+      <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
+        {{ t('automation.form.exact') }}
+        <input v-model="form.exactMatch" type="checkbox" class="toggle toggle-sm" />
+      </label>
+      </template>
+      <div class="flex flex-col gap-1">
+        <label for="rule-exclude" class="text-xs text-base-content/70">{{ t('automation.form.exclude') }}</label>
+        <input id="rule-exclude" v-model="form.exclude" type="text" class="w-full input" />
+        <p class="text-xs text-base-content/60">{{ t('automation.form.excludeHint') }}</p>
+      </div>
+      <label v-if="form.channel == 'comment'" class="flex items-center justify-between gap-3 text-sm cursor-pointer">
+        {{ t('automation.form.publicReply') }}
+        <input v-model="form.publicReply" type="checkbox" class="toggle toggle-sm" />
+      </label>
+      <template v-if="form.channel != 'comment' || form.publicReply">
+        <div v-if="form.type != 'ai'" class="flex flex-col gap-1">
           <label for="rule-reply" class="text-xs text-base-content/70">{{ t('automation.form.reply') }}</label>
           <textarea id="rule-reply" v-model="form.reply" rows="3" maxlength="1000" class="w-full textarea" />
+          <p class="text-xs text-base-content/60">{{ t('automation.form.templateHint', { name: '{name}', variation: '{Hai|Halo}' }) }}</p>
+        </div>
+        <div v-else class="flex flex-col gap-1">
+          <label for="rule-prompt" class="text-xs text-base-content/70">{{ t('automation.form.prompt') }}</label>
+          <textarea id="rule-prompt" v-model="form.prompt" rows="5" maxlength="4000" class="w-full textarea" />
+          <p class="text-xs text-base-content/60">{{ t('automation.form.promptHint') }}</p>
         </div>
       </template>
-      <div v-else class="flex flex-col gap-1">
-        <label for="rule-prompt" class="text-xs text-base-content/70">{{ t('automation.form.prompt') }}</label>
-        <textarea id="rule-prompt" v-model="form.prompt" rows="5" maxlength="4000" class="w-full textarea" />
-        <p class="text-xs text-base-content/60">{{ t('automation.form.promptHint') }}</p>
+      <div v-if="onComments" class="flex flex-col gap-1">
+        <label for="rule-dm" class="text-xs text-base-content/70">{{ t('automation.form.dm') }}</label>
+        <textarea id="rule-dm" v-model="form.dmReply" rows="2" maxlength="1000" class="w-full textarea" />
+        <p class="text-xs text-base-content/60">{{ t('automation.form.dmHint') }}</p>
       </div>
+      <label v-if="onComments && form.type == 'keyword'" class="flex items-center justify-between gap-3 text-sm cursor-pointer">
+        {{ t('automation.form.hide') }}
+        <input v-model="form.hideComment" type="checkbox" class="toggle toggle-sm" />
+      </label>
+      <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
+        {{ t('automation.form.once') }}
+        <input v-model="form.oncePerDay" type="checkbox" class="toggle toggle-sm" />
+      </label>
       <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.active') }}
         <input v-model="form.isActive" type="checkbox" class="toggle toggle-sm" />

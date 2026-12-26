@@ -626,6 +626,32 @@ export async function getDashboard() {
   }
 }
 
+export async function getReports({ page, limit, status }) {
+  if (authEnabled) return { data: await request('GET', `/reports?page=${page}&limit=${limit}&status=${status || ''}`) }
+  await wait()
+  const docs = db.comments.filter((comment) => ['rule', 'ai'].includes(comment.repliedBy)).map((comment) => ({
+    _id: comment._id, rule: '', channel: 'comment', action: 'reply', person: comment.from, incoming: comment.text, outgoing: comment.replyText,
+    status: 'success', error: '', createdAt: comment.createdAt, account: withAccount(comment).account,
+  }))
+  return paginate(docs.filter((doc) => !status || doc.status == status), page, limit)
+}
+
+export async function getContacts({ page, limit, search }) {
+  if (authEnabled) return { data: await request('GET', `/contacts?page=${page}&limit=${limit}&search=${encodeURIComponent(search || '')}`) }
+  await wait()
+  const people = new Map()
+  const person = (name, accountId, at) => {
+    const doc = people.get(name) || { _id: name, name, comments: 0, chatId: '', lastAt: at, account: db.accounts.find((item) => item._id == accountId)?.username || '' }
+    if (at > doc.lastAt) doc.lastAt = at
+    people.set(name, doc)
+    return doc
+  }
+  for (const comment of db.comments) person(comment.from, comment.accountId, comment.createdAt).comments++
+  for (const chat of db.chats) person(chat.participant, chat.accountId, chat.lastMessageAt).chatId = chat._id
+  const docs = [...people.values()].filter((doc) => doc.name.includes((search || '').trim().toLowerCase())).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1))
+  return paginate(docs, page, limit)
+}
+
 export async function saveRule(id, values) {
   if (authEnabled) return id ? request('PUT', `/rules/${id}`, values) : request('POST', '/rules', values)
   await wait(500)

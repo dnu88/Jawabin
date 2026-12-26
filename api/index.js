@@ -6,6 +6,7 @@ import { getDashboard } from '../server/routes/dashboard.js'
 import { getChat, listChats, sendChatMessage } from '../server/routes/chats.js'
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
+import { listContacts, listReports } from '../server/routes/reports.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
 import { siteVerification } from '../server/routes/siteverify.js'
 import { deleteProfile, getProfile, putNotification } from '../server/routes/profile.js'
@@ -34,6 +35,8 @@ const routes = [
   ['GET', 'chats', listChats],
   ['GET', 'chats/:id', getChat],
   ['POST', 'chats/:id/messages', sendChatMessage, ['chat', 'send_message']],
+  ['GET', 'reports', listReports],
+  ['GET', 'contacts', listContacts],
   ['GET', 'rules', listRules],
   ['POST', 'rules', createRule, ['automation', 'create']],
   ['PUT', 'rules/:id', updateRule, ['automation', 'update']],

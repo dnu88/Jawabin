@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const state = vi.hoisted(() => ({ rules: [], logs: [], recent: [], update: null, calls: [], fail: {} }))
+
+vi.mock('../../server/db.js', () => ({
+  check: ({ data, error }) => { if (error) throw new Error(error.message); return data },
+  db: () => ({
+    from: (table) => {
+      const q = {
+        select: () => q, eq: () => q, gte: () => q,
+        order: async () => ({ data: state.rules }),
+        limit: async () => ({ data: state.recent }),
+        insert: async (row) => { state.logs.push(row); return {} },
+        update: (row) => { state.update = { table, ...row }; return { eq: async () => ({ data: null }) } },
+      }
+      return q
+    },
+  }),
+}))
+vi.mock('../../server/instagram.js', () => {
+  const act = (name) => async (_account, id, text) => {
+    state.calls.push([name, id, text])
+    if (state.fail[name]) throw new Error(state.fail[name])
+  }
+  return { replyToComment: act('reply'), sendPrivateReply: act('dm'), hideComment: act('hide') }
+})
+
+const { autoReply, matchRule } = await import('../../server/autoreply.js')
+const { renderTemplate } = await import('../../server/template.js')
+
+const rule = (over = {}) => ({ id: 'r1', name: 'Harga', type: 'keyword', keywords: ['harga'], exclude: [], reply: 'Cek DM {name}', is_active: true, account_id: null, ...over })
+const account = { id: 'acc-1', user_id: 'user-1' }
+const comment = { id: 'c1', platform_comment_id: '99', text: 'harga?', from_id: '7', from_username: 'rina' }
+
+beforeEach(() => Object.assign(state, { rules: [], logs: [], recent: [], update: null, calls: [], fail: {} }))
+
+describe('renderTemplate', () => {
+  it('fills the name and picks one variation', () => {
+    expect(renderTemplate('{Hai|Halo} {name}!', { name: '@rina' }, () => 0.9)).toBe('Halo @rina!')
+  })
+  it('leaves no gap when the name is unknown and keeps other braces', () => {
+    expect(renderTemplate('Hai {name}, cek {promo}')).toBe('Hai, cek {promo}')
+  })
+})
+
+describe('matching', () => {
+  it('requires the whole comment when exact match is on', () => {
+    const exact = rule({ exact_match: true, keywords: ['Link'] })
+    expect(matchRule([exact], { text: ' LINK ' })?.id).toBe('r1')
+    expect(matchRule([exact], { text: 'minta link' })).toBeUndefined()
+  })
+  it('checks exceptions first and lets the next rule answer', () => {
+    const rules = [rule({ exclude: ['spam'] }), rule({ id: 'all', type: 'text' })]
+    expect(matchRule(rules, { text: 'harga spam' })?.id).toBe('all')
+    expect(matchRule(rules, { text: 'halo' })?.id).toBe('all')
+  })
+  it('keeps story rules away from comments, and "both" rules away from stories', () => {
+    expect(matchRule([rule({ channel: 'story' })], { text: 'harga' })).toBeUndefined()
+    expect(matchRule([rule({ channel: 'both' })], { text: 'harga' }, 'story')).toBeUndefined()
+  })
+})
+
+describe('autoReply actions', () => {
+  it('replies, sends the DM and logs both', async () => {
+    state.rules = [rule({ dm_reply: 'Hai {name}, Rp50.000' })]
+    await autoReply(account, comment)
+    expect(state.calls).toEqual([['reply', '99', 'Cek DM @rina'], ['dm', '99', 'Hai @rina, Rp50.000']])
+    expect(state.update).toMatchObject({ status: 'resolved', dm_text: 'Hai @rina, Rp50.000', error: '' })
+    expect(state.logs.map((row) => [row.action, row.status])).toEqual([['reply', 'success'], ['dm', 'success']])
+  })
+  it('keeps the public reply when Instagram refuses the DM', async () => {
+    state.rules = [rule({ dm_reply: 'x' })]
+    state.fail = { dm: 'refused' }
+    await autoReply(account, comment)
+    expect(state.update).toMatchObject({ status: 'resolved', reply_text: 'Cek DM @rina', error: 'DM: refused' })
+    expect(state.logs[1]).toMatchObject({ action: 'dm', status: 'failed', error: 'refused' })
+  })
+  it('hides without answering', async () => {
+    state.rules = [rule({ public_reply: false, hide_comment: true })]
+    await autoReply(account, comment)
+    expect(state.calls).toEqual([['hide', '99', undefined]])
+    expect(state.update).toMatchObject({ hidden: true, status: 'ignored' })
+  })
+  it('stays quiet when the person was already answered today', async () => {
+    state.rules = [rule({ once_per_day: true })]
+    state.recent = [{ id: 'log' }]
+    await autoReply(account, comment)
+    expect(state.calls).toEqual([])
+    expect(state.update).toBeNull()
+  })
+})

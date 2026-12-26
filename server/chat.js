@@ -3,6 +3,8 @@ import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
 import { matchRule } from './autoreply.js'
 import { participantUsername, sendMessage } from './instagram.js'
+import { answeredToday, logAction } from './automationlog.js'
+import { renderTemplate } from './template.js'
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000
 // Meta: "Message text must be UTF-8 and be a 1000 bytes or less" — bytes, not characters.
@@ -109,7 +111,7 @@ export async function receiveMessage(account, value) {
     // Read-modify-write on purpose: one writer per chat in practice, and a counter
     // is enough for the badge. A wrong count is cosmetic, a lost message is not.
     await bumpChat(chat.id, { unread: (chat.unread || 0) + 1 })
-    const replied = text ? await autoReplyChat(account, chat, { text, mid }) : false
+    const replied = text ? await autoReplyChat(account, chat, { text, mid, story: Boolean(message.reply_to?.story) }) : false
     return { chat: await nameChat(account, chat), replied } // after the reply, so it is never delayed
   } catch (error) {
     console.error('message reply failed', error.message)
@@ -119,9 +121,16 @@ export async function receiveMessage(account, value) {
 
 async function autoReplyChat(account, chat, message) {
   const rules = check(await db().from('rules').select('*').eq('user_id', account.user_id).order('created_at'))
-  const rule = matchRule(rules, { text: message.text, account_id: account.id }, 'chat')
-  if (!rule) return false
-  let reply = rule.reply
+  const target = { text: message.text, account_id: account.id }
+  // A reply to a story is a DM too, so DM rules answer it when no story rule does.
+  const storyRule = message.story ? matchRule(rules, target, 'story') : undefined
+  const rule = storyRule || matchRule(rules, target, 'chat')
+  if (!rule || (await answeredToday(rule, chat.participant_id))) return false
+  // The name costs an extra Graph call, so only look it up first when it is used.
+  if (rule.type != 'ai' && rule.reply.includes('{name}')) chat = await nameChat(account, chat)
+  const name = chat.participant_username ? `@${chat.participant_username}` : ''
+  const entry = { channel: storyRule ? 'story' : 'chat', action: 'dm', person_id: chat.participant_id, person_name: chat.participant_username || '', incoming: message.text }
+  let reply = renderTemplate(rule.reply, { name })
   let repliedBy = rule.type == 'ai' ? 'ai' : 'rule'
   try {
     if (rule.type == 'ai') {
@@ -133,12 +142,14 @@ async function autoReplyChat(account, chat, message) {
     }
     if (!reply) throw new Error('reply is empty')
     await sendMessage(account, chat.participant_id, reply)
+    await logAction(account, rule, { ...entry, outgoing: reply })
     await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'out', text: reply, replied_by: repliedBy })
     await bumpChat(chat.id, { last_message_at: new Date().toISOString(), last_message_text: reply })
     return true
   } catch (error) {
     // Keep the failure visible in the thread instead of only in the logs.
     const reason = String(error.message || error).slice(0, 500)
+    await logAction(account, rule, { ...entry, outgoing: reply || '', error: reason })
     await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'out', text: reply, replied_by: repliedBy, error: reason })
     return false
   }

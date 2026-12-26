@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26 — automasi tahap 1, Laporan, dan Kontak
+
+- Aturan baru bisa: menjawab semua komentar dengan teks yang sama, cocok persis, melewati kata tertentu, mengirim DM ke pengomentar,
+  menyembunyikan komentar, menjawab balasan story, dan membatasi balasan sekali sehari per orang. Teks mendukung `{name}` dan `{Hai|Halo}`.
+- Halaman Laporan mencatat setiap tindakan otomatis; halaman Kontak mengumpulkan orang yang berkomentar atau mengirim pesan.
+- Webhook juga menerima `comment_id`, bentuk yang didokumentasikan Meta untuk Facebook Login for Business.
+- Migrasi 0011 terpasang di Supabase. Aturan lama tidak berubah perilakunya.
+- Belum terbukti di Instagram nyata: DM ke pengomentar, sembunyikan komentar, dan aturan story.
+
 ## 2026-12-24 — naskah video dan formulir App Review
 
 - `docs/meta-review-video-script.md`: tiga video (satu per izin) dengan caption bahasa Inggris.

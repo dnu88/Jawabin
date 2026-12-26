@@ -5,6 +5,7 @@ import { replyToComment } from '../instagram.js'
 const commentDoc = (row) => ({
   _id: row.id, accountId: row.account_id, text: row.text, from: row.from_username, status: row.status,
   replyText: row.reply_text, repliedBy: row.replied_by, error: row.error, createdAt: row.created_at,
+  dmText: row.dm_text || '', hidden: !!row.hidden,
   account: row.accounts ? { username: row.accounts.username, platform: row.accounts.platform } : null,
 })
 

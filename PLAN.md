@@ -93,7 +93,9 @@ vercel.json               Rewrite /api/(.*) → /api/index?__path=$1, sisanya ke
 | Integrasi Akun (Instagram) | `pages/Account.vue` | `GET /accounts`, `DELETE /accounts/:id`, `GET /instagram/authorize`, `GET /instagram/callback` |
 | Komentar | `pages/Comment.vue` | `GET /comments`, `PUT /comments/:id`, `POST /comments/:id/reply` |
 | Percakapan (DM) | `pages/Conversation.vue` | `GET /chats`, `GET /chats/:id`, `POST /chats/:id/messages` |
-| Automasi (aturan balasan) | `pages/Automation.vue` | `GET/POST /rules`, `PUT/DELETE /rules/:id` |
+| Automasi (aturan balasan) | `pages/Automation.vue` | `GET/POST /rules`, `PUT/DELETE /rules/:id`; tindakan di `server/autoreply.js` dan `server/chat.js` |
+| Laporan | `pages/Report.vue` | `GET /reports` (tabel `automation_logs`) |
+| Kontak | `pages/Contact.vue` | `GET /contacts` (view `contacts`) |
 | Notifikasi | `pages/setting/Notification.vue` | `GET /profile`, `PUT /profile/notification` |
 | Hapus akun | `pages/setting/Profile.vue` | `POST /profile/delete` (wajib mengetik email akun) |
 | Log Aktivitas | `pages/setting/Activity.vue` | `GET /activities`; ditulis otomatis oleh `api/index.js` |
@@ -106,7 +108,7 @@ Key TikWM, Redeem, Aplikasi Terhubung. Semuanya di `src/pages/setting/`, datanya
 
 **C. Belum ditulis** (rute jatuh ke `pages/Placeholder.vue`)
 
-Laporan, Kontak, Asisten AI, Konten Live, Konten Terjadwal, Storage, Template Automasi,
+Asisten AI, Konten Live, Konten Terjadwal, Storage, Template Automasi,
 Akun Operator, Riset TikTok/Threads, Affiliate, Upgrade dan pembayaran, platform selain Instagram.
 
 ## Yang sudah dan belum diuji
@@ -348,6 +350,16 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Selesai bila: pembayaran sandbox mengubah paket pengguna dan tercatat di Transaksi.
 
 ### 6. Fitur lanjutan (pilih sesuai kebutuhan)
+
+**Setara Repliz untuk Instagram** (diminta pemilik 2026-12-26):
+
+- Tahap 1 — **selesai di kode, belum terbukti di Instagram nyata**: teks sama untuk semua, cocok persis, kata pengecualian, `{name}` dan
+  variasi, DM ke pengomentar, sembunyikan komentar, balasan story, batas sekali sehari per orang, Laporan, Kontak (migrasi 0011, terpasang).
+  Selesai bila tiap tindakan tercatat "Terkirim" di Laporan dari akun Instagram sungguhan.
+- Tahap 2: DM bertombol lalu link (butuh langganan webhook `messaging_postbacks`), aturan per postingan, jeda sebelum membalas,
+  caption postingan sebagai konteks AI. Jeda butuh antrean; cron Vercel Hobby hanya harian.
+- Tahap 3: jadwal posting (butuh izin publikasi konten Meta, App Review tambahan, dan penyimpanan media), operator, broadcast.
+- Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
 
 Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), Konten Terjadwal + Storage,
 Kontak, Akun Operator, Laporan, Template Automasi, Asisten AI, Riset, Affiliate.

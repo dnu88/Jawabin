@@ -57,8 +57,21 @@ describe('rules.createRule validation', () => {
   })
 
   it('requires keywords and a reply for keyword rules', async () => {
-    await expect(rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: [], reply: 'x' })).rejects.toThrowError(/keywords and reply are required/)
-    await expect(rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: '  ' })).rejects.toThrowError(/keywords and reply are required/)
+    await expect(rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: [], reply: 'x' })).rejects.toThrowError(/keywords are required/)
+    await expect(rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: '  ' })).rejects.toThrowError(/reply is required/)
+  })
+
+  it('needs at least one action, and keywords before it may hide comments', async () => {
+    const base = { name: 'X', type: 'keyword', keywords: ['a'], publicReply: false }
+    await expect(rules.createRule(user, base)).rejects.toThrowError(/at least one action/)
+    await expect(rules.createRule(user, { ...base, type: 'text', hideComment: true })).rejects.toThrowError(/needs a keyword rule/)
+    // Passes validation; the fake database simply has no row to return here.
+    await expect(rules.createRule(user, { ...base, hideComment: true })).rejects.not.toThrowError(/action|keyword rule/)
+  })
+
+  it('never drops the reply of a DM rule and rejects a DM Meta would refuse', async () => {
+    await expect(rules.createRule(user, { name: 'X', type: 'text', channel: 'chat', publicReply: false, dmReply: 'x' })).rejects.toThrowError(/reply is required/)
+    await expect(rules.createRule(user, { name: 'X', type: 'text', reply: 'a', dmReply: '😀'.repeat(251) })).rejects.toThrowError(/too long/)
   })
 
   it('requires instructions for AI rules', async () => {
@@ -106,6 +119,7 @@ describe('rules.createRule validation', () => {
     })
     const doc = await (await rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: 'Cek bio' })).json()
     expect(doc).toEqual({
+      exactMatch: false, exclude: [], publicReply: true, dmReply: '', hideComment: false, oncePerDay: false,
       _id: 'r1',
       accountId: '',
       name: 'Harga',

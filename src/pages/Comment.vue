@@ -109,6 +109,8 @@ watch(() => state.data.page, load)
           <span class="text-[11px] text-base-content/60">{{ t(`comment.by.${doc.repliedBy || 'manual'}`) }}</span>
           <p class="text-sm whitespace-pre-wrap wrap-anywhere">{{ doc.replyText }}</p>
         </div>
+        <p v-if="doc.dmText" class="sm:ml-12 text-xs text-base-content/60 wrap-anywhere">{{ t('comment.dm', { text: doc.dmText }) }}</p>
+        <p v-if="doc.hidden" class="sm:ml-12 text-xs text-base-content/60">{{ t('comment.hidden') }}</p>
         <p v-if="doc.error" class="sm:ml-12 flex items-start gap-1.5 text-xs text-error">
           <Icon icon="mingcute:warning-line" class="shrink-0 mt-px" />
           {{ t('comment.failed', { message: doc.error }) }}

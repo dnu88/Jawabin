@@ -177,3 +177,19 @@ test.describe('demo mode', () => {
     }
   })
 })
+
+test('a rule can answer every comment, send a DM and be edited again', async ({ page }) => {
+  await page.goto('/user/automation')
+  await expect(page.getByText('Tanya harga')).toBeVisible()
+  await page.locator('button.btn-primary').first().click()
+  await page.locator('#rule-name').fill('Kampanye LINK')
+  await page.locator('#rule-type').selectOption('text')
+  await page.locator('#rule-exclude').fill('spam, penipu')
+  await page.locator('#rule-reply').fill('{Hai|Halo} {name}, cek DM ya')
+  await page.locator('#rule-dm').fill('Ini link-nya, {name}')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await expect(page.getByText('DM: Ini link-nya, {name}')).toBeVisible()
+  await page.getByRole('button', { name: 'Ubah', exact: true }).last().click()
+  await expect(page.locator('#rule-exclude')).toHaveValue('spam, penipu')
+  await expect(page.locator('#rule-dm')).toHaveValue('Ini link-nya, {name}')
+})

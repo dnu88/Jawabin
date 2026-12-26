@@ -69,7 +69,7 @@ export const settingItems = [
 ]
 
 // Pages that exist. The rest of the sidebar is a placeholder, shown only in demo mode.
-const builtPages = ['dashboard', 'comment', 'conversation', 'automation', 'account', 'setting']
+const builtPages = ['dashboard', 'report', 'comment', 'conversation', 'contact', 'automation', 'account', 'setting']
 
 export function visibleSidebar(signedIn = false) {
   if (!signedIn) return { groups: sidebarGroups, extras: sidebarExtras }

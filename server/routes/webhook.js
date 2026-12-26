@@ -16,7 +16,9 @@ export function verifyWebhook(url) {
 // delivery so "Meta never called us" and "Meta called us for an account we do
 // not have" stop looking the same from the outside.
 async function handleComment(igUserId, value, modes) {
-  if (!value?.id || !value.text) return 'ignored'
+  // Meta's Facebook Login for Business sample names the id `comment_id`.
+  const commentId = value?.id || value?.comment_id
+  if (!commentId || !value.text) return 'ignored'
   const account = check(await db().from('accounts').select('*').eq('platform', 'instagram').eq('platform_user_id', String(igUserId)).maybeSingle())
   // Skip unknown accounts and the account's own comments (including our replies).
   if (!account) return 'unknown account'
@@ -27,7 +29,7 @@ async function handleComment(igUserId, value, modes) {
     .insert({
       user_id: account.user_id,
       account_id: account.id,
-      platform_comment_id: String(value.id),
+      platform_comment_id: String(commentId),
       media_id: String(value.media?.id || ''),
       text: String(value.text),
       from_id: String(value.from?.id || ''),
