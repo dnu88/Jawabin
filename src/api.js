@@ -567,6 +567,11 @@ export async function removeAccount(id) {
 }
 
 // Returns the Instagram consent URL to send the browser to.
+export async function getThreadsAuthorizeUrl() {
+  if (!authEnabled) throw new Error('Threads needs a signed-in account')
+  return (await request('GET', '/threads/authorize')).url
+}
+
 export async function getInstagramAuthorizeUrl({ publish = false } = {}) {
   if (authEnabled) return (await request('GET', `/instagram/authorize${publish ? '?publish=1' : ''}`)).url
   throw new Error('demo mode: connect Supabase and Instagram first')

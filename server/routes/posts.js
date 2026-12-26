@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { HttpError, json } from '../http.js'
 import { db, check } from '../db.js'
-import { canPublish } from '../instagram.js'
+import { canPublish, isThreads } from '../platform.js'
+import { MAX_TEXT, textLength } from '../threads.js'
 import { firstRun } from '../posts.js'
 import { fileUrls, maxFileBytes, uploadTarget } from '../storage.js'
 
@@ -49,7 +50,6 @@ async function clean(user, body) {
   if (Number.isNaN(publishAt.getTime())) throw new HttpError(400, 'choose a date and time')
   if (!draft && publishAt.getTime() < Date.now() - 5 * 60000) throw new HttpError(400, 'choose a time in the future')
   if (paths.length > (kind == 'story' ? 1 : 10)) throw new HttpError(400, kind == 'story' ? 'a story holds one file' : 'a post holds 10 files at most')
-  if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (new Set(paths).size != paths.length) throw new HttpError(400, 'the same file was added twice')
   if (paths.length) {
     const known = check(await db().from('post_uploads').select('path, size_bytes').eq('user_id', user.id).in('path', paths))
@@ -58,6 +58,11 @@ async function clean(user, body) {
   }
   const account = check(await db().from('accounts').select('*').eq('user_id', user.id).eq('id', body.accountId).maybeSingle())
   if (!account) throw new HttpError(400, 'account not found')
+  if (isThreads(account)) {
+    if (kind == 'story') throw new HttpError(400, 'Threads has no stories')
+    if (textLength(caption) > MAX_TEXT) throw new HttpError(400, 'a Threads post holds 500 characters at most')
+    if (!draft && !paths.length && !caption) throw new HttpError(400, 'write something or add a file')
+  } else if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (!draft && !canPublish(account)) throw new HttpError(400, 'reconnect this account to allow publishing')
   let ruleId = null
   if (kind == 'post' && body.ruleId) {

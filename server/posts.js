@@ -1,6 +1,6 @@
 import { db, check } from './db.js'
 import { deleteFiles, fileUrls } from './storage.js'
-import { commentOnMedia, containerStatus, createContainer, mediaPermalink, publishContainer } from './instagram.js'
+import { commentOnMedia, containerStatus, createContainer, isThreads, mediaPermalink, publishContainer } from './platform.js'
 
 const MINUTE = 60000
 // Work starts early, so a video is already processed when its time comes.
@@ -36,11 +36,13 @@ export async function cleanUploads() {
 async function prepare(post, account) {
   const urls = await fileUrls(post.media.map((item) => item.path), 7200)
   if (post.media.some((item) => !urls[item.path])) throw new Error('a file of this post is missing')
-  const alone = post.media.length == 1
-  const containers = await Promise.all(post.media.map((item) => {
+  const alone = post.media.length <= 1
+  const threads = isThreads(account)
+  const containers = !post.media.length ? [await createContainer(account, { media_type: 'TEXT', text: post.caption })] : await Promise.all(post.media.map((item) => {
     const url = urls[item.path]
     const video = item.type == 'video'
     const source = video ? { video_url: url } : { image_url: url }
+    if (threads) return createContainer(account, { ...source, media_type: video ? 'VIDEO' : 'IMAGE', ...(alone ? { text: post.caption } : { is_carousel_item: true }) })
     if (!alone) return createContainer(account, { ...source, is_carousel_item: true, ...(video && { media_type: 'VIDEO' }) })
     if (post.kind == 'story') return createContainer(account, { ...source, media_type: 'STORIES' })
     return createContainer(account, { ...source, caption: post.caption, ...(video && { media_type: 'REELS', share_to_feed: true }) })
@@ -57,7 +59,7 @@ async function waitForMeta(post, account) {
     return save(post, { next_run_at: at(Date.now() + 20000) })
   }
   if (!post.creation_id) {
-    const creation = await createContainer(account, { media_type: 'CAROUSEL', children: post.containers.join(','), caption: post.caption })
+    const creation = await createContainer(account, { media_type: 'CAROUSEL', children: post.containers.join(','), [isThreads(account) ? 'text' : 'caption']: post.caption })
     return save(post, { creation_id: creation, next_run_at: at(Date.now() + 5000) })
   }
   return save(post, { status: 'ready', next_run_at: at(Math.max(Date.now(), new Date(post.publish_at).getTime())) })

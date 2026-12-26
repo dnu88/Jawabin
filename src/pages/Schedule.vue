@@ -16,10 +16,11 @@ const form = reactive({ open: false, id: '', loading: false, uploading: 0, progr
 
 const allowed = (account) => !authEnabled || account?.canPublish
 const selected = computed(() => state.accounts.find((account) => account._id == form.accountId))
+const isThreads = computed(() => selected.value?.platform == 'threads')
 const commentRules = computed(() => state.rules.filter((rule) => (rule.channel || 'comment') == 'comment'))
 const hashtags = computed(() => (form.caption.match(/#[\p{L}\p{N}_]+/gu) || []).length)
 // Instagram's feed takes 4:5 to 1.91:1; other shapes are refused only at publishing time.
-const oddShape = computed(() => form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
+const oddShape = computed(() => !isThreads.value && form.kind == 'post' && form.media.some((item) => item.ratio && (item.ratio < 0.79 || item.ratio > 1.92)))
 const username = (id) => state.accounts.find((account) => account._id == id)?.username || ''
 
 const days = computed(() => {
@@ -99,7 +100,10 @@ async function submit(draft = false) {
   form.error = !form.accountId ? t('schedule.form.needAccount')
     : Number.isNaN(when.getTime()) ? t('schedule.form.needTime')
     : draft ? ''
-    : !form.media.length ? t('schedule.form.needFile')
+    : isThreads.value && form.kind == 'story' ? t('threads.noStory')
+    : isThreads.value && form.caption.trim().length > 500 ? t('threads.tooLong')
+    : isThreads.value && !form.media.length && !form.caption.trim() ? t('threads.empty')
+    : !isThreads.value && !form.media.length ? t('schedule.form.needFile')
     : when < Date.now() ? t('schedule.form.past')
     : form.kind == 'story' && form.media.length > 1 ? t('schedule.form.oneFile')
     : form.kind == 'story' && form.media.some((item) => item.size > MAX_STORY_BYTES) ? t('schedule.form.storySize')
@@ -165,7 +169,7 @@ onMounted(load)
     </template>
 
     <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div v-if="!state.loading && state.accounts.length && !state.accounts.some(allowed)" class="px-5 py-3 flex flex-wrap items-center gap-3 text-sm border-b border-base-200" role="status">
+      <div v-if="!state.loading && state.accounts.some((account) => !allowed(account))" class="px-5 py-3 flex flex-wrap items-center gap-3 text-sm border-b border-base-200" role="status">
         <span class="flex-1 min-w-52">{{ t('schedule.permission') }}</span>
         <button class="btn btn-sm" :disabled="state.connecting" @click="allowPublishing">{{ t('schedule.allow') }}</button>
       </div>
@@ -188,11 +192,11 @@ onMounted(load)
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
               <span class="text-sm font-medium text-base-content">{{ formatTime(post.publishAt) }}</span>
               <span class="px-1.5 py-px text-[11px] font-medium rounded-bubble [--bubble-r:0.35rem]" :class="post.status == 'failed' ? 'bg-error/15 text-error' : 'bg-base-200'">{{ t(`schedule.status.${post.status}`) }}</span>
-              <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}</span>
+              <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}{{ state.accounts.find((account) => account._id == post.accountId)?.platform == 'threads' ? ' · Threads' : '' }}</span>
             </div>
             <p class="text-sm line-clamp-2 whitespace-pre-line wrap-anywhere">{{ post.caption || t('schedule.noCaption') }}</p>
             <p v-if="post.error" class="text-xs text-error wrap-anywhere">{{ post.error }}</p>
-            <a v-if="post.permalink" :href="post.permalink" target="_blank" rel="noopener" class="link text-xs">{{ t('schedule.view') }}</a>
+            <a v-if="post.permalink" :href="post.permalink" target="_blank" rel="noopener" class="link text-xs">{{ t('threads.view') }}</a>
           </div>
           <div class="shrink-0 flex items-center gap-1">
             <button v-if="EDITABLE.includes(post.status)" class="btn btn-sm btn-square btn-ghost" :aria-label="t('schedule.edit')" :title="t('schedule.edit')" @click="openForm(post)"><Icon icon="mingcute:edit-2-line" /></button>
@@ -222,10 +226,11 @@ onMounted(load)
         <div class="min-w-0 flex flex-col gap-1">
           <label for="post-account" class="text-xs text-base-content/70">{{ t('schedule.form.account') }}</label>
           <select id="post-account" v-model="form.accountId" class="w-full select">
-            <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}</option>
+            <option v-for="account in state.accounts" :key="account._id" :value="account._id">@{{ account.username }}{{ account.platform == 'threads' ? ' · Threads' : '' }}</option>
           </select>
         </div>
       </div>
+      <p v-if="isThreads" class="text-xs text-base-content/60">{{ t('threads.hint') }}</p>
       <p v-if="selected && !allowed(selected)" class="text-xs text-warning">{{ t('schedule.form.draftOnly') }}</p>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-base-content/70">{{ t('schedule.form.files') }}</span>

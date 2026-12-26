@@ -1,6 +1,6 @@
 import { HttpError, json, pageParams, paged } from '../http.js'
 import { db, check } from '../db.js'
-import { replyToComment } from '../instagram.js'
+import { replyToComment } from '../platform.js'
 
 const commentDoc = (row) => ({
   _id: row.id, accountId: row.account_id, text: row.text, from: row.from_username, status: row.status,

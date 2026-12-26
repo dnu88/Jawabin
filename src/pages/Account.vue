@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import { t, formatRelative, formatDate, formatDay } from '../i18n'
-import { getAccounts, getAccountsHealth, removeAccount, getInstagramAuthorizeUrl } from '../api'
+import { getAccounts, getAccountsHealth, removeAccount, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl } from '../api'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 import { tokenExpiry } from '../tokenexpiry'
@@ -36,10 +36,10 @@ async function loadHealth(force = false) {
   state.checking = false
 }
 
-async function connect() {
+async function connect(platform = 'instagram') {
   state.connecting = true
   try {
-    window.location.href = await getInstagramAuthorizeUrl()
+    window.location.href = await (platform == 'threads' ? getThreadsAuthorizeUrl() : getInstagramAuthorizeUrl())
   } catch (error) {
     showToast(error.message, 'error')
     state.connecting = false
@@ -75,7 +75,11 @@ onMounted(() => {
 <template>
   <Page :title="t('account.title')" :description="t('account.hint')" back="">
     <template #action>
-      <button class="btn btn-primary btn-sm" :disabled="state.connecting" @click="connect">
+      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('threads.connect')" @click="connect('threads')">
+        <Icon icon="mingcute:threads-line" />
+        <span class="sm:inline hidden">{{ t('threads.connect') }}</span>
+      </button>
+      <button class="btn btn-primary btn-sm" :disabled="state.connecting" :aria-label="t('account.connect')" @click="connect()">
         <span v-if="state.connecting" class="loading loading-xs" />
         <Icon v-else icon="mingcute:instagram-line" />
         <span class="sm:inline hidden">{{ t('account.connect') }}</span>
@@ -95,7 +99,7 @@ onMounted(() => {
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <div class="flex items-center gap-1.5 text-sm font-medium">
-            <Icon icon="mingcute:instagram-line" class="shrink-0" />
+            <Icon :icon="`mingcute:${doc.platform == 'threads' ? 'threads' : 'instagram'}-line`" class="shrink-0" />
             <span class="line-clamp-1 break-all">@{{ doc.username }}</span>
           </div>
           <div class="text-xs text-base-content/60 line-clamp-1">
@@ -107,13 +111,14 @@ onMounted(() => {
           </div>
           <div v-else-if="doc.expiry" role="alert" class="text-xs" :class="doc.expiry.level == 'expired' ? 'text-error' : 'text-warning'">
             {{ t(`account.token.${doc.expiry.level}`, { date: formatDay(doc.tokenExpiresAt), days: doc.expiry.days }, doc.expiry.days) }}
-            <button class="link font-medium" :disabled="state.connecting" @click="connect">{{ t('account.token.reconnect') }}</button>
+            <button class="link font-medium" :disabled="state.connecting" @click="connect(doc.platform)">{{ t('account.token.reconnect') }}</button>
             <span class="block text-base-content/60">{{ t('account.token.keep') }}</span>
           </div>
           <div v-if="state.health[doc._id] && doc.expiry?.level != 'expired'" class="text-xs line-clamp-2">
             <span v-if="state.health[doc._id].error" class="text-error">
               {{ t('account.webhook.failed', { message: state.health[doc._id].error }) }}
             </span>
+            <span v-else-if="doc.platform == 'threads'" class="text-success">{{ t('threads.checked') }}</span>
             <span v-else-if="state.health[doc._id].subscribed" class="text-success">
               {{ t(`account.webhook.${state.health[doc._id].action == 'resubscribed' ? 'repaired' : 'ok'}`, { fields: (state.health[doc._id].fields || []).join(', ') }) }}
             </span>

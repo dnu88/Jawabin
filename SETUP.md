@@ -182,6 +182,12 @@ Paket gratis Supabase berhenti di 50 MB per file, jadi file postingan memakai R2
 hanya `PUT` dari `https://sosmio.my.id`, dan kunci "Sosmio posts" yang cuma berlaku untuk bucket itu. Empat variabel Vercel (Production):
 `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Tanpa semuanya, kode kembali ke bucket Supabase dan batas 50 MB.
 
+## Threads
+
+Threads memakai app ID dan secret sendiri (Use cases → Access the Threads API → Settings). Isi `THREADS_APP_ID` dan `THREADS_APP_SECRET` di
+Vercel, daftarkan `https://sosmio.my.id/api/threads/callback` sebagai Redirect Callback URL, lalu jalankan ulang `supabase/scheduler.sql`.
+Sebelum App Review hanya Threads Tester yang bisa terhubung, dan profilnya harus publik.
+
 ## Tombol DM
 
 Ketukan tombol datang lewat field webhook `messaging_postbacks`. Field itu harus aktif di dashboard Meta (tingkat app) dan di tiap akun;

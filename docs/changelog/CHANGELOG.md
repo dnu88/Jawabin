@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 — Threads (belum terbukti di akun nyata)
+
+- Akun Threads bisa dihubungkan, dijadwalkan (teks, gambar, video, carousel), dan dibalas otomatis atau manual.
+- Balasan baru diambil tiap 2 menit dari 10 postingan terakhir, karena Meta baru mengirim webhook Threads setelah App Review. Balasan dari
+  sebelum akun terhubung tidak pernah dijawab.
+- Threads tidak punya DM, jadi aturan yang mengirim DM dilewati di sana.
+- `server/platform.js` memilih konektor per akun. Migrasi 0016.
+- App Meta mendapat use case Threads, Messenger, dan Pages. Izin `pages_read_engagement` ikut tercantum di use case Instagram; konfigurasi
+  login Instagram tidak berubah.
+
 ## 2026-12-26 — semua halaman bisa dibuka dari HP
 
 - Konten Terjadwal, Laporan, dan Kontak sebelumnya tidak punya tautan di layar HP. Tab kelima sekarang **Lainnya** dan memuat semua halaman

@@ -1,5 +1,6 @@
 import { HttpError } from './http.js'
 import { db } from './db.js'
+import { accountToken as threadsToken } from './threads.js'
 import { TAP_FIELD, accountProfile, applySubscription, subscriptionState, tokenInfo } from './instagram.js'
 
 // Verifies that Meta is allowed to deliver comments and messages for this
@@ -94,6 +95,12 @@ export async function checkAccounts(accounts, { force = false } = {}) {
   }
   const results = []
   for (const account of accounts) {
+    if (account.platform === 'threads') {
+      // No webhook to verify here; asking for the token also renews it in time.
+      const error = await threadsToken(account).then(() => null, (failure) => failure.message)
+      results.push({ accountId: account.id, username: account.username, subscribed: !error, fields: ['replies'], action: error ? 'failed' : 'checked', error })
+      continue
+    }
     const row = cached.get(account.id)
     if (row) {
       results.push({ accountId: account.id, username: account.username, subscribed: row.subscribed, fields: row.fields || [], action: row.action, error: row.error, cached: true, checkedAt: row.checked_at })

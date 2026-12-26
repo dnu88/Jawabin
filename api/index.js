@@ -9,6 +9,8 @@ import { createRule, deleteRule, listRules, updateRule } from '../server/routes/
 import { listContacts, listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
+import { pollThreads } from '../server/threadspoll.js'
+import { threadsAuthorize, threadsCallback } from '../server/routes/threads.js'
 import { cleanUploads } from '../server/posts.js'
 import { createPost, createUpload, deletePost, listPosts, updatePost } from '../server/routes/posts.js'
 import { receiveWebhook, verifyWebhook } from '../server/routes/webhook.js'
@@ -35,6 +37,7 @@ const routes = [
   ['GET', 'accounts/:id/posts', accountPosts],
   ['DELETE', 'accounts/:id', deleteAccount, ['account', 'delete']],
   ['GET', 'instagram/authorize', instagramAuthorize],
+  ['GET', 'threads/authorize', threadsAuthorize],
   ['GET', 'comments', listComments],
   ['PUT', 'comments/:id', updateComment, ['comment', 'update_status']],
   ['POST', 'comments/:id/reply', replyComment, ['comment', 'reply']],
@@ -88,14 +91,18 @@ async function handle(request) {
     return allAccountsHealth()
   }
   // Database scheduler (supabase/scheduler.sql): sends the delayed answers that are due.
-  if (path == 'cron/jobs' && method == 'POST') {
+  if (['cron/jobs', 'cron/threads'].includes(path) && method == 'POST') {
     const secret = process.env.JOB_RUNNER_SECRET
     if (!secret || !safeEqual(request.headers.get('authorization') || '', `Bearer ${secret}`)) throw new HttpError(401, 'unauthorized')
-    return runDueJobs()
+    return path == 'cron/threads' ? pollThreads() : runDueJobs()
   }
   if (path == 'instagram/callback' && method == 'GET') {
     await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
     return instagramCallback(url)
+  }
+  if (path == 'threads/callback' && method == 'GET') {
+    await rateLimit(`ip:${clientIp(request)}:callback`, CALLBACK_LIMIT)
+    return threadsCallback(url)
   }
 
   for (const [routeMethod, pattern, handler, activity] of routes) {

@@ -135,6 +135,14 @@ describe('account health', () => {
     vi.unstubAllEnvs()
   })
 
+  it('keeps the Threads poll and login behind their own checks', async () => {
+    vi.stubEnv('JOB_RUNNER_SECRET', 'job-secret')
+    expect((await call('POST', '/api/cron/threads', { token: 'wrong' })).status).toBe(401)
+    vi.unstubAllEnvs()
+    const back = await call('GET', '/api/threads/callback?code=x&state=forged', { token: null })
+    expect(back.headers.get('location')).toMatch(/\/user\/account\?error=/)
+  })
+
   it('keeps the cron endpoint closed when no secret is configured', async () => {
     vi.stubEnv('CRON_SECRET', '')
     const response = await call('GET', '/api/cron/accounts', { token: 'anything' })

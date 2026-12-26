@@ -1,6 +1,7 @@
 import { db, check } from './db.js'
 import { generate, loadSettings, logUsage } from './ai.js'
-import { hideComment, mediaCaption, replyToComment, sendPrivateReply } from './instagram.js'
+import { sendPrivateReply } from './instagram.js'
+import { hideComment, isThreads, mediaCaption, replyToComment } from './platform.js'
 import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
@@ -52,7 +53,8 @@ async function captionContext(account, rule, comment) {
 // Finds the rule for a stored comment and answers now, or later when it has a delay.
 export async function autoReply(account, comment) {
   const rules = check(await db().from('rules').select('*').eq('user_id', account.user_id).order('created_at'))
-  const rule = matchRule(rules, comment)
+  // Threads has no direct messages, so a rule that promises one must not answer there.
+  const rule = matchRule(isThreads(account) ? rules.filter((item) => !item.dm_reply) : rules, comment)
   if (!rule) return
   if (rule.delay_seconds) return enqueue(account, rule, { comment_id: comment.id, incoming: comment.text })
   await runCommentRule(account, comment, rule)

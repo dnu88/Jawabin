@@ -69,6 +69,10 @@ const messages = {
         bad: { video: 'Use an MP4 or MOV video', size: 'The video is larger than 300 MB', image: 'This image cannot be read. Try JPEG or PNG.' },
       },
     },
+    threads: {
+      connect: 'Connect Threads', checked: 'New replies are checked every few minutes', demo: 'Threads needs a signed-in account', view: 'View post',
+      hint: 'Threads: up to 500 characters, files are optional, no stories.', noStory: 'Threads has no stories', tooLong: 'A Threads post holds 500 characters at most', empty: 'Write something or add a file',
+    },
     report: {
       title: 'Report', hint: 'Every action your rules took', empty: 'No automated actions yet', rule: 'Rule: {name}',
       filter: { all: 'All', success: 'Sent', failed: 'Failed' }, action: { reply: 'Comment reply', dm: 'Direct message', hide: 'Comment hidden' },
@@ -209,6 +213,10 @@ const messages = {
         oneFile: 'Story hanya berisi satu file', storySize: 'Video story maksimal 100 MB', tenFiles: 'Postingan maksimal berisi 10 file', hashtags: 'Hashtag maksimal 30',
         bad: { video: 'Pakai video MP4 atau MOV', size: 'Videonya lebih dari 300 MB', image: 'Gambar ini tidak bisa dibaca. Coba JPEG atau PNG.' },
       },
+    },
+    threads: {
+      connect: 'Hubungkan Threads', checked: 'Balasan baru dicek tiap beberapa menit', demo: 'Threads butuh akun yang sudah masuk', view: 'Lihat postingan',
+      hint: 'Threads: maksimal 500 karakter, file opsional, tanpa story.', noStory: 'Threads tidak punya story', tooLong: 'Postingan Threads maksimal 500 karakter', empty: 'Tulis sesuatu atau tambahkan file',
     },
     report: {
       title: 'Laporan', hint: 'Semua tindakan yang dilakukan aturanmu', empty: 'Belum ada tindakan otomatis', rule: 'Aturan: {name}',

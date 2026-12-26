@@ -365,7 +365,11 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Tahap 3 — **jadwal posting selesai di kode, belum terbukti** (migrasi 0014, `server/posts.js`, `pages/Schedule.vue`). Butuh izin
   `instagram_content_publish` lewat konfigurasi login kedua; untuk umum butuh App Review tersendiri. Selesai bila satu gambar dan satu
   video terjadwal terbit di akun nyata. File di Cloudflare R2: video 300 MB, story 100 MB, 2 GB menunggu per pengguna. Belum dibuat: operator, broadcast.
-- Platform lain: tiap platform butuh app dan peninjauan sendiri; Facebook Page paling dekat.
+- Tahap 4 — platform lain, urutan disetujui pemilik 2026-12-26:
+  - **Threads: selesai di kode** (`server/threads.js`, `server/threadspoll.js`). Selesai bila satu postingan terjadwal terbit dan satu balasan
+    orang lain dijawab otomatis di `@danubudiarto`.
+  - Facebook Page (`danubudiarto` untuk tes): izin sudah ada di app, kode belum. Lalu YouTube, TikTok, LinkedIn, X, Shopee.
+  - Kirim satu postingan ke beberapa akun: belum. File baru boleh dihapus setelah semua postingan yang memakainya terbit.
 
 Platform lain (Facebook Page paling dekat karena sama-sama Meta, lalu TikTok), Konten Terjadwal + Storage,
 Kontak, Akun Operator, Laporan, Template Automasi, Asisten AI, Riset, Affiliate.

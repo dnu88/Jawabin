@@ -1,7 +1,8 @@
 import { HttpError, json, redirect } from '../http.js'
 import { db, check } from '../db.js'
 import { readState, signState } from '../crypto.js'
-import { authorizeUrl, canPublish, connect, listMedia, loginMode, subscribeAccount } from '../instagram.js'
+import { authorizeUrl, canPublish as hasPublishLogin, connect, loginMode, subscribeAccount } from '../instagram.js'
+import { canPublish, listMedia } from '../platform.js'
 import { checkAccounts } from '../accounthealth.js'
 import { logActivity } from '../activity.js'
 
@@ -49,7 +50,7 @@ export async function instagramAuthorize(user, _body, url) {
   let publish = false
   if (mode == 'unified_login' && process.env.META_PUBLISH_CONFIG_ID) {
     // Reconnecting with the smaller permission set would silently break scheduled posts.
-    publish = url.searchParams.get('publish') == '1' || check(await db().from('accounts').select('login_config_id').eq('user_id', user.id)).some(canPublish)
+    publish = url.searchParams.get('publish') == '1' || check(await db().from('accounts').select('login_config_id').eq('user_id', user.id)).some(hasPublishLogin)
   }
   return json({ url: authorizeUrl(callbackUrl(url), signState({ userId: user.id, authMode: mode, ...(publish && { publish }) }), mode, publish) })
 }
