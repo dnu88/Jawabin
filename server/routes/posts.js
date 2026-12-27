@@ -12,10 +12,11 @@ const MB = 1024 * 1024
 const STORY_BYTES = 100 * MB // Meta's limit for a story video
 const USER_BYTES = 2048 * MB // files one user may have waiting
 const MAX_ACCOUNTS = 10
+const MAX_MENTIONS = 5
 const EDITABLE = ['draft', 'scheduled', 'preparing', 'ready', 'failed']
 
 const postDoc = (row, urls = {}) => ({
-  _id: row.id, accountId: row.account_id, kind: row.kind, caption: row.caption, firstComment: row.first_comment, ruleId: row.rule_id || '',
+  _id: row.id, accountId: row.account_id, kind: row.kind, caption: row.caption, mentions: row.mentions || [], firstComment: row.first_comment, ruleId: row.rule_id || '',
   media: row.media.map((item) => ({ path: item.path, type: item.type, url: urls[item.path] || '' })),
   publishAt: row.publish_at, status: row.status, permalink: row.permalink, error: row.error,
 })
@@ -76,6 +77,8 @@ async function clean(user, body) {
     if (/[<>]/.test(caption)) throw new HttpError(400, 'YouTube does not accept < or > in the text')
   } else if (!draft && !paths.length) throw new HttpError(400, 'add an image or a video')
   if (!draft && !canPublish(account)) throw new HttpError(400, 'reconnect this account to allow publishing')
+  const mentions = kind == 'story' ? [...new Set((Array.isArray(body.mentions) ? body.mentions : []).map((name) => String(name).trim().replace(/^@/, '').toLowerCase()).filter(Boolean))] : []
+  if (mentions.length > MAX_MENTIONS || mentions.some((name) => !/^[a-z0-9._]{1,30}$/.test(name))) throw new HttpError(400, `mention up to ${MAX_MENTIONS} Instagram usernames`)
   let ruleId = null
   if (kind == 'post' && body.ruleId) {
     const rule = check(await db().from('rules').select('id, channel').eq('user_id', user.id).eq('id', body.ruleId).maybeSingle())
@@ -83,7 +86,7 @@ async function clean(user, body) {
     ruleId = rule.id
   }
   return {
-    account_id: account.id, kind, caption, rule_id: ruleId,
+    account_id: account.id, kind, caption, mentions, rule_id: ruleId,
     first_comment: kind == 'post' ? String(body.firstComment || '').trim().slice(0, 1000) : '',
     media: paths.map((path) => ({ path, type: path.endsWith('.jpg') ? 'image' : 'video' })),
     publish_at: publishAt.toISOString(), status: draft ? 'draft' : 'scheduled', next_run_at: firstRun(publishAt),

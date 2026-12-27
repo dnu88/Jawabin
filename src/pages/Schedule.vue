@@ -63,10 +63,12 @@ function openForm(post = null) {
   const account = state.accounts.find(allowed) || state.accounts[0]
   Object.assign(form, {
     open: true, id: post?._id || '', loading: false, uploading: 0, error: '', kind: post?.kind || 'post', accountIds: [post?.accountId || account?._id].filter(Boolean),
-    caption: post?.caption || '', firstComment: post?.firstComment || '', ruleId: post?.ruleId || '',
+    caption: post?.caption || '', mentions: (post?.mentions || []).join(', '), firstComment: post?.firstComment || '', ruleId: post?.ruleId || '',
     publishAt: toLocal(post?.publishAt || nextHour()), media: (post?.media || []).map((item) => ({ ...item })),
   })
 }
+
+const mentions = computed(() => (form.mentions || '').split(/[\s,]+/).map((name) => name.replace(/^@/, '')).filter(Boolean))
 
 async function addFiles(event) {
   const files = [...event.target.files]
@@ -112,6 +114,7 @@ async function submit(draft = false) {
     : isInstagram.value && !form.media.length ? t('schedule.form.needFile')
     : !form.media.length && !form.caption.trim() ? t('threads.empty')
     : when < Date.now() ? t('schedule.form.past')
+    : form.kind == 'story' && (mentions.value.length > 5 || mentions.value.some((name) => !/^[a-z0-9._]{1,30}$/i.test(name))) ? t('schedule.form.badMention')
     : form.kind == 'story' && form.media.length > 1 ? t('schedule.form.oneFile')
     : form.kind == 'story' && form.media.some((item) => item.size > MAX_STORY_BYTES) ? t('schedule.form.storySize')
     : hashtags.value > 30 ? t('schedule.form.hashtags') : ''
@@ -119,7 +122,7 @@ async function submit(draft = false) {
   form.loading = true
   try {
     await savePost(form.id, {
-      kind: form.kind, ...(form.id ? { accountId: form.accountIds[0] } : { accountIds: selected.value.map((account) => account._id) }), caption: form.caption, firstComment: form.firstComment, ruleId: form.ruleId,
+      kind: form.kind, ...(form.id ? { accountId: form.accountIds[0] } : { accountIds: selected.value.map((account) => account._id) }), caption: form.caption, mentions: form.kind == 'story' ? mentions.value : [], firstComment: form.firstComment, ruleId: form.ruleId,
       media: form.media.map(({ path, type, url }) => (authEnabled ? { path } : { path, type, url })), publishAt: when.toISOString(), draft,
     })
     showToast(t(draft ? 'schedule.toast.draft' : selected.value.length > 1 ? 'schedule.toast.many' : 'schedule.toast.saved', { count: selected.value.length }), 'success')
@@ -282,6 +285,11 @@ onMounted(load)
           <p class="text-xs text-base-content/70">{{ t('schedule.form.ruleHint') }}</p>
         </div>
       </template>
+      <div v-if="form.kind == 'story'" class="flex flex-col gap-1">
+        <label for="post-mentions" class="text-xs text-base-content/70">{{ t('schedule.form.mentions') }}</label>
+        <input id="post-mentions" v-model="form.mentions" type="text" maxlength="200" class="w-full input" placeholder="@username" />
+        <p class="text-xs text-base-content/70">{{ t('schedule.form.mentionsHint') }}</p>
+      </div>
       <div class="flex flex-col gap-1">
         <label for="post-time" class="text-xs text-base-content/70">{{ t('schedule.form.time') }}</label>
         <input id="post-time" v-model="form.publishAt" type="datetime-local" class="w-full input" />

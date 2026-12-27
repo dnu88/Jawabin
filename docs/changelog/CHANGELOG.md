@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 — sebut akun di story
+
+- Story Instagram terjadwal bisa menyebut sampai 5 akun (`user_tags`). Migrasi 0024.
+
 ## 2026-12-27 — pembuka DM, mention story, dan komentar lama
 
 - **Pembuka DM** (Automasi): sampai 4 pertanyaan per akun Instagram yang tampil di chat kosong, masing-masing dengan jawabannya. Pertanyaan yang
