@@ -27,6 +27,7 @@ select cron.schedule('sosmio-automation-jobs', '10 seconds', 'select public.run_
 select cron.schedule('sosmio-automation-cleanup', '17 19 * * *', $$
   delete from public.automation_jobs where status <> 'pending' and created_at < now() - interval '7 days';
   delete from cron.job_run_details where end_time < now() - interval '2 days';
+  delete from public.sent_messages where created_at < now() - interval '2 days';
 $$);
 
 -- Fetches new Threads replies and YouTube comments: Meta only pushes them to

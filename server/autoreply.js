@@ -1,5 +1,5 @@
 import { db, check } from './db.js'
-import { generate, loadSettings, logUsage } from './ai.js'
+import { writeReply } from './aireply.js'
 import { sendPrivateReply } from './instagram.js'
 import { hasMessages, hideComment, isFacebook, mediaCaption, replyToComment } from './platform.js'
 import { enqueue } from './queue.js'
@@ -7,12 +7,7 @@ import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
 import { trackedUrl } from './links.js'
 
-const SYSTEM = [
-  'You reply to comments on a business social media account.',
-  'Write one short, friendly reply in the same language as the comment.',
-  'Follow the owner instructions. Never invent prices, stock or policies that the instructions do not give.',
-  'Return only the reply text.',
-].join(' ')
+const ROLE = 'You reply to comments on a business social media account. Write one short, friendly reply in the same language as the comment.'
 
 const normal = (value) => String(value || '').trim().toLowerCase()
 const contains = (words, text) => (words || []).some((word) => normal(word) && text.includes(normal(word)))
@@ -86,13 +81,7 @@ export async function runCommentRule(account, comment, rule) {
   if (rule.public_reply !== false) {
     await run('reply', '', async () => {
       let message = renderTemplate(rule.reply, context)
-      if (rule.type == 'ai') {
-        const settings = await loadSettings(account.user_id)
-        if (!settings) throw new Error('AI is not set up yet')
-        const result = await generate(settings, { system: `${SYSTEM}\n\nOwner instructions:\n${rule.prompt}${await captionContext(account, rule, comment)}`, user: comment.text })
-        await logUsage(account.user_id, 'content', result)
-        message = result.text
-      }
+      if (rule.type == 'ai') message = await writeReply(account, rule, { role: ROLE, type: 'content', text: comment.text, extra: await captionContext(account, rule, comment) })
       if (!message) throw new Error('reply is empty')
       await replyToComment(account, comment.platform_comment_id, message)
       Object.assign(update, { status: 'resolved', reply_text: message, replied_by: rule.type == 'ai' ? 'ai' : 'rule' })

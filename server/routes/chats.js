@@ -1,7 +1,7 @@
 import { HttpError, json, pageParams, paged } from '../http.js'
 import { db, check } from '../db.js'
 import { sendMessage } from '../instagram.js'
-import { MAX_TEXT_BYTES, nameChat, textBytes, windowOpen } from '../chat.js'
+import { MAX_TEXT_BYTES, isPaused, nameChat, takeOver, textBytes, windowOpen } from '../chat.js'
 
 const chatDoc = (row) => ({
   _id: row.id,
@@ -11,6 +11,7 @@ const chatDoc = (row) => ({
   lastMessageAt: row.last_message_at,
   unread: row.unread || 0,
   canReply: windowOpen(row),
+  pausedUntil: isPaused(row) ? row.paused_until : '',
   account: row.accounts
     ? { username: row.accounts.username, picture: row.accounts.picture || '', platform: row.accounts.platform }
     : null,
@@ -69,5 +70,13 @@ export async function sendChatMessage(user, body, _url, id) {
     await db().from('messages').insert({ user_id: user.id, chat_id: id, direction: 'out', text, replied_by: 'manual' }).select().single(),
   )
   check(await db().from('chats').update({ last_message_at: new Date().toISOString(), last_message_text: text, unread: 0 }).eq('id', id))
-  return json(messageDoc(row))
+  return json({ ...messageDoc(row), pausedUntil: await takeOver(id) })
+}
+
+// The owner takes a chat over, or hands it back to the rules.
+export async function pauseChat(user, body, _url, id) {
+  await ownChat(user, id)
+  if (body.paused !== false) return json({ pausedUntil: await takeOver(id) })
+  check(await db().from('chats').update({ paused_until: null }).eq('user_id', user.id).eq('id', id))
+  return json({ pausedUntil: '' })
 }

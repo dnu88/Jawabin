@@ -1,9 +1,10 @@
 import { HttpError } from './http.js'
 import { db, check } from './db.js'
-import { generate, loadSettings, logUsage } from './ai.js'
+import { chatHistory, writeReply } from './aireply.js'
 import { matchRule } from './autoreply.js'
 import { followsAccount, participantUsername, sendMessage } from './instagram.js'
 import { trackedUrl } from './links.js'
+import { sentByUs } from './sent.js'
 import { enqueue } from './queue.js'
 import { answeredToday, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
@@ -16,12 +17,16 @@ export function textBytes(text) {
   return Buffer.byteLength(String(text || ''), 'utf8')
 }
 
-const SYSTEM = [
-  'You answer direct messages sent to a business account on Instagram.',
-  'Write one short, friendly reply in the same language as the message.',
-  'Follow the owner instructions. Never invent prices, stock or policies that the instructions do not give.',
-  'Return only the reply text.',
-].join(' ')
+const ROLE = 'You answer direct messages sent to a business account on Instagram. Write one short, friendly reply in the same language as the message.'
+
+// How long automatic answers stay away from a chat the owner is handling.
+const TAKEOVER_MS = 60 * 60 * 1000
+export const isPaused = (chat, now = Date.now()) => new Date(chat?.paused_until || 0).getTime() > now
+export async function takeOver(chatId, now = Date.now()) {
+  const until = new Date(now + TAKEOVER_MS).toISOString()
+  await bumpChat(chatId, { paused_until: until })
+  return until
+}
 
 // Meta closes the reply window 24 hours after the person's last message, so a
 // manual or automatic answer outside it would be rejected by the API anyway.
@@ -122,6 +127,29 @@ export async function receivePostback(account, value) {
   }
 }
 
+// A DM this account sent. Ours is already stored; anything else was typed by the
+// owner in Instagram, so it joins the thread and the bot steps back for a while.
+async function receiveEcho(account, value, mid, text) {
+  const person = String(value.recipient?.id || '')
+  if (!person || person == String(account.platform_user_id)) return { ignored: true }
+  if (value.message.is_deleted) {
+    check(await db().from('messages').delete().eq('user_id', account.user_id).eq('platform_message_id', mid))
+    return { deleted: true }
+  }
+  if (await sentByUs(mid)) return { ignored: true }
+  const at = value.timestamp ? new Date(Number(value.timestamp)).toISOString() : new Date().toISOString()
+  const chat = check(
+    await db().from('chats').upsert(
+      { user_id: account.user_id, account_id: account.id, platform: 'instagram', platform_chat_id: person, participant_id: person, last_message_at: at, last_message_text: text, unread: 0 },
+      { onConflict: 'account_id,platform_chat_id' },
+    ).select().single(),
+  )
+  const stored = await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'out', text, platform_message_id: mid, replied_by: 'manual', created_at: at })
+  if (!stored) return { chat, duplicate: true }
+  await takeOver(chat.id)
+  return { chat, takenOver: true }
+}
+
 // Stores an inbound DM and lets the chat rules answer it. Storage errors are
 // thrown so the webhook answers 500 and Meta retries; anything after the
 // message is stored is only logged, so a retry can never send a second reply.
@@ -133,7 +161,9 @@ export async function receiveMessage(account, value) {
   const text = String(message.text || '').trim()
   // Handoff notices carry no mid/text, and our own sends come back as echoes.
   if (!sender || !mid) return { ignored: true }
-  if (message.is_echo || message.is_self || sender == String(account.platform_user_id)) return { ignored: true }
+  if (message.is_self) return { ignored: true }
+  if (message.is_echo) return receiveEcho(account, value, mid, text)
+  if (sender == String(account.platform_user_id)) return { ignored: true }
   if (message.is_deleted) {
     // Meta sends a tombstone when the person deletes; drop what we stored.
     check(await db().from('messages').delete().eq('user_id', account.user_id).eq('platform_message_id', mid))
@@ -166,6 +196,7 @@ export async function receiveMessage(account, value) {
 }
 
 async function autoReplyChat(account, chat, message) {
+  if (isPaused(chat)) return false
   const rules = check(await db().from('rules').select('*').eq('user_id', account.user_id).order('created_at'))
   const target = { text: message.text, account_id: account.id }
   // A reply to a story is a DM too, so DM rules answer it when no story rule does.
@@ -180,7 +211,7 @@ async function autoReplyChat(account, chat, message) {
 }
 
 export async function runChatRule(account, chat, rule, message) {
-  if (await answeredToday(rule, chat.participant_id)) return false
+  if (isPaused(chat) || (await answeredToday(rule, chat.participant_id))) return false
   // The name costs an extra Graph call, so only look it up first when it is used.
   if (rule.type != 'ai' && rule.reply.includes('{name}')) chat = await nameChat(account, chat)
   const name = chat.participant_username ? `@${chat.participant_username}` : ''
@@ -188,11 +219,7 @@ export async function runChatRule(account, chat, rule, message) {
     channel: message.story ? 'story' : 'chat', incoming: message.text, repliedBy: rule.type == 'ai' ? 'ai' : 'rule',
     compose: async () => {
       if (rule.type != 'ai') return renderTemplate(rule.reply, { name })
-      const settings = await loadSettings(account.user_id)
-      if (!settings) throw new Error('AI is not set up yet')
-      const result = await generate(settings, { system: `${SYSTEM}\n\nOwner instructions:\n${rule.prompt}`, user: message.text })
-      await logUsage(account.user_id, 'chat', result)
-      return result.text
+      return writeReply(account, rule, { role: ROLE, type: 'chat', text: message.text, history: await chatHistory(chat.id, message.text) })
     },
   })
 }

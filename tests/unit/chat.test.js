@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A small in-memory Supabase: enough of the query builder for server/chat.js and
 // the chat routes, so the filters and the duplicate-message guard are real code.
@@ -254,6 +254,19 @@ describe('receiveMessage', () => {
     expect(state.messages[1]).toMatchObject({ text: 'Balasan AI', replied_by: 'ai' })
   })
 
+  it('gives the AI the facts for this account and the conversation so far', async () => {
+    state.rules = [keywordRule({ type: 'ai', keywords: [], prompt: 'Ramah' })]
+    state.knowledge = [
+      { user_id: 'user-1', account_id: null, topic: 'Ongkir', content: 'Gratis se-Jawa' },
+      { user_id: 'user-1', account_id: 'acc-2', topic: 'Rahasia', content: 'akun lain' },
+      { user_id: 'user-2', account_id: null, topic: 'Asing', content: 'orang lain' },
+    ]
+    await receiveMessage(account, inbound())
+    const [, prompt] = generate.mock.calls.at(-1)
+    expect(prompt.system).toContain('- Ongkir: Gratis se-Jawa')
+    expect(prompt.system).not.toMatch(/akun lain|orang lain/)
+    state.knowledge = []
+  })
   it('keeps a failed automatic reply visible in the thread', async () => {
     state.rules = [keywordRule()]
     sendMessage.mockRejectedValueOnce(new Error('Instagram error: outside window'))
@@ -288,11 +301,31 @@ describe('receiveMessage', () => {
   })
 
   // The following shapes are the ones Meta documents for messaging webhooks.
-  it('ignores the echo of our own outgoing message (is_echo)', async () => {
-    state.rules = [keywordRule()]
-    const result = await receiveMessage(account, inbound({ message: { mid: 'mid-echo', text: 'Bisa kak', is_echo: true } }))
-    expect(result.ignored).toBe(true)
-    expect(state.messages).toHaveLength(0)
+  describe('when Meta reports a message this account sent', () => {
+    const echo = (mid = 'mid-echo') => ({ sender: { id: account.platform_user_id }, recipient: { id: 'igsid-9' }, timestamp: Date.now(), message: { mid, text: 'Bisa kak', is_echo: true } })
+    beforeEach(() => {
+      state.sent_messages = []
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation((run) => run())
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    it('ignores what Sosmio sent itself, also when our note arrives late', async () => {
+      globalThis.setTimeout.mockImplementationOnce((run) => { state.sent_messages.push({ mid: 'mid-echo' }); run() })
+      expect((await receiveMessage(account, echo())).ignored).toBe(true)
+      expect(state.chats).toHaveLength(0)
+    })
+    it('steps back for an hour when the owner typed it in Instagram', async () => {
+      state.rules = [keywordRule()]
+      await receiveMessage(account, inbound())
+      expect((await receiveMessage(account, echo())).takenOver).toBe(true)
+      expect(state.messages.at(-1)).toMatchObject({ direction: 'out', replied_by: 'manual', text: 'Bisa kak' })
+      expect(new Date(state.chats[0].paused_until) - Date.now()).toBeGreaterThan(59 * 60000)
+      const next = await receiveMessage(account, inbound({ message: { mid: 'mid-2', text: 'COD ke Bali?' } }))
+      expect(next.replied).toBe(false)
+      expect(sendMessage).toHaveBeenCalledTimes(1)
+      state.chats[0].paused_until = new Date(Date.now() - 1000).toISOString()
+      expect((await receiveMessage(account, inbound({ message: { mid: 'mid-3', text: 'COD?' } }))).replied).toBe(true)
+    })
   })
 
   it('ignores the test message you send to yourself (is_self)', async () => {

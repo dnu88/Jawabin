@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onMounted, reactive, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
+import Knowledge from './automation/Knowledge.vue'
 import { t, formatDate } from '../i18n'
 import { getRules, saveRule, removeRule, getAccounts, getAccountPosts } from '../api'
 import { showToast } from '../toast'
@@ -16,6 +17,8 @@ function flowFields(rule = {}) {
     requireFollow: !!rule.requireFollow, followText: rule.followText || '',
   }
 }
+const view = ref('rules')
+const facts = ref(null)
 const state = reactive({ loading: true, docs: [], accounts: [] })
 const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, oncePerDay: false, ...flowFields() })
 const delays = [0, 10, 30, 60, 300, 900, 1800, 3600]
@@ -124,13 +127,18 @@ onMounted(load)
 <template>
   <Page :title="t('automation.title')" :description="t('automation.hint')" back="">
     <template #action>
-      <button class="btn btn-primary btn-sm" @click="openForm()">
+      <button class="btn btn-primary btn-sm" @click="view == 'rules' ? openForm() : facts.openForm()">
         <Icon icon="mingcute:add-line" />
-        <span class="sm:inline hidden">{{ t('automation.create') }}</span>
+        <span class="sm:inline hidden">{{ t(view == 'rules' ? 'automation.create' : 'knowledge.add') }}</span>
       </button>
     </template>
 
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div role="tablist" class="flex gap-1">
+      <button v-for="key in ['rules', 'facts']" :key="key" role="tab" :aria-selected="view == key" class="btn btn-sm" :class="{ 'btn-primary': view == key }" @click="view = key">{{ t(`knowledge.tab.${key}`) }}</button>
+    </div>
+
+    <Knowledge v-if="view == 'facts'" ref="facts" :accounts="state.accounts" />
+    <div v-else class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
       <div class="px-5 py-3 flex items-start gap-2 text-xs text-base-content/60">
         <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
         {{ t('automation.order') }}

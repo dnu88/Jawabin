@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { encrypt, decrypt } from '../../server/crypto.js'
+vi.mock('../../server/sent.js', () => ({ rememberSent: async (result) => result }))
 import { authorizeUrl, connect, accountToken, sendMessage, replyToComment, subscribeAccount } from '../../server/instagram.js'
 
 let calls

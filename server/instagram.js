@@ -1,6 +1,7 @@
 import { HttpError, env } from './http.js'
 import { db, check } from './db.js'
 import { decrypt, encrypt } from './crypto.js'
+import { rememberSent } from './sent.js'
 
 // Optional override so integration tests can point at a local stand-in. In
 // production this stays unset and every call goes to Instagram.
@@ -370,22 +371,22 @@ export async function mediaCaption(account, mediaId) {
 // seven days of the comment; anything further needs the person to answer first.
 export async function sendPrivateReply(account, commentId, text, button) {
   const token = await accountToken(account)
-  return call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
+  return rememberSent(await call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ recipient: { comment_id: String(commentId) }, message: messageBody(text, button) }),
-  })
+  }))
 }
 
 // Sends a direct message. recipientId is the Instagram-scoped id of the person
 // who wrote to us; Meta only accepts it inside the 24-hour reply window.
 export async function sendMessage(account, recipientId, text, button) {
   const token = await accountToken(account)
-  return call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
+  return rememberSent(await call(`${graph(account)}/${authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ recipient: { id: String(recipientId) }, message: messageBody(text, button) }),
-  })
+  }))
 }
 
 // Publishing happens in steps: a container per file, wait until Meta has fetched

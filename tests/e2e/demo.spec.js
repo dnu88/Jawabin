@@ -130,6 +130,15 @@ test.describe('demo mode', () => {
     await expect(page.locator('section p.whitespace-pre-wrap', { hasText: 'Halo dari uji e2e' })).toBeVisible()
   })
 
+  test('answering a chat keeps the bot away until it is handed back', async ({ page }) => {
+    await page.goto('/user/conversation')
+    await page.getByPlaceholder(/tulis pesan|write a message/i).fill('Saya bantu ya')
+    await page.getByRole('button', { name: /^kirim$|^send$/i }).click()
+    await expect(page.getByText(/bot kembali pukul/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Kembalikan ke bot' }).click()
+    await expect(page.getByRole('button', { name: 'Ambil alih 1 jam' })).toBeVisible()
+  })
+
   test('a conversation older than 24 hours cannot be answered', async ({ page }) => {
     await page.goto('/user/conversation')
     await page.waitForLoadState('networkidle')
@@ -258,4 +267,18 @@ test('one post can go to several accounts, each checked against its own limits',
   await page.getByRole('button', { name: 'Ubah postingan' }).first().click()
   await expect(page.getByRole('radio')).toHaveCount(3)
   await expect(page.getByRole('checkbox')).toHaveCount(0)
+})
+
+test('facts for the AI can be added and stay after a reload', async ({ page }) => {
+  await page.goto('/user/automation')
+  await page.getByRole('tab', { name: 'Bekal AI' }).click()
+  await expect(page.getByText('Gratis ongkir se-Jawa.', { exact: false })).toBeVisible()
+  await page.locator('button.btn-primary').filter({ has: page.locator('svg, span') }).first().click()
+  await page.locator('#fact-topic').fill('Garansi')
+  await page.locator('#fact-content').fill('Tukar dalam 7 hari')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Garansi' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('tab', { name: 'Bekal AI' }).click()
+  await expect(page.getByRole('heading', { name: 'Garansi' })).toBeVisible()
 })

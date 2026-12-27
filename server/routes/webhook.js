@@ -84,6 +84,7 @@ async function handleMessage(igUserId, value, modes) {
   const result = await (tap ? receivePostback(account, value) : receiveMessage(account, value))
   if (result?.deleted) return 'deleted'
   if (result?.ignored) return 'ignored'
+  if (result?.takenOver) return 'answered by owner'
   return 'stored'
 }
 

@@ -5,7 +5,7 @@ import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import UiPagination from '../components/UiPagination.vue'
 import { formatRelative, formatTime, t } from '../i18n'
-import { getChat, getChats, sendChatMessage } from '../api'
+import { getChat, getChats, pauseChat, sendChatMessage } from '../api'
 import { showToast } from '../toast'
 
 const state = reactive({
@@ -19,6 +19,7 @@ const state = reactive({
   messages: [],
   draft: '',
   sending: false,
+  switching: false,
 })
 
 const thread = ref(null)
@@ -67,16 +68,32 @@ async function send() {
   try {
     const message = await sendChatMessage(state.chat._id, text)
     state.messages.push(message)
+    state.chat.pausedUntil = message.pausedUntil
     state.chat.lastMessageText = message.text
     state.chat.lastMessageAt = message.createdAt
     state.draft = ''
     const row = state.list.find((item) => item._id == state.chat._id)
-    if (row) Object.assign(row, { lastMessageText: message.text, lastMessageAt: message.createdAt })
+    if (row) Object.assign(row, { lastMessageText: message.text, lastMessageAt: message.createdAt, pausedUntil: message.pausedUntil })
     await scrollDown()
   } catch (error) {
     showToast(error.message, 'error')
   }
   state.sending = false
+}
+
+// Hands the chat from the bot to the owner, or back.
+async function takeOver(paused) {
+  const chat = state.chat
+  state.switching = true
+  try {
+    const { pausedUntil } = await pauseChat(chat._id, paused)
+    chat.pausedUntil = pausedUntil
+    const row = state.list.find((item) => item._id == chat._id)
+    if (row) row.pausedUntil = pausedUntil
+  } catch (error) {
+    showToast(error.message, 'error')
+  }
+  state.switching = false
 }
 
 onMounted(loadList)
@@ -114,6 +131,7 @@ watch(() => state.page, (page) => loadList(page))
               <span class="flex items-center gap-1 mt-0.5">
                 <span v-if="item.unread" class="badge badge-primary badge-xs">{{ item.unread }}</span>
                 <span v-if="!item.canReply" class="badge badge-ghost badge-xs">{{ t('chat.closed') }}</span>
+                <span v-else-if="item.pausedUntil" class="badge badge-warning badge-xs">{{ t('chat.takeover.badge') }}</span>
               </span>
             </span>
           </button>
@@ -162,6 +180,10 @@ watch(() => state.page, (page) => loadList(page))
 
           <div class="p-3 border-t border-base-200 flex flex-col gap-2">
             <p v-if="!state.chat.canReply" class="text-xs text-base-content/60">{{ t('chat.windowClosed') }}</p>
+            <div v-else class="flex items-center justify-between gap-3 text-xs text-base-content/70" role="status">
+              <span>{{ state.chat.pausedUntil ? t('chat.takeover.on', { time: formatTime(state.chat.pausedUntil) }) : t('chat.takeover.off') }}</span>
+              <button class="btn btn-xs shrink-0" :disabled="state.switching" @click="takeOver(!state.chat.pausedUntil)">{{ t(state.chat.pausedUntil ? 'chat.takeover.resume' : 'chat.takeover.start') }}</button>
+            </div>
             <form class="flex items-end gap-2" @submit.prevent="send">
               <textarea
                 v-model="state.draft"

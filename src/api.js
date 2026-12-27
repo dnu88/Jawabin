@@ -9,7 +9,7 @@ import { request } from './server'
 import { supabase } from './supabase'
 
 const KEY = 'jawabin-mock' // former name, kept so saved demo data survives
-const VERSION = 5
+const VERSION = 6
 export const API_BASE = 'https://api.sosmio.example'
 const wait = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -117,6 +117,10 @@ function seed() {
       { _id: 'r1', accountId: '', name: 'Tanya harga', type: 'keyword', channel: 'comment', keywords: ['harga', 'price', 'berapa'], reply: 'Halo kak! Harganya Rp149.000, sudah termasuk ongkir se-Jawa ya 😊', prompt: '', isActive: true },
       { _id: 'r2', accountId: '', name: 'Balasan AI umum', type: 'ai', channel: 'comment', keywords: [], reply: '', prompt: 'Toko buka 09.00–21.00 WIB. Bisa COD. Jawab singkat dan ramah.', isActive: false },
       { _id: 'r3', accountId: '', name: 'DM COD', type: 'keyword', channel: 'chat', keywords: ['cod', 'kirim', 'ready'], reply: 'Bisa kak, COD tersedia untuk seluruh Indonesia. Alamatnya di mana?', prompt: '', isActive: true },
+    ],
+    knowledge: [
+      { _id: 'n1', accountId: '', topic: 'Ongkir', content: 'Gratis ongkir se-Jawa. Luar Jawa mulai Rp15.000, dikirim H+1.' },
+      { _id: 'n2', accountId: '', topic: 'Jam buka', content: 'Setiap hari 09.00–21.00 WIB.' },
     ],
     comments: [
       { _id: 'k1', accountId: 'acc1', from: 'pembeli_satu', text: 'Harganya berapa kak?', status: 'resolved', replyText: 'Halo kak! Harganya Rp149.000, sudah termasuk ongkir se-Jawa ya 😊', repliedBy: 'rule', error: '', createdAt: hoursAgo(0.4) },
@@ -631,7 +635,8 @@ const accountOfChat = (chat) => {
   const account = db.accounts.find((item) => item._id == chat.accountId)
   return account ? { username: account.username, picture: account.picture, platform: account.platform } : null
 }
-const chatDoc = (chat) => ({ ...chat, canReply: replyWindowOpen(chat), account: accountOfChat(chat) })
+const TAKEOVER_MS = 3600 * 1000
+const chatDoc = (chat) => ({ ...chat, pausedUntil: new Date(chat.pausedUntil || 0) > new Date() ? chat.pausedUntil : '', canReply: replyWindowOpen(chat), account: accountOfChat(chat) })
 
 export async function getChats({ page = 1, limit = 20 } = {}) {
   if (authEnabled) return { data: await request('GET', `/chats?page=${page}&limit=${limit}`) }
@@ -667,9 +672,37 @@ export async function sendChatMessage(id, text) {
     createdAt: new Date().toISOString(),
   }
   db.chatMessages[id] = [...(db.chatMessages[id] || []), message]
-  Object.assign(chat, { lastMessageAt: message.createdAt, lastMessageText: text, unread: 0 })
+  Object.assign(chat, { lastMessageAt: message.createdAt, lastMessageText: text, unread: 0, pausedUntil: new Date(Date.now() + TAKEOVER_MS).toISOString() })
   sync()
-  return message
+  return { ...message, pausedUntil: chat.pausedUntil }
+}
+export async function pauseChat(id, paused) {
+  if (authEnabled) return request('PUT', `/chats/${id}/pause`, { paused })
+  await wait()
+  const chat = db.chats.find((item) => item._id == id)
+  chat.pausedUntil = paused ? new Date(Date.now() + TAKEOVER_MS).toISOString() : ''
+  sync()
+  return { pausedUntil: chat.pausedUntil }
+}
+
+// Facts the AI may use in its answers.
+export async function getKnowledge() {
+  if (authEnabled) return request('GET', '/knowledge')
+  await wait()
+  return db.knowledge.map((item) => ({ ...item }))
+}
+export async function saveKnowledge(id, values) {
+  if (authEnabled) return id ? request('PUT', `/knowledge/${id}`, values) : request('POST', '/knowledge', values)
+  await wait()
+  if (id) Object.assign(db.knowledge.find((item) => item._id == id), values)
+  else db.knowledge.push({ _id: `n${Date.now()}`, ...values })
+  sync()
+}
+export async function removeKnowledge(id) {
+  if (authEnabled) return request('DELETE', `/knowledge/${id}`)
+  await wait()
+  db.knowledge = db.knowledge.filter((item) => item._id != id)
+  sync()
 }
 
 export async function getRules() {

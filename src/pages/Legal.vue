@@ -12,7 +12,7 @@ const heading = computed(() => (isDeletion.value ? 'Penghapusan Data' : isPrivac
 const deletionSections = [
   {
     title: 'Hapus sendiri dari dalam aplikasi',
-    body: 'Masuk ke Sosmio, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
+    body: 'Masuk ke Sosmio, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, catatan Bekal AI, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
   },
   {
     title: 'Hanya memutuskan akun Instagram',
@@ -48,7 +48,7 @@ const sections = computed(() =>
         },
         {
           title: 'Berbagi dengan pihak ketiga',
-          body: 'Kami mengirim permintaan ke Meta (Instagram Graph API) untuk membaca komentar/pesan dan mengirim balasan yang Anda setujui. Jika Anda memilih penyedia AI, isi pesan yang perlu dibalas dikirim ke penyedia yang Anda pilih dengan kunci API Anda sendiri.',
+          body: 'Kami mengirim permintaan ke Meta (Instagram Graph API) untuk membaca komentar/pesan dan mengirim balasan yang Anda setujui. Jika Anda memilih penyedia AI, isi pesan yang perlu dibalas, sampai 12 pesan sebelumnya dalam percakapan itu, instruksi, dan catatan Bekal AI Anda dikirim ke penyedia yang Anda pilih dengan kunci API Anda sendiri.',
         },
         {
           title: 'Masa penyimpanan dan penghapusan',

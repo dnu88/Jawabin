@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27 — ambil alih chat dan Bekal AI
+
+- Begitu pemilik membalas DM, dari Sosmio atau dari aplikasi Instagram, aturan berhenti menjawab di chat itu selama 1 jam. Bisa dimulai atau
+  diakhiri lewat tombol di Percakapan. Aturan komentar dan link yang dijanjikan tombol DM tetap jalan.
+- Balasan dari aplikasi Instagram kini ikut tampil di Percakapan. Kiriman Sosmio sendiri dikenali lewat `sent_messages`, supaya bot tidak
+  menjeda dirinya.
+- Bekal AI (Automasi → Bekal AI): sampai 100 catatan fakta, untuk semua akun atau satu akun, dibaca semua aturan AI.
+- AI juga membaca sampai 12 pesan sebelumnya dalam percakapan. Kebijakan privasi diperbarui. Migrasi 0020.
+- Belum terbukti: jeda dari balasan nyata di aplikasi Instagram, dan jawaban AI nyata (belum ada kunci AI).
+
 ## 2026-12-27 — perbandingan dengan Repliz
 
 - Riset saja, tanpa perubahan aplikasi: `docs/audit/repliz-parity-2026-12-27.md`.

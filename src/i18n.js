@@ -114,6 +114,14 @@ const messages = {
       placeholder: 'Write a message…', send: 'Send', sending: 'Sending…', back: 'All conversations',
       by: { rule: 'Sent by a rule', ai: 'Sent by AI', manual: 'Sent by you' },
       failed: 'Not delivered: {message}', toast: 'Message sent',
+      takeover: { badge: 'With you', off: 'The bot may answer here.', on: 'You are handling this chat. The bot returns at {time}.', start: 'Take over for 1 hour', resume: 'Hand back to the bot' },
+    },
+    knowledge: {
+      tab: { rules: 'Rules', facts: 'AI facts' }, add: 'Add a fact', edit: 'Edit fact', remove: 'Remove fact', saved: 'Saved',
+      hint: 'Prices, shipping, opening hours, policies. Every AI rule reads these before it answers.', setup: 'AI settings',
+      empty: 'Nothing here yet. Start with the question customers ask most.', only: 'Only for {account}', required: 'Fill in the topic and what the AI should know',
+      topic: 'Topic or question', topicExample: 'Shipping cost', content: 'What the AI should know', private: 'Leave out secrets: the AI may repeat this to customers.', account: 'Used by',
+      removeTitle: 'Remove this fact?', removeMessage: 'The AI will no longer know about "{name}".',
     },
     automation: {
       title: 'Automation', hint: 'Rules that reply to comments for you', create: 'New rule',
@@ -268,6 +276,14 @@ const messages = {
       placeholder: 'Tulis pesan…', send: 'Kirim', sending: 'Mengirim…', back: 'Semua percakapan',
       by: { rule: 'Dikirim oleh aturan', ai: 'Dikirim oleh AI', manual: 'Dikirim olehmu' },
       failed: 'Gagal terkirim: {message}', toast: 'Pesan terkirim',
+      takeover: { badge: 'Kamu tangani', off: 'Bot boleh menjawab di sini.', on: 'Kamu yang tangani. Bot kembali pukul {time}.', start: 'Ambil alih 1 jam', resume: 'Kembalikan ke bot' },
+    },
+    knowledge: {
+      tab: { rules: 'Aturan', facts: 'Bekal AI' }, add: 'Tambah bekal', edit: 'Ubah bekal', remove: 'Hapus bekal', saved: 'Tersimpan',
+      hint: 'Harga, ongkir, jam buka, kebijakan. Semua aturan AI membaca ini sebelum menjawab.', setup: 'Pengaturan AI',
+      empty: 'Masih kosong. Mulai dari pertanyaan yang paling sering masuk.', only: 'Khusus {account}', required: 'Isi topik dan hal yang perlu diketahui AI',
+      topic: 'Topik atau pertanyaan', topicExample: 'Ongkir', content: 'Yang perlu diketahui AI', private: 'Jangan tulis rahasia: AI bisa menyampaikannya ke pelanggan.', account: 'Dipakai oleh',
+      removeTitle: 'Hapus bekal ini?', removeMessage: 'AI tidak akan tahu lagi soal "{name}".',
     },
     automation: {
       title: 'Automasi', hint: 'Aturan yang membalas komentar untukmu', create: 'Aturan baru',

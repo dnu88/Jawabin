@@ -3,9 +3,10 @@ import { requireUser } from '../server/db.js'
 import { getAi, getUsage, getUsageSummary, putAi } from '../server/routes/ai.js'
 import { accountPosts, accountsHealth, allAccountsHealth, deleteAccount, instagramAuthorize, instagramCallback, listAccounts } from '../server/routes/accounts.js'
 import { getDashboard } from '../server/routes/dashboard.js'
-import { getChat, listChats, sendChatMessage } from '../server/routes/chats.js'
+import { getChat, listChats, pauseChat, sendChatMessage } from '../server/routes/chats.js'
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
+import { createKnowledge, deleteKnowledge, listKnowledge, updateKnowledge } from '../server/routes/knowledge.js'
 import { listContacts, listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
@@ -48,6 +49,7 @@ const routes = [
   ['GET', 'chats', listChats],
   ['GET', 'chats/:id', getChat],
   ['POST', 'chats/:id/messages', sendChatMessage, ['chat', 'send_message']],
+  ['PUT', 'chats/:id/pause', pauseChat, ['chat', 'pause']],
   ['GET', 'reports', listReports],
   ['GET', 'contacts', listContacts],
   ['GET', 'posts', listPosts],
@@ -59,6 +61,10 @@ const routes = [
   ['POST', 'rules', createRule, ['automation', 'create']],
   ['PUT', 'rules/:id', updateRule, ['automation', 'update']],
   ['DELETE', 'rules/:id', deleteRule, ['automation', 'delete']],
+  ['GET', 'knowledge', listKnowledge],
+  ['POST', 'knowledge', createKnowledge, ['automation', 'add_fact']],
+  ['PUT', 'knowledge/:id', updateKnowledge, ['automation', 'edit_fact']],
+  ['DELETE', 'knowledge/:id', deleteKnowledge, ['automation', 'delete_fact']],
 ]
 
 function match(pattern, path) {
