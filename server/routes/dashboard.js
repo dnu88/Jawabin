@@ -67,10 +67,11 @@ const QUEUE_LIMIT = 200
 export async function getQueue(user) {
   const since = new Date(Date.now() - WINDOW_MS).toISOString()
   const mine = (table, columns, options) => db().from(table).select(columns, options).eq('user_id', user.id)
-  const [comments, chats, answered, posts] = await Promise.all([
+  const [comments, chats, answered, followUps, posts] = await Promise.all([
     mine('comments', '*, accounts(username, platform)').eq('status', 'pending').order('created_at', { ascending: false }).limit(QUEUE_LIMIT),
     mine('chats', '*, accounts(username, platform)').eq('waiting', true).gte('last_inbound_at', since).order('last_inbound_at', { ascending: false }).limit(QUEUE_LIMIT),
     count(mine('automation_logs', 'id', { count: 'exact', head: true }).eq('status', 'success').in('action', ['reply', 'dm']).gte('created_at', since)),
+    count(mine('contact_details', 'person_id', { count: 'exact', head: true }).lte('follow_up_at', new Date().toISOString())),
     mine('scheduled_posts', 'publish_at').in('status', ['scheduled', 'preparing', 'ready']).order('publish_at').limit(20),
   ])
   const item = (kind, row, rest) => ({ _id: row.id, kind, accountId: row.account_id, account: row.accounts, ...rest })
@@ -79,5 +80,5 @@ export async function getQueue(user) {
     ...check(chats).map((row) => item('chat', row, { person: row.participant_username || row.platform_chat_id, text: row.last_message_text, at: row.last_inbound_at, error: '' })),
   ].sort((a, b) => new Date(b.at) - new Date(a.at))
   const next = check(posts)
-  return json({ items, answered, next: next.length ? { at: next[0].publish_at, posts: next.filter((post) => post.publish_at == next[0].publish_at).length } : null })
+  return json({ items, answered, followUps, next: next.length ? { at: next[0].publish_at, posts: next.filter((post) => post.publish_at == next[0].publish_at).length } : null })
 }

@@ -9,7 +9,7 @@ import { finishChat, getAccounts, getQueue, setCommentStatus } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 
-const state = reactive({ loading: true, failed: false, items: [], accounts: [], answered: 0, next: null, account: '', open: '', busy: '' })
+const state = reactive({ loading: true, failed: false, items: [], accounts: [], answered: 0, followUps: 0, next: null, account: '', open: '', busy: '' })
 
 // Wide screens answer beside the list; phones answer inside it.
 const media = window.matchMedia('(min-width: 1024px)')
@@ -118,6 +118,11 @@ onUnmounted(() => media.removeEventListener('change', resize))
           <Answer :key="current._id" :item="current" :focus="!!state.open" @sent="leave(current)" />
         </section>
       </div>
+
+      <RouterLink v-if="state.followUps" :to="{ path: '/user/contact', query: { due: 1 } }" class="panel px-4 py-3 flex items-center gap-2 text-sm">
+        <Icon icon="mingcute:contacts-3-line" class="shrink-0" />
+        {{ t('queue.followUps', { count: state.followUps }) }}
+      </RouterLink>
 
       <RouterLink v-if="state.next" to="/user/schedule" class="panel px-4 py-3 flex items-center gap-2 text-sm">
         <Icon icon="mingcute:calendar-time-add-line" class="shrink-0" />

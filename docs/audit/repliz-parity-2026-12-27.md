@@ -17,8 +17,7 @@ Aturan: yang ditiru adalah **fungsi**. Teks, tata letak, gambar, dan kode dituli
 | 5 | Kontak: tahap, tag, catatan, tindak lanjut, ekspor | Kontak hanya daftar orang | Butuh tabel sendiri; sekarang `contacts` adalah view |
 | 6 | Kotak masuk lebih cepat: selesai lalu lanjut, penanda belum dibaca, balas beberapa kali per periode | Satu per satu; batas hanya sekali sehari | Kecil, bisa menumpang tahap lain |
 
-Nomor 1 dan 2 dibuat 2026-12-27 (migrasi 0020). Nilai warna, sudut, dan font di `src/style.css` sama persis dengan CSS Repliz, dan susunan menunya
-mirip; pemilik meminta tampilannya dibuat berbeda.
+Keenamnya dibuat 2026-12-27 (migrasi 0020 sampai 0022), begitu juga tampilan sendiri yang menggantikan gaya Repliz.
 
 ## Berikutnya
 

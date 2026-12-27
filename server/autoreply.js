@@ -3,7 +3,7 @@ import { writeReply } from './aireply.js'
 import { sendPrivateReply } from './instagram.js'
 import { hasMessages, hideComment, isFacebook, mediaCaption, replyToComment } from './platform.js'
 import { enqueue } from './queue.js'
-import { answeredToday, logAction } from './automationlog.js'
+import { limitReached, logAction } from './automationlog.js'
 import { renderTemplate } from './template.js'
 import { trackedUrl } from './links.js'
 
@@ -58,7 +58,7 @@ export async function autoReply(account, comment) {
 // Applies a rule to a comment and records the outcome.
 // Each action stands alone: a refused DM must not undo or block the public reply.
 export async function runCommentRule(account, comment, rule) {
-  if (await answeredToday(rule, comment.from_id)) return
+  if (await limitReached(rule, comment.from_id)) return
   const update = {}
   const errors = []
   // Facebook gives a person's name, which is not something to put an @ before.

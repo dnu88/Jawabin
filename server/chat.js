@@ -3,10 +3,11 @@ import { db, check } from './db.js'
 import { chatHistory, writeReply } from './aireply.js'
 import { matchRule } from './autoreply.js'
 import { followsAccount, participantUsername, sendMessage } from './instagram.js'
-import { trackedUrl } from './links.js'
+import { linkAddress, trackedUrl } from './links.js'
 import { sentByUs } from './sent.js'
 import { enqueue } from './queue.js'
-import { answeredToday, logAction } from './automationlog.js'
+import { limitReached, logAction } from './automationlog.js'
+import { knows, readAnswer, saveDetails } from './contacts.js'
 import { renderTemplate } from './template.js'
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000
@@ -108,7 +109,7 @@ export async function receivePostback(account, value) {
     if (!rule?.is_active || !rule.link_url) return { chat, replied: false }
     chat = await nameChat(account, chat)
     const name = chat.participant_username ? `@${chat.participant_username}` : ''
-    const base = { channel: 'chat', incoming: title, repliedBy: 'rule' }
+    const base = { channel: 'chat', incoming: title, repliedBy: 'rule', step: true }
     if (rule.require_follow && !(await mayReceive(account, sender))) {
       // The same button again: after following, one more tap sends the link.
       const replied = await deliver(account, chat, rule, {
@@ -116,15 +117,64 @@ export async function receivePostback(account, value) {
       })
       return { chat, replied, needsFollow: true }
     }
-    const replied = await deliver(account, chat, rule, {
-      ...base, link: rule.link_url, button: { type: 'web_url', title: rule.link_title, url: await trackedUrl(account, rule, sender) },
-      compose: async () => renderTemplate(rule.link_text, { name }),
-    })
+    const replied = rule.ask_for && !(await knows(account, sender, rule.ask_for)) ? await ask(account, chat, rule, base) : await sendLink(account, chat, rule, base)
     return { chat, replied }
   } catch (error) {
     console.error('button reply failed', error.message)
     return { chat, replied: false }
   }
+}
+
+const nameOf = (chat) => (chat.participant_username ? `@${chat.participant_username}` : '')
+const MINUTE = 60 * 1000
+const ASK_TRIES = 3
+
+async function sendLink(account, chat, rule, base) {
+  const url = await trackedUrl(account, rule, chat.participant_id)
+  const replied = await deliver(account, chat, rule, {
+    ...base, link: rule.link_url, button: { type: 'web_url', title: rule.link_title, url }, compose: async () => renderTemplate(rule.link_text, { name: nameOf(chat) }),
+  })
+  // Without a link of its own nobody can tell whether it was opened.
+  if (replied && rule.remind_minutes && url != rule.link_url) await enqueue(account, rule, { chat_id: chat.id, link_id: url.split('/').pop() }, rule.remind_minutes * 60)
+  return replied
+}
+
+async function ask(account, chat, rule, base) {
+  const replied = await deliver(account, chat, rule, { ...base, compose: async () => renderTemplate(rule.ask_text, { name: nameOf(chat) }) })
+  if (replied) await bumpChat(chat.id, { ask_rule_id: rule.id, ask_until: new Date(Date.now() + 60 * MINUTE).toISOString(), ask_tries: 0 })
+  return replied
+}
+
+// Handles the message after a question. After three unusable answers the link
+// goes out anyway, so nobody gets stuck. Returns false when nothing was asked.
+async function takeAnswer(account, chat, text) {
+  if (!chat.ask_rule_id || !(new Date(chat.ask_until) > new Date()) || isPaused(chat)) return false
+  const rule = check(await db().from('rules').select('*').eq('user_id', account.user_id).eq('id', chat.ask_rule_id).maybeSingle())
+  if (!rule?.is_active || !rule.ask_for || !rule.link_url) return false
+  const answer = readAnswer(rule.ask_for, text)
+  const tries = (chat.ask_tries || 0) + 1
+  const finished = answer || tries >= ASK_TRIES
+  // Two messages can arrive together; only the one that moves the count may answer.
+  const won = check(await db().from('chats').update(finished ? { ask_rule_id: null, ask_tries: 0 } : { ask_tries: tries }).eq('id', chat.id).eq('ask_rule_id', rule.id).eq('ask_tries', chat.ask_tries || 0).select('id'))
+  if (!won.length) return true
+  // The answer also stays in the conversation, so a failed save must not cost the link.
+  if (answer) await saveDetails(account, chat.participant_id, { [rule.ask_for]: answer }).catch((error) => console.error('contact not saved', error.message))
+  const base = { channel: 'chat', incoming: text, repliedBy: 'rule', step: true }
+  if (finished) await sendLink(account, chat, rule, base)
+  else await deliver(account, chat, rule, { ...base, compose: async () => renderTemplate(rule.ask_retry || rule.ask_text, { name: nameOf(chat) }) })
+  return true
+}
+
+// One nudge for a link that was not opened. Skipped once the person got a newer
+// link, because that one has its own reminder.
+export async function remind(account, chat, rule, linkId) {
+  if (!rule.remind_minutes || isPaused(chat)) return false
+  const [newest] = check(await db().from('tracked_links').select('id, clicks').eq('rule_id', rule.id).eq('person_id', chat.participant_id).order('created_at', { ascending: false }).limit(1))
+  if (newest?.id != linkId || newest.clicks) return false
+  return deliver(account, chat, rule, {
+    channel: 'chat', incoming: '', repliedBy: 'rule', step: true, link: rule.link_url, button: { type: 'web_url', title: rule.link_title, url: linkAddress(linkId) },
+    compose: async () => renderTemplate(rule.remind_text, { name: nameOf(chat) }),
+  })
 }
 
 // A DM this account sent. Ours is already stored; anything else was typed by the
@@ -187,7 +237,7 @@ export async function receiveMessage(account, value) {
     // Read-modify-write on purpose: one writer per chat in practice, and a counter
     // is enough for the badge. A wrong count is cosmetic, a lost message is not.
     await bumpChat(chat.id, { unread: (chat.unread || 0) + 1 })
-    const replied = text ? await autoReplyChat(account, chat, { text, mid, story: Boolean(message.reply_to?.story) }) : false
+    const replied = text && (await takeAnswer(account, chat, text)) ? true : text ? await autoReplyChat(account, chat, { text, mid, story: Boolean(message.reply_to?.story) }) : false
     return { chat: await nameChat(account, chat), replied } // after the reply, so it is never delayed
   } catch (error) {
     console.error('message reply failed', error.message)
@@ -211,7 +261,7 @@ async function autoReplyChat(account, chat, message) {
 }
 
 export async function runChatRule(account, chat, rule, message) {
-  if (isPaused(chat) || (await answeredToday(rule, chat.participant_id))) return false
+  if (isPaused(chat) || (await limitReached(rule, chat.participant_id))) return false
   // The name costs an extra Graph call, so only look it up first when it is used.
   if (rule.type != 'ai' && rule.reply.includes('{name}')) chat = await nameChat(account, chat)
   const name = chat.participant_username ? `@${chat.participant_username}` : ''
@@ -225,8 +275,8 @@ export async function runChatRule(account, chat, rule, message) {
 }
 
 // Sends one automatic DM and records it in the report and the conversation.
-async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, link, compose }) {
-  const entry = { channel, action: 'dm', person_id: chat.participant_id, person_name: chat.participant_username || '', incoming }
+async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, link, step = false, compose }) {
+  const entry = { channel, action: 'dm', step, person_id: chat.participant_id, person_name: chat.participant_username || '', incoming }
   const row = { user_id: account.user_id, chat_id: chat.id, direction: 'out', replied_by: repliedBy }
   let shown = ''
   try {

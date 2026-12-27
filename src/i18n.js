@@ -88,12 +88,15 @@ const messages = {
     },
     contact: {
       title: 'Contacts', hint: 'People who commented on or messaged your accounts', empty: 'No contacts yet',
-      search: 'Search username', find: 'Search', comments: '{count} comments', chat: 'Open DM',
+      search: 'Name, tag, email or note', find: 'Search', comments: '{count} comments', chat: 'Open DM',
+      open: 'Contact', export: 'Export CSV', stage: 'Stage', tags: 'Tags, separated by commas', email: 'Email', phone: 'Phone number', note: 'Note', saved: 'Contact saved',
+      stages: { all: 'Everyone', due: 'Due today', new: 'New', talking: 'Talking', interested: 'Interested', won: 'Customer', lost: 'Not buying' },
+      followUp: 'Remind me to get back to them', followUpNote: 'What about?', followUpHint: 'You see this on Home when the time comes. Nothing is sent by itself.', followUpDone: 'Done, clear the reminder', followUpAt: 'Get back on {time}',
     },
     queue: {
       title: '{count} waiting for you', done: 'Everyone has an answer', answered: '{count} automatic replies sent in the last 24 hours',
       empty: 'The queue is empty. The bot keeps answering, and whatever it cannot handle appears here.', filter: 'Show account',
-      comment: 'Comment on @{account}', chat: 'DM to @{account}', finish: 'Done', failed: 'The queue could not be loaded.', next: 'Next post: {time}, {count} account(s)',
+      comment: 'Comment on @{account}', chat: 'DM to @{account}', finish: 'Done', failed: 'The queue could not be loaded.', followUps: '{count} contact(s) to get back to', next: 'Next post: {time}, {count} account(s)',
     },
     dashboard: {
       card: {
@@ -114,6 +117,7 @@ const messages = {
       placeholder: 'Write a message…', send: 'Send', sending: 'Sending…', back: 'All conversations',
       by: { rule: 'Sent by a rule', ai: 'Sent by AI', manual: 'Sent by you' },
       failed: 'Not delivered: {message}', toast: 'Message sent',
+      filter: { label: 'Show', all: 'All', waiting: 'Unanswered', unread: 'Unread' },
       takeover: { badge: 'With you', off: 'The bot may answer here.', on: 'You are handling this chat. The bot returns at {time}.', start: 'Take over for 1 hour', resume: 'Hand back to the bot' },
     },
     knowledge: {
@@ -127,7 +131,7 @@ const messages = {
       title: 'Automation', hint: 'Rules that reply to comments for you', create: 'New rule',
       order: 'Keyword rules are checked first. A same-text or AI rule answers whatever is left; the oldest one wins.',
       empty: { title: 'No rules yet', message: 'Add a rule to reply automatically when a comment contains a keyword, or let AI answer.' },
-      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, anything: 'Any other message', byAi: 'AI answers: {prompt}', sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
+      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, anything: 'Any other message', reminds: 'Reminds after {time} if the link is unopened', limited: 'At most {count}× per person, {period}', byAi: 'AI answers: {prompt}', sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
       channel: { comment: 'Comments', chat: 'Direct messages', both: 'Comments and DMs', story: 'Story replies' },
       form: {
         create: 'New Rule', edit: 'Edit Rule', name: 'Name', namePlaceholder: 'Price question', kind: 'Reply with', account: 'Account',
@@ -140,8 +144,11 @@ const messages = {
         linkUrl: 'Link to send (optional)', linkTitle: 'Link button text', button: 'Ask for a tap first (optional button text)', linkText: 'Message with the link',
         buttonHint: 'With a tap button, the link is sent after the person taps it.', linkRequired: 'Fill in the link button and every message that goes with it',
         follow: 'Only send the link to followers', followText: 'Message for people who do not follow yet', followHint: 'It carries the same button, so they can tap again after following.',
-        caption: 'Let AI read the post caption', delay: 'Wait before answering', now: 'Answer right away', seconds: '{n} seconds', minutes: '{n} min',
-        hide: 'Hide the comment', once: 'Answer each person at most once a day', prompt: 'Instructions for AI', promptHint: 'Facts and tone the AI should use: opening hours, prices, policies.',
+        caption: 'Let AI read the post caption', delay: 'Wait before answering', now: 'Answer right away', seconds: '{n} seconds', minutes: '{n} min', hours: '{n} hours',
+        hide: 'Hide the comment', limit: 'Answer the same person', limitCount: 'At most', period: { 0: 'Every time', 1: 'Per hour', 6: 'Per 6 hours', 24: 'Per day', 168: 'Per week', 720: 'Per 30 days' },
+        ask: 'Ask before sending the link', askNothing: 'Nothing', askText: 'Question', askHint: 'Say what you will use it for. The answer is saved to the contact; after 3 unusable answers the link is sent anyway.', askRetry: 'If the answer is not usable (optional)',
+        remind: 'If the link is not opened', remindNever: 'Do nothing', remindAfter: 'Remind after {time}', remindText: 'Reminder', remindHint: 'Sent once with the same link, only while the 24-hour reply window is open.',
+        prompt: 'Instructions for AI', promptHint: 'Facts and tone the AI should use: opening hours, prices, policies.',
         required: 'Fill in the name, the keywords and at least one action', save: 'Save', cancel: 'Cancel',
       },
       alert: { title: 'Delete this rule?', message: '“{name}” stops replying right away.' },
@@ -250,12 +257,15 @@ const messages = {
     },
     contact: {
       title: 'Kontak', hint: 'Orang yang berkomentar atau mengirim pesan ke akunmu', empty: 'Belum ada kontak',
-      search: 'Cari username', find: 'Cari', comments: '{count} komentar', chat: 'Buka DM',
+      search: 'Nama, tag, email, atau catatan', find: 'Cari', comments: '{count} komentar', chat: 'Buka DM',
+      open: 'Kontak', export: 'Ekspor CSV', stage: 'Tahap', tags: 'Tag, pisahkan dengan koma', email: 'Email', phone: 'Nomor HP', note: 'Catatan', saved: 'Kontak tersimpan',
+      stages: { all: 'Semua', due: 'Waktunya dihubungi', new: 'Baru', talking: 'Lagi ngobrol', interested: 'Tertarik', won: 'Pelanggan', lost: 'Tidak jadi' },
+      followUp: 'Ingatkan aku menghubungi lagi', followUpNote: 'Soal apa?', followUpHint: 'Muncul di Beranda saat waktunya. Tidak ada pesan yang terkirim sendiri.', followUpDone: 'Sudah, hapus pengingat', followUpAt: 'Hubungi {time}',
     },
     queue: {
       title: '{count} pesan menunggu kamu', done: 'Semua sudah terjawab', answered: '{count} balasan otomatis terkirim dalam 24 jam terakhir',
       empty: 'Antrean kosong. Bot tetap menjawab, dan yang tidak bisa ditanganinya muncul di sini.', filter: 'Tampilkan akun',
-      comment: 'Komentar di @{account}', chat: 'DM ke @{account}', finish: 'Selesai', failed: 'Antrean gagal dimuat.', next: 'Berikutnya terbit: {time}, {count} akun',
+      comment: 'Komentar di @{account}', chat: 'DM ke @{account}', finish: 'Selesai', failed: 'Antrean gagal dimuat.', followUps: '{count} kontak waktunya dihubungi lagi', next: 'Berikutnya terbit: {time}, {count} akun',
     },
     dashboard: {
       card: {
@@ -276,6 +286,7 @@ const messages = {
       placeholder: 'Tulis pesan…', send: 'Kirim', sending: 'Mengirim…', back: 'Semua percakapan',
       by: { rule: 'Dikirim oleh aturan', ai: 'Dikirim oleh AI', manual: 'Dikirim olehmu' },
       failed: 'Gagal terkirim: {message}', toast: 'Pesan terkirim',
+      filter: { label: 'Tampilkan', all: 'Semua', waiting: 'Belum dijawab', unread: 'Belum dibaca' },
       takeover: { badge: 'Kamu tangani', off: 'Bot boleh menjawab di sini.', on: 'Kamu yang tangani. Bot kembali pukul {time}.', start: 'Ambil alih 1 jam', resume: 'Kembalikan ke bot' },
     },
     knowledge: {
@@ -289,7 +300,7 @@ const messages = {
       title: 'Automasi', hint: 'Aturan yang membalas komentar untukmu', create: 'Aturan baru',
       order: 'Aturan kata kunci dicek lebih dulu. Aturan teks sama atau AI menjawab sisanya; yang paling lama dibuat yang dipakai.',
       empty: { title: 'Belum ada aturan', message: 'Tambahkan aturan untuk membalas otomatis saat komentar memuat kata kunci, atau biarkan AI yang menjawab.' },
-      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, anything: 'Pesan apa pun yang lain', byAi: 'Dijawab AI: {prompt}', sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
+      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, anything: 'Pesan apa pun yang lain', reminds: 'Mengingatkan setelah {time} bila link belum dibuka', limited: 'Maksimal {count}× per orang, {period}', byAi: 'Dijawab AI: {prompt}', sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
       channel: { comment: 'Komentar', chat: 'Pesan langsung', both: 'Komentar dan DM', story: 'Balasan story' },
       form: {
         create: 'Aturan Baru', edit: 'Ubah Aturan', name: 'Nama', namePlaceholder: 'Tanya harga', kind: 'Balas dengan', account: 'Akun',
@@ -302,8 +313,11 @@ const messages = {
         linkUrl: 'Link yang dikirim (opsional)', linkTitle: 'Teks tombol link', button: 'Minta ketuk tombol dulu (teks tombol, opsional)', linkText: 'Pesan berisi link',
         buttonHint: 'Kalau tombol ini diisi, link baru dikirim setelah orangnya mengetuk.', linkRequired: 'Isi teks tombol link dan semua pesan berisi link atau ajakan follow',
         follow: 'Kirim link hanya ke follower', followText: 'Pesan untuk yang belum follow', followHint: 'Tombolnya ikut dikirim lagi, jadi mereka bisa mengetuk ulang setelah follow.',
-        caption: 'Izinkan AI membaca caption postingan', delay: 'Tunggu sebelum membalas', now: 'Langsung balas', seconds: '{n} detik', minutes: '{n} menit',
-        hide: 'Sembunyikan komentar', once: 'Balas tiap orang paling banyak sekali sehari', prompt: 'Instruksi untuk AI', promptHint: 'Fakta dan gaya yang dipakai AI: jam buka, harga, kebijakan.',
+        caption: 'Izinkan AI membaca caption postingan', delay: 'Tunggu sebelum membalas', now: 'Langsung balas', seconds: '{n} detik', minutes: '{n} menit', hours: '{n} jam',
+        hide: 'Sembunyikan komentar', limit: 'Balas orang yang sama', limitCount: 'Maksimal', period: { 0: 'Setiap kali', 1: 'Per jam', 6: 'Per 6 jam', 24: 'Per hari', 168: 'Per minggu', 720: 'Per 30 hari' },
+        ask: 'Minta dulu sebelum kirim link', askNothing: 'Tidak minta apa-apa', askText: 'Pertanyaan', askHint: 'Sebutkan dipakai untuk apa. Jawabannya tersimpan di kontak; setelah 3 jawaban yang tidak pas, link tetap dikirim.', askRetry: 'Bila jawabannya tidak pas (opsional)',
+        remind: 'Bila link belum dibuka', remindNever: 'Biarkan saja', remindAfter: 'Ingatkan setelah {time}', remindText: 'Pesan pengingat', remindHint: 'Terkirim sekali dengan link yang sama, selama jendela balas 24 jam masih terbuka.',
+        prompt: 'Instruksi untuk AI', promptHint: 'Fakta dan gaya yang dipakai AI: jam buka, harga, kebijakan.',
         required: 'Isi nama, kata kunci, dan minimal satu tindakan', save: 'Simpan', cancel: 'Batal',
       },
       alert: { title: 'Hapus aturan ini?', message: '“{name}” langsung berhenti membalas.' },
@@ -383,9 +397,10 @@ export function formatRelative(date) {
   return formatter.format(Math.round(diff), 'second')
 }
 
+const pad = (n) => String(n).padStart(2, '0')
+
 export function formatDate(date) {
   const d = new Date(date)
-  const pad = (n) => String(n).padStart(2, '0')
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
@@ -395,7 +410,7 @@ export function formatDay(date) {
 
 export function formatTime(date) {
   const d = new Date(date)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 export function formatRupiah(value) {
@@ -412,4 +427,9 @@ export function te(path) {
 
 export function formatDayLong(date) {
   return new Intl.DateTimeFormat(locale.value == 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date))
+}
+
+export function toLocal(date) {
+  const d = new Date(date)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }

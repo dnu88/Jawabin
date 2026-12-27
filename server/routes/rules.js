@@ -6,12 +6,14 @@ const ruleDoc = (row) => ({
   _id: row.id, accountId: row.account_id || '', name: row.name, type: row.type, keywords: row.keywords,
   reply: row.reply, prompt: row.prompt, channel: row.channel || 'comment', isActive: row.is_active, createdAt: row.created_at,
   exactMatch: !!row.exact_match, exclude: row.exclude || [], publicReply: row.public_reply !== false,
-  dmReply: row.dm_reply || '', hideComment: !!row.hide_comment, oncePerDay: !!row.once_per_day,
+  dmReply: row.dm_reply || '', hideComment: !!row.hide_comment, limitCount: row.limit_count || 1, limitHours: row.limit_hours || 0,
   mediaId: row.media_id || '', mediaLabel: row.media_label || '', delaySeconds: row.delay_seconds || 0, useCaption: !!row.use_caption,
   buttonText: row.button_text || '', linkText: row.link_text || '', linkTitle: row.link_title || '', linkUrl: row.link_url || '',
   requireFollow: !!row.require_follow, followText: row.follow_text || '',
+  askFor: row.ask_for || '', askText: row.ask_text || '', askRetry: row.ask_retry || '', remindMinutes: row.remind_minutes || 0, remindText: row.remind_text || '',
 })
 
+const PERIODS = [0, 1, 6, 24, 168, 720] // hours
 const CHANNELS = ['comment', 'chat', 'both', 'story']
 const words = (list) => (Array.isArray(list) ? list : []).map((word) => String(word).trim()).filter(Boolean).slice(0, 30)
 
@@ -35,7 +37,9 @@ async function clean(user, body) {
     public_reply: channel != 'comment' || body.publicReply !== false,
     dm_reply: onComments ? String(body.dmReply || '').trim().slice(0, 1000) : '',
     hide_comment: onComments && body.hideComment === true,
-    once_per_day: body.oncePerDay === true,
+    // Pages opened before this field existed still send oncePerDay.
+    limit_hours: PERIODS.includes(body.limitHours) ? body.limitHours : body.oncePerDay === true ? 24 : 0,
+    limit_count: Math.min(20, Math.max(1, Math.round(Number(body.limitCount)) || 1)),
     reply: type != 'ai' ? String(body.reply || '').trim().slice(0, 1000) : '',
     prompt: type == 'ai' ? String(body.prompt || '').trim().slice(0, 4000) : '',
     is_active: body.isActive !== false,
@@ -46,6 +50,7 @@ async function clean(user, body) {
     media_label: '',
     button_text: '', link_text: '', link_title: '', link_url: '',
     require_follow: false, follow_text: '',
+    ask_for: '', ask_text: '', ask_retry: '', remind_minutes: 0, remind_text: '',
   }
   if (values.media_id) {
     if (!/^\d+$/.test(values.media_id) || !values.account_id) throw new HttpError(400, 'choose the account of the post')
@@ -62,10 +67,19 @@ async function clean(user, body) {
       values.follow_text = String(body.followText || '').trim()
       if (!values.button_text || !values.follow_text) throw new HttpError(400, 'asking for a follow needs the tap button and a message')
     }
+    if (['email', 'phone'].includes(body.askFor)) {
+      Object.assign(values, { ask_for: body.askFor, ask_text: String(body.askText || '').trim(), ask_retry: String(body.askRetry || '').trim() })
+      if (!values.button_text || !values.ask_text) throw new HttpError(400, 'asking for contact details needs the tap button and a question')
+    }
+    if (Number(body.remindMinutes) > 0) {
+      Object.assign(values, { remind_minutes: Math.min(1380, Math.max(10, Math.round(Number(body.remindMinutes)))), remind_text: String(body.remindText || '').trim() })
+      // Until the person taps, Meta allows only the first DM.
+      if (!values.button_text || !values.remind_text) throw new HttpError(400, 'a reminder needs the tap button and a message')
+    }
     if (!secure(values.link_url) || values.link_url.length > 1000) throw new HttpError(400, 'the link must start with https://')
     if (!values.link_title || (values.button_text && !values.link_text)) throw new HttpError(400, 'fill in the button and the message with the link')
     if ([values.link_title, values.button_text].some((text) => text.length > BUTTON_TITLE)) throw new HttpError(400, 'button text is too long (20 characters max)')
-    if ([values.dm_reply, values.link_text, values.follow_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
+    if ([values.dm_reply, values.link_text, values.follow_text, values.ask_text, values.ask_retry, values.remind_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
   }
   if (!values.name) throw new HttpError(400, 'name is required')
   if (type == 'keyword' && !values.keywords.length) throw new HttpError(400, 'keywords are required')

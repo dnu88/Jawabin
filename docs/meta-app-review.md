@@ -28,14 +28,14 @@ Requirements below were read from Meta's documentation on 2026-12-24:
 ### `instagram_manage_comments`
 
 > Sosmio uses instagram_manage_comments to show the comments customers leave on the connected account's posts and to publish the
-> owner's replies. On the Comment page the owner reads a new comment, clicks Reply, writes an answer and clicks Send; the reply
+> owner's replies. On the Inbox page the owner reads a new comment, clicks Reply, writes an answer and clicks Send; the reply
 > appears on Instagram under that comment. The owner can also write a rule that replies to comments, or hides comments that contain
 > keywords the owner chose, such as spam. Sosmio only handles comments on the connected account's own content and never deletes them.
 
 ### `instagram_manage_messages`
 
 > Sosmio uses instagram_manage_messages to show direct messages customers send to the connected account and to send the owner's
-> replies. On the Conversation page the owner opens a conversation, reads the message and replies. The owner can also write a keyword
+> replies. Under Inbox → DMs the owner opens a conversation, reads the message and replies. The owner can also write a keyword
 > rule that answers common questions, and can turn it off at any time. A rule can also send one private reply to a person who
 > commented on the business's post. Sosmio only messages people who commented on or messaged the business first, and the reply box is
 > disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
@@ -62,9 +62,9 @@ Replace the bracketed part first. Put credentials only in Meta's credential fiel
 > 3. Open Account Integration. The Instagram account @[demo account] is already connected. To test the permission flow, click
 >    Connect Instagram and choose a business and an Instagram professional account you manage.
 > 4. instagram_basic: the username, name and profile picture appear on Account Integration.
-> 5. instagram_manage_comments: from another Instagram account, comment on a post of the connected account. Open Comment, reload the
+> 5. instagram_manage_comments: from another Instagram account, comment on a post of the connected account. Open Inbox, reload the
 >    page, click Reply, write an answer and click Send. The reply appears on Instagram.
-> 6. instagram_manage_messages: from another Instagram account, send a direct message to the connected account. Open Conversation,
+> 6. instagram_manage_messages: from another Instagram account, send a direct message to the connected account. Open Inbox → DMs,
 >    select it, write a reply and click Send. The reply arrives in Instagram.
 > 7. Optional: in Automation Content, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save.
 >    Send a message containing the keyword to receive the automatic reply.
@@ -82,6 +82,7 @@ Meta may ask these after business verification. The owner answers; these are the
 | AI provider | Only if the owner of an account configures one with their own key; none is configured today |
 | Security | Instagram tokens and AI keys encrypted; per-user database access rules; HTTPS |
 | Deletion | Self-service in Settings → Profile, or by email within 30 days: https://sosmio.my.id/data-deletion |
+| Contact details | Optional: a rule may ask the person for an email or phone number after they tap a button; the typed answer is stored for that account owner only and never sent to Meta |
 | Sale or advertising use | None |
 
 Do not guess answers about requests from public authorities or formal security certification; the owner must answer those.

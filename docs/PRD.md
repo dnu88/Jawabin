@@ -27,13 +27,13 @@ Gratis, khusus akun Instagram profesional.
 4. Ambil alih: bot berhenti di satu chat saat pemiliknya menjawab sendiri.
 5. Bekal AI: fakta yang boleh dipakai AI, dengan kunci AI milik pengguna.
 6. Jadwal posting gambar, video, dan story.
-7. Laporan, daftar kontak, dan hapus akun mandiri.
+7. Laporan, kontak dengan catatan dan pengingat, dan hapus akun mandiri.
 
 Threads, Facebook Page, dan YouTube sudah jalan untuk akun uji. Masing-masing dibuka untuk umum setelah izin platformnya lolos.
 
 ## Nanti, setelah ada pengguna nyata
 
-Pengingat link, minta email atau nomor HP, catatan kontak, anggota tim, paket berbayar, TikTok, dan LinkedIn. Rincian:
+Pertanyaan pembuka DM, balasan mention story, sinkronisasi komentar lama, template aturan, anggota tim, paket berbayar, TikTok, dan LinkedIn. Rincian:
 [perbandingan dengan Repliz](audit/repliz-parity-2026-12-27.md).
 
 ## Tidak dibuat

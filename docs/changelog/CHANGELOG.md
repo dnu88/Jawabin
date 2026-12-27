@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-27 — pengingat link, minta kontak, dan catatan pelanggan
+
+- **Pengingat:** aturan bertombol bisa mengingatkan sekali, 30 menit sampai 23 jam setelah link dikirim, bila link belum dibuka. Dilewati bila
+  jendela 24 jam tutup, chat sedang diambil alih, atau orangnya sudah mendapat link yang lebih baru.
+- **Minta email atau nomor HP** sebelum link. Jawaban disimpan di kontak, orang yang sudah pernah menjawab tidak ditanya lagi, dan setelah tiga
+  jawaban yang tidak pas link tetap dikirim. Kebijakan privasi diperbarui.
+- **Kontak:** tahap, tag, email, nomor HP, catatan, pengingat menghubungi lagi (muncul di Beranda), pencarian, dan ekspor CSV. Kartu yang sama
+  terbuka dari DM.
+- **DM:** saringan Belum dijawab dan Belum dibaca.
+- **Batas balasan per orang:** 1 sampai 20 kali per jam, 6 jam, hari, minggu, atau 30 hari. Aturan "sekali sehari" lama ikut terbawa.
+- Migrasi 0022. Belum terbukti di akun nyata: pengingat dan pertanyaan email atau nomor HP.
+
 ## 2026-12-27 — tab Pesan dan Jadwal
 
 - Jadwal posting punya tab sendiri di HP. Komentar dan DM digabung di menu **Pesan**, dengan pilihan Komentar atau DM di atas halamannya.

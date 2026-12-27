@@ -1,7 +1,8 @@
 import { HttpError, json, pageParams, paged } from '../http.js'
 import { db, check } from '../db.js'
 import { sendMessage } from '../instagram.js'
-import { MAX_TEXT_BYTES, isPaused, nameChat, takeOver, textBytes, windowOpen } from '../chat.js'
+import { contactDoc } from './contacts.js'
+import { MAX_TEXT_BYTES, WINDOW_MS, isPaused, nameChat, takeOver, textBytes, windowOpen } from '../chat.js'
 
 const chatDoc = (row) => ({
   _id: row.id,
@@ -35,14 +36,11 @@ async function ownChat(user, id) {
 
 export async function listChats(user, _body, url) {
   const params = pageParams(url)
-  const { data, count } = check(
-    await db()
-      .from('chats')
-      .select('*, accounts(username, picture, platform)', { count: 'exact' })
-      .eq('user_id', user.id)
-      .order('last_message_at', { ascending: false })
-      .range(params.from, params.to),
-  )
+  let query = db().from('chats').select('*, accounts(username, picture, platform)', { count: 'exact' }).eq('user_id', user.id)
+  const filter = url.searchParams.get('filter')
+  if (filter == 'unread') query = query.gt('unread', 0)
+  if (filter == 'waiting') query = query.eq('waiting', true).gte('last_inbound_at', new Date(Date.now() - WINDOW_MS).toISOString())
+  const { data, count } = check(await query.order('last_message_at', { ascending: false }).range(params.from, params.to))
   return json(paged(data, count, params, chatDoc))
 }
 
@@ -53,8 +51,9 @@ export async function getChat(user, _body, _url, id) {
   const rows = check(
     await db().from('messages').select('*').eq('user_id', user.id).eq('chat_id', id).order('created_at', { ascending: false }).limit(100),
   )
+  const contact = check(await db().from('contacts').select('*').eq('user_id', user.id).eq('account_id', row.account_id).eq('person_id', row.participant_id).maybeSingle())
   if (chat.unread) check(await db().from('chats').update({ unread: 0 }).eq('id', id))
-  return json({ chat: chatDoc({ ...chat, unread: 0 }), messages: (rows || []).slice().reverse().map(messageDoc) })
+  return json({ chat: chatDoc({ ...chat, unread: 0 }), messages: (rows || []).slice().reverse().map(messageDoc), contact: contact && contactDoc(contact, row.accounts) })
 }
 
 // Manual reply. Meta rejects anything outside the 24-hour window, so refuse it

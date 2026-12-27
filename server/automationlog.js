@@ -15,10 +15,13 @@ export async function logAction(account, rule, entry) {
   }
 }
 
-// True when this rule already answered this person in the last 24 hours.
-export async function answeredToday(rule, personId, now = Date.now()) {
-  if (!rule.once_per_day || !personId) return false
-  const since = new Date(now - 24 * 60 * 60 * 1000).toISOString()
-  const rows = check(await db().from('automation_logs').select('id').eq('rule_id', rule.id).eq('person_id', personId).eq('status', 'success').gte('created_at', since).limit(1))
-  return rows.length > 0
+// True when this rule used up its answers to this person for the period. One
+// answer can log several actions, so the busiest action is what counts.
+export async function limitReached(rule, personId, now = Date.now()) {
+  if (!rule.limit_hours || !personId) return false
+  const since = new Date(now - rule.limit_hours * 60 * 60 * 1000).toISOString()
+  const rows = check(await db().from('automation_logs').select('action').eq('rule_id', rule.id).eq('person_id', personId).eq('status', 'success').eq('step', false).gte('created_at', since).limit(100))
+  const counts = {}
+  for (const { action } of rows) counts[action] = (counts[action] || 0) + 1
+  return Math.max(0, ...Object.values(counts)) >= (rule.limit_count || 1)
 }

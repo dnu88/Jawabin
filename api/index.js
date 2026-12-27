@@ -7,7 +7,8 @@ import { finishChat, getChat, listChats, pauseChat, sendChatMessage } from '../s
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
 import { createKnowledge, deleteKnowledge, listKnowledge, updateKnowledge } from '../server/routes/knowledge.js'
-import { listContacts, listReports } from '../server/routes/reports.js'
+import { listContacts, saveContact } from '../server/routes/contacts.js'
+import { listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
 import { pollReplies } from '../server/replypoll.js'
@@ -54,6 +55,7 @@ const routes = [
   ['PUT', 'chats/:id/done', finishChat, ['chat', 'done']],
   ['GET', 'reports', listReports],
   ['GET', 'contacts', listContacts],
+  ['PUT', 'contacts', saveContact, ['contact', 'update']],
   ['GET', 'posts', listPosts],
   ['POST', 'posts', createPost, ['schedule', 'create']],
   ['POST', 'posts/upload', createUpload],

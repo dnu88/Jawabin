@@ -6,13 +6,15 @@ const BASE = process.env.PUBLIC_URL || 'https://sosmio.my.id'
 // Previews and scanners open links too; they still get the page, but no count.
 const ROBOT = /bot|crawl|spider|preview|facebookexternal|facebookcatalog|meta-external/i
 
+export const linkAddress = (id) => `${BASE}/l/${id}`
+
 // A personal short link for one recipient. Counting is an extra: when it cannot
 // be stored, the person gets the original link.
 export async function trackedUrl(account, rule, personId) {
   try {
     const id = randomBytes(9).toString('base64url')
     check(await db().from('tracked_links').insert({ id, user_id: account.user_id, account_id: account.id, rule_id: rule.id, person_id: personId || '', url: rule.link_url }))
-    return `${BASE}/l/${id}`
+    return linkAddress(id)
   } catch (error) {
     console.error('link not tracked', error.message)
     return rule.link_url

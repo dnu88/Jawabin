@@ -36,6 +36,10 @@ function fakeDb({ comments = [], accounts = 0, usage = [], ...tables } = {}) {
           q.filters.push((row) => row[column] >= value)
           return q
         },
+        lte(column, value) {
+          q.filters.push((row) => row[column] <= value)
+          return q
+        },
         in(column, values) {
           q.filters.push((row) => values.includes(row[column]))
           return q
@@ -185,8 +189,9 @@ describe('GET /queue', () => {
   it('counts only delivered replies of the last day and the accounts of the next post', async () => {
     const log = (over) => ({ user_id: 'user-1', status: 'success', action: 'reply', created_at: ago(3), ...over })
     const post = (publish_at, status = 'scheduled') => ({ user_id: 'user-1', status, publish_at })
-    const body = await queue({ automation_logs: [log(), log({ status: 'failed' }), log({ action: 'hide' }), log({ created_at: ago(30) })], scheduled_posts: [post('t1'), post('t1', 'ready'), post('t2'), post('t1', 'draft')] })
+    const body = await queue({ contact_details: [{ user_id: 'user-1', follow_up_at: ago(1) }, { user_id: 'user-1', follow_up_at: ago(-1) }, { user_id: 'user-2', follow_up_at: ago(1) }], automation_logs: [log(), log({ status: 'failed' }), log({ action: 'hide' }), log({ created_at: ago(30) })], scheduled_posts: [post('t1'), post('t1', 'ready'), post('t2'), post('t1', 'draft')] })
     expect(body.answered).toBe(1)
+    expect(body.followUps).toBe(1)
     expect(body.next).toEqual({ at: 't1', posts: 2 })
   })
 })

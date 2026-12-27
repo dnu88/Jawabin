@@ -21,7 +21,7 @@ const moduleIcons = {
 }
 const sourceIcons = { api: 'mingcute:web-line', oauth: 'mingcute:plugin-2-line', ai_assistant: 'mingcute:ai-line' }
 // The server only records these modules; the rest belong to demo-only pages.
-const moduleKeys = authEnabled ? ['account', 'comment', 'chat', 'automation', 'setting'] : Object.keys(moduleIcons)
+const moduleKeys = authEnabled ? ['account', 'comment', 'chat', 'contact', 'schedule', 'automation', 'setting'] : Object.keys(moduleIcons)
 const hiddenDetails = ['count', 'platform', 'method']
 
 const empty = () => ({ module: '', source: '', status: '', period: '' })

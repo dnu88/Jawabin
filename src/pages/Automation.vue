@@ -16,13 +16,17 @@ function flowFields(rule = {}) {
     mediaId: rule.mediaId || '', mediaLabel: rule.mediaLabel || '', delaySeconds: rule.delaySeconds || 0, useCaption: !!rule.useCaption,
     buttonText: rule.buttonText || '', linkText: rule.linkText || '', linkTitle: rule.linkTitle || '', linkUrl: rule.linkUrl || '',
     requireFollow: !!rule.requireFollow, followText: rule.followText || '',
+    askFor: rule.askFor || '', askText: rule.askText || '', askRetry: rule.askRetry || '', remindMinutes: rule.remindMinutes || 0, remindText: rule.remindText || '',
+    limitHours: rule.limitHours || 0, limitCount: rule.limitCount || 1,
   }
 }
 const view = ref('rules')
 const facts = ref(null)
 const state = reactive({ loading: true, docs: [], accounts: [] })
-const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, oncePerDay: false, ...flowFields() })
+const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, ...flowFields() })
 const delays = [0, 10, 30, 60, 300, 900, 1800, 3600]
+const reminders = [0, 30, 60, 180, 360, 720, 1380]
+const duration = (minutes) => (minutes < 60 ? t('automation.form.minutes', { n: minutes }) : t('automation.form.hours', { n: minutes / 60 }))
 const posts = reactive({ loading: false, failed: false, docs: [] })
 const onComments = computed(() => ['comment', 'both'].includes(form.channel))
 const split = (text) => text.split(',').map((word) => word.trim()).filter(Boolean)
@@ -31,7 +35,7 @@ const accountName = (id) => {
   const account = state.accounts.find((item) => item._id == id)
   return account ? `@${account.username}` : t('automation.all')
 }
-const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, oncePerDay: rule.oncePerDay, ...flowFields(rule) })
+const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, ...flowFields(rule) })
 
 async function load() {
   state.loading = true
@@ -50,7 +54,7 @@ function openForm(rule = null) {
     name: rule?.name || '', type: rule?.type || 'keyword', channel: rule?.channel || 'comment', keywords: (rule?.keywords || []).join(', '),
     reply: rule?.reply || '', prompt: rule?.prompt || '', accountId: rule?.accountId || '', isActive: rule?.isActive ?? true,
     exactMatch: !!rule?.exactMatch, exclude: (rule?.exclude || []).join(', '), publicReply: rule?.publicReply ?? true,
-    dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, oncePerDay: !!rule?.oncePerDay, ...flowFields(rule || {}),
+    dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, ...flowFields(rule || {}),
   })
 }
 
@@ -66,14 +70,16 @@ async function submit() {
   if (form.channel != 'comment' || !form.accountId) Object.assign(flow, { mediaId: '', mediaLabel: '' })
   if (flow.mediaId) flow.mediaLabel = posts.docs.find((post) => post._id == flow.mediaId)?.caption || flow.mediaLabel
   if (!dmReply || !flow.linkUrl.trim()) Object.assign(flow, { buttonText: '', linkText: '', linkTitle: '', linkUrl: '' })
-  if (!flow.linkUrl || !flow.buttonText.trim()) flow.requireFollow = false
+  if (!flow.linkUrl || !flow.buttonText.trim()) Object.assign(flow, { requireFollow: false, askFor: '', remindMinutes: 0 })
+  if (!flow.askFor) Object.assign(flow, { askText: '', askRetry: '' })
+  if (!flow.remindMinutes) flow.remindText = ''
   if (!flow.requireFollow) flow.followText = ''
-  const linked = !flow.linkUrl || (flow.linkTitle.trim() && (!flow.buttonText.trim() || flow.linkText.trim()) && (!flow.requireFollow || flow.followText.trim()))
+  const linked = !flow.linkUrl || (flow.linkTitle.trim() && (!flow.buttonText.trim() || flow.linkText.trim()) && (!flow.requireFollow || flow.followText.trim()) && (!flow.askFor || flow.askText.trim()) && (!flow.remindMinutes || flow.remindText.trim()))
   form.error = !filled ? t('automation.form.required') : linked ? '' : t('automation.form.linkRequired')
   if (form.error) return
   form.loading = true
   try {
-    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, oncePerDay: form.oncePerDay, ...flow })
+    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, ...flow })
     showToast(t('automation.toast.saved'), 'success')
     form.open = false
     load()
@@ -157,12 +163,15 @@ onMounted(load)
           <Bubble>{{ rule.type == 'keyword' ? rule.keywords.join(', ') : t('automation.anything') }}</Bubble>
           <Bubble v-if="rule.publicReply !== false" mine>{{ rule.type == 'ai' ? t('automation.byAi', { prompt: rule.prompt }) : rule.reply }}</Bubble>
           <Bubble v-if="rule.dmReply" mine>{{ t('automation.sendsDm', { text: rule.dmReply }) }}</Bubble>
+          <Bubble v-if="rule.askFor" mine>{{ rule.askText }}</Bubble>
           <Bubble v-if="rule.linkUrl" mine>{{ rule.buttonText ? `[${rule.buttonText}] → ` : '' }}[{{ rule.linkTitle }}] {{ rule.linkUrl }}</Bubble>
         </div>
         <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/70">
           <li>{{ t(`automation.channel.${rule.channel || 'comment'}`) }}, {{ accountName(rule.accountId) }}</li>
           <li v-if="rule.mediaId" class="wrap-anywhere">{{ t('automation.onPost', { post: rule.mediaLabel || rule.mediaId }) }}</li>
           <li v-if="rule.requireFollow">{{ t('automation.followFirst') }}</li>
+          <li v-if="rule.remindMinutes">{{ t('automation.reminds', { time: duration(rule.remindMinutes) }) }}</li>
+          <li v-if="rule.limitHours">{{ t('automation.limited', { count: rule.limitCount, period: t(`automation.form.period.${rule.limitHours}`).toLowerCase() }) }}</li>
           <li v-if="rule.hideComment">{{ t('automation.hides') }}</li>
           <li v-if="rule.linksSent" class="font-medium text-base-content">{{ t('automation.opened', { opened: rule.linksOpened, sent: rule.linksSent }) }}</li>
         </ul>
@@ -288,6 +297,36 @@ onMounted(load)
             <textarea id="rule-follow-text" v-model="form.followText" rows="2" maxlength="640" class="w-full textarea" />
             <p class="text-xs text-base-content/70">{{ t('automation.form.followHint') }}</p>
           </div>
+          <div class="flex flex-col gap-1">
+            <label for="rule-ask" class="text-xs text-base-content/70">{{ t('automation.form.ask') }}</label>
+            <select id="rule-ask" v-model="form.askFor" class="w-full select">
+              <option value="">{{ t('automation.form.askNothing') }}</option>
+              <option value="email">{{ t('contact.email') }}</option>
+              <option value="phone">{{ t('contact.phone') }}</option>
+            </select>
+          </div>
+          <template v-if="form.askFor">
+            <div class="flex flex-col gap-1">
+              <label for="rule-ask-text" class="text-xs text-base-content/70">{{ t('automation.form.askText') }}</label>
+              <textarea id="rule-ask-text" v-model="form.askText" rows="2" maxlength="640" class="w-full textarea" />
+              <p class="text-xs text-base-content/70">{{ t('automation.form.askHint') }}</p>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rule-ask-retry" class="text-xs text-base-content/70">{{ t('automation.form.askRetry') }}</label>
+              <input id="rule-ask-retry" v-model="form.askRetry" type="text" maxlength="640" class="w-full input" />
+            </div>
+          </template>
+          <div class="flex flex-col gap-1">
+            <label for="rule-remind" class="text-xs text-base-content/70">{{ t('automation.form.remind') }}</label>
+            <select id="rule-remind" v-model.number="form.remindMinutes" class="w-full select">
+              <option v-for="minutes in reminders" :key="minutes" :value="minutes">{{ minutes ? t('automation.form.remindAfter', { time: duration(minutes) }) : t('automation.form.remindNever') }}</option>
+            </select>
+          </div>
+          <div v-if="form.remindMinutes" class="flex flex-col gap-1">
+            <label for="rule-remind-text" class="text-xs text-base-content/70">{{ t('automation.form.remindText') }}</label>
+            <textarea id="rule-remind-text" v-model="form.remindText" rows="2" maxlength="640" class="w-full textarea" />
+            <p class="text-xs text-base-content/70">{{ t('automation.form.remindHint') }}</p>
+          </div>
         </template>
         </template>
       </div>
@@ -301,10 +340,18 @@ onMounted(load)
           <option v-for="seconds in delays" :key="seconds" :value="seconds">{{ seconds ? seconds < 60 ? t('automation.form.seconds', { n: seconds }) : t('automation.form.minutes', { n: seconds / 60 }) : t('automation.form.now') }}</option>
         </select>
       </div>
-      <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
-        {{ t('automation.form.once') }}
-        <input v-model="form.oncePerDay" type="checkbox" class="toggle toggle-sm" />
-      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="min-w-0 flex flex-col gap-1" :class="{ 'col-span-2': !form.limitHours }">
+          <label for="rule-limit" class="text-xs text-base-content/70">{{ t('automation.form.limit') }}</label>
+          <select id="rule-limit" v-model.number="form.limitHours" class="w-full select">
+            <option v-for="hours in [0, 1, 6, 24, 168, 720]" :key="hours" :value="hours">{{ t(`automation.form.period.${hours}`) }}</option>
+          </select>
+        </div>
+        <div v-if="form.limitHours" class="min-w-0 flex flex-col gap-1">
+          <label for="rule-limit-count" class="text-xs text-base-content/70">{{ t('automation.form.limitCount') }}</label>
+          <input id="rule-limit-count" v-model.number="form.limitCount" type="number" min="1" max="20" class="w-full input" />
+        </div>
+      </div>
       <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.active') }}
         <input v-model="form.isActive" type="checkbox" class="toggle toggle-sm" />

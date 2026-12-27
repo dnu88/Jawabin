@@ -1,7 +1,9 @@
 <script setup>
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Bubble from '../components/Bubble.vue'
+import ContactCard from '../components/ContactCard.vue'
 import InboxTabs from '../components/InboxTabs.vue'
 import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
@@ -22,14 +24,18 @@ const state = reactive({
   draft: '',
   sending: false,
   switching: false,
+  filter: '',
+  contact: null,
+  card: false,
 })
+const route = useRoute()
 
 const thread = ref(null)
 
 async function loadList(page = 1) {
   state.loading = true
   try {
-    const { data } = await getChats({ page, limit: 20 })
+    const { data } = await getChats({ page, limit: 20, filter: state.filter })
     state.list = data.docs
     state.page = data.page
     state.totalPages = data.totalPages
@@ -50,10 +56,12 @@ async function open(id) {
   state.loadingThread = true
   state.chat = null
   state.messages = []
+  state.contact = null
   try {
     const data = await getChat(id)
     state.chat = data.chat
     state.messages = data.messages
+    state.contact = data.contact
     const row = state.list.find((item) => item._id == id)
     if (row) Object.assign(row, { unread: 0, participant: data.chat.participant })
     await scrollDown()
@@ -98,7 +106,17 @@ async function takeOver(paused) {
   state.switching = false
 }
 
-onMounted(loadList)
+function pick(filter) {
+  state.filter = filter
+  state.selected = ''
+  state.chat = null
+  loadList()
+}
+
+onMounted(() => {
+  if (route.query.chat) open(String(route.query.chat))
+  loadList()
+})
 watch(() => state.page, (page) => loadList(page))
 </script>
 
@@ -110,6 +128,9 @@ watch(() => state.page, (page) => loadList(page))
         class="w-full lg:w-72 shrink-0 flex flex-col border-base-200 lg:border-r overflow-y-auto"
         :class="state.selected ? 'hidden lg:flex' : 'flex'"
       >
+        <div class="flex gap-1.5 p-3 border-b border-base-200" role="group" :aria-label="t('chat.filter.label')">
+          <button v-for="filter in ['', 'waiting', 'unread']" :key="filter" class="btn btn-xs" :class="{ 'btn-neutral': state.filter == filter }" :aria-pressed="state.filter == filter" @click="pick(filter)">{{ t(`chat.filter.${filter || 'all'}`) }}</button>
+        </div>
         <div v-if="state.loading" class="p-3 flex flex-col gap-2">
           <RowSkeleton v-for="n in 4" :key="n" />
         </div>
@@ -158,6 +179,7 @@ watch(() => state.page, (page) => loadList(page))
               <div class="text-sm font-semibold truncate">{{ state.chat.participant }}</div>
               <div class="text-xs text-base-content/70 truncate">@{{ state.chat.account?.username || 'instagram' }}</div>
             </div>
+            <button v-if="state.contact" class="btn btn-sm shrink-0" @click="state.card = true">{{ t('contact.open') }}</button>
           </header>
 
           <div ref="thread" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
@@ -204,4 +226,5 @@ watch(() => state.page, (page) => loadList(page))
       </section>
     </div>
   </Page>
+  <ContactCard :contact="state.card ? state.contact : null" @close="state.card = false" @saved="state.contact = $event" />
 </template>

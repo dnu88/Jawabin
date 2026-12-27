@@ -12,7 +12,7 @@ const heading = computed(() => (isDeletion.value ? 'Penghapusan Data' : isPrivac
 const deletionSections = [
   {
     title: 'Hapus sendiri dari dalam aplikasi',
-    body: 'Masuk ke Sosmio, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, catatan Bekal AI, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
+    body: 'Masuk ke Sosmio, buka Pengaturan → Profil, lalu pilih Hapus akun dan ketik email akun Anda untuk konfirmasi. Akun langsung dihapus bersama semua data yang tersimpan: akun Instagram yang terhubung beserta token aksesnya, komentar, pesan, aturan balasan, kontak beserta email, nomor HP, dan catatannya, catatan Bekal AI, pengaturan dan kunci AI, riwayat pemakaian, dan log aktivitas. Penghapusan ini permanen.',
   },
   {
     title: 'Hanya memutuskan akun Instagram',
@@ -36,11 +36,11 @@ const sections = computed(() =>
     ? [
         {
           title: 'Data yang kami kumpulkan',
-          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut, termasuk nama pengguna Instagram pengirimnya. Jika aturan balasan Anda mengirim link, kami mencatat apakah penerima membukanya. Jika aturan itu meminta follow, kami menanyakan status follow penerima ke Meta saat itu juga dan tidak menyimpan jawabannya. File dan caption yang Anda jadwalkan disimpan sampai postingannya terbit; file dihapus dari server kami setelah terbit, atau dalam sekitar dua hari setelah Anda menghapus jadwalnya.',
+          body: 'Saat Anda mendaftar, kami menyimpan alamat email dan nama yang Anda isi. Saat Anda menghubungkan akun Instagram profesional, kami menyimpan nama pengguna, ID akun, foto profil, token akses terenkripsi, serta komentar dan pesan langsung yang diterima akun tersebut, termasuk nama pengguna Instagram pengirimnya. Jika aturan balasan Anda mengirim link, kami mencatat apakah penerima membukanya. Jika aturan itu meminta email atau nomor HP, jawaban yang diketik penerima disimpan di kontak Anda, bersama tahap, tag, catatan, dan pengingat yang Anda tulis tentang orang itu. Jika aturan itu meminta follow, kami menanyakan status follow penerima ke Meta saat itu juga dan tidak menyimpan jawabannya. File dan caption yang Anda jadwalkan disimpan sampai postingannya terbit; file dihapus dari server kami setelah terbit, atau dalam sekitar dua hari setelah Anda menghapus jadwalnya.',
         },
         {
           title: 'Cara kami memakai data',
-          body: 'Data dipakai hanya untuk menampilkan komentar dan percakapan di dasbor Anda, menjalankan aturan balasan otomatis yang Anda buat, dan mencatat pemakaian AI. Kami tidak menjual data Anda dan tidak memakainya untuk iklan.',
+          body: 'Data dipakai hanya untuk menampilkan komentar dan percakapan di dasbor Anda, menjalankan aturan balasan otomatis yang Anda buat, dan mencatat pemakaian AI. Kami tidak menjual data Anda dan tidak memakainya untuk iklan. Email dan nomor HP kontak hanya terlihat oleh Anda; Anda yang bertanggung jawab memakainya sesuai tujuan yang Anda sebutkan kepada orangnya.',
         },
         {
           title: 'Penyimpanan dan keamanan',
@@ -99,7 +99,7 @@ const sections = computed(() =>
     </div>
 
     <h1 class="mt-8 text-2xl font-semibold">{{ heading }}</h1>
-    <p class="mt-2 text-sm text-base-content/70">Diperbarui 23 Desember 2026 · Berlaku untuk sosmio.my.id</p>
+    <p class="mt-2 text-sm text-base-content/70">Diperbarui 27 Desember 2026 · Berlaku untuk sosmio.my.id</p>
 
     <div class="mt-6 space-y-5">
       <section v-for="section in sections" :key="section.title">

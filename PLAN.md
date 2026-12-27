@@ -22,6 +22,7 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 | YouTube: balasan komentar otomatis | Belum |
 | Ambil alih dari aplikasi Instagram | Belum: butuh satu DM dibalas dari Instagram |
 | Jawaban AI dan Bekal AI | Belum: belum ada kunci AI |
+| Pengingat link dan pertanyaan email atau nomor HP | Belum: butuh akun lain yang mengetuk tombol |
 | Wajib follow sebelum link | Belum: butuh akun yang belum follow |
 | Video di Instagram, Threads, dan Facebook | Belum |
 | Unggah video lewat formulir | Belum: browser uji tertutup saat mengunggah, penyebab belum diketahui |

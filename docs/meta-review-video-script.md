@@ -7,7 +7,7 @@ Acuan: [panduan rekaman Meta](https://developers.facebook.com/docs/app-review/su
 ## Persiapan
 
 - Pakai laptop, layar penuh, resolusi rekam minimal 1080p, lebar layar maksimal 1440. Tanpa suara. Perbesar kursor.
-- Pakai akun Instagram **demo** (Business), bukan akun pribadi. Halaman Conversation menampilkan nama dan isi DM semua orang,
+- Pakai akun Instagram **demo** (Business), bukan akun pribadi. Halaman Inbox → DMs menampilkan nama dan isi DM semua orang,
   dan data mereka tidak boleh ikut terekam.
 - Siapkan satu akun Instagram lain sebagai "pelanggan", dibuka di HP. Pemiliknya harus setuju nama akunnya terlihat.
 - Akun demo punya minimal satu postingan.
@@ -44,7 +44,7 @@ Bagian A, lalu:
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
 | 1 | Di HP pelanggan, tulis komentar di postingan demo: `Hi, is this still available?` | `A customer comments on the business's Instagram post` |
-| 2 | Di Sosmio buka **Comment**, muat ulang sampai komentarnya muncul | `instagram_manage_comments: Sosmio reads the new comment` |
+| 2 | Di Sosmio buka **Inbox**, muat ulang sampai komentarnya muncul | `instagram_manage_comments: Sosmio reads the new comment` |
 | 3 | Klik **Reply**, ketik `Yes, it is available. Thank you!`, klik **Send** | `The owner writes a reply and sends it from Sosmio` |
 | 4 | Tunjukkan label **Replied** dan **Replied by you** | `Sosmio marks the comment as replied` |
 | 5 | Buka postingan di Instagram, tunjukkan balasannya | `The same reply is now visible on Instagram` |
@@ -56,7 +56,7 @@ Bagian A, lalu. Meta meminta pengiriman dan penerimaan pesan terlihat **dalam re
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
 | 1 | Dari HP pelanggan, kirim DM ke akun demo: `Hi, what time do you open?` | `A customer sends a direct message to the business` |
-| 2 | Di Sosmio buka **Conversation**, klik percakapannya | `instagram_manage_messages: Sosmio shows the incoming message` |
+| 2 | Di Sosmio buka **Inbox → DMs**, klik percakapannya | `instagram_manage_messages: Sosmio shows the incoming message` |
 | 3 | Ketik `We are open from 9 AM to 5 PM.`, klik **Send**, tunjukkan **Sent by you** | `The owner replies from Sosmio within the 24-hour window` |
 | 4 | Tunjukkan DM di Instagram pelanggan menerima balasan itu | `The customer receives the reply in Instagram` |
 | 5 | **Automation Content → New rule**: Name `Price question`, Reply to **Direct messages**, Reply with **Keyword**, Account akun demo, Keywords `price`, Reply `Our prices start at Rp50,000.`, nyalakan **Active**, **Save** | `Optional: the owner writes a keyword rule for common questions` |

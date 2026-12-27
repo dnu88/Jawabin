@@ -123,7 +123,7 @@ vi.mock('../../server/instagram.js', () => ({ followsAccount: (...args) => follo
 
 const { participantUsername, sendMessage } = await import('../../server/instagram.js')
 const { generate, loadSettings, logUsage } = await import('../../server/ai.js')
-const { WINDOW_MS, MAX_TEXT_BYTES, textBytes, receiveMessage, receivePostback, windowOpen } = await import('../../server/chat.js')
+const { WINDOW_MS, MAX_TEXT_BYTES, textBytes, receiveMessage, receivePostback, remind, windowOpen } = await import('../../server/chat.js')
 const { getChat, listChats, sendChatMessage } = await import('../../server/routes/chats.js')
 
 const HOUR = 3600000
@@ -498,6 +498,56 @@ describe('receivePostback', () => {
       followsAccount.mockImplementationOnce(answer)
       await receivePostback(account, tap())
       expect(sentButton()).toMatchObject({ type: 'web_url' })
+    })
+  })
+
+  describe('when the rule asks for an email and reminds', () => {
+    const rule = () => linkRule({ ask_for: 'email', ask_text: 'Emailnya apa?', ask_retry: 'Belum pas, coba lagi', remind_minutes: 60, remind_text: 'Sudah dibuka?' })
+    const say = (text) => receiveMessage(account, inbound({ message: { mid: `m-${text}`, text } }))
+    const last = () => sendMessage.mock.calls.at(-1)
+    beforeEach(() => {
+      Object.assign(state, { contact_details: [], tracked_links: [], automation_jobs: [], rules: [rule()] })
+      participantUsername.mockResolvedValue('rina')
+    })
+
+    it('sends the link after a usable answer, saves it and never asks again', async () => {
+      await receivePostback(account, tap())
+      expect(last()[2]).toBe('Emailnya apa?')
+      await say('buat apa?')
+      expect(last()[2]).toBe('Belum pas, coba lagi')
+      await say('oh, rina@toko.id')
+      expect(last()[3]).toMatchObject({ type: 'web_url' })
+      expect(state.contact_details[0]).toMatchObject({ user_id: 'user-1', person_id: 'igsid-9', email: 'rina@toko.id' })
+      expect(state.automation_jobs).toEqual([expect.objectContaining({ link_id: state.tracked_links[0].id, chat_id: state.chats[0].id })])
+      const sent = sendMessage.mock.calls.length
+      state.rules = [rule()]
+      await say('makasih')
+      expect(sendMessage).toHaveBeenCalledTimes(sent)
+      await receivePostback(account, tap({ postback: { mid: 'tap-2', title: 'Kirim', payload: `rule:${id}` } }))
+      expect(last()[3]).toMatchObject({ type: 'web_url' })
+    })
+    it('gives the link after three unusable answers', async () => {
+      await receivePostback(account, tap())
+      for (const text of ['a', 'b', 'c']) await say(text)
+      expect(last()[3]).toMatchObject({ type: 'web_url' })
+      expect(state.contact_details).toEqual([])
+    })
+    it('leaves the answer to the owner once they took over', async () => {
+      await receivePostback(account, tap())
+      state.chats[0].paused_until = new Date(Date.now() + HOUR).toISOString()
+      await say('rina@toko.id')
+      expect(sendMessage).toHaveBeenCalledTimes(1)
+    })
+    it('reminds once about an unopened link, not about an opened or replaced one', async () => {
+      state.contact_details = [{ user_id: 'user-1', account_id: 'acc-1', person_id: 'igsid-9', email: 'a@b.id' }]
+      await receivePostback(account, tap())
+      const [link] = state.tracked_links
+      const go = (linkId = link.id) => remind(account, state.chats[0], state.rules[0], linkId)
+      expect(await go('older')).toBe(false)
+      expect(await go()).toBe(true)
+      expect(last().slice(2)).toEqual(['Sudah dibuka?', { type: 'web_url', title: 'Buka', url: `https://sosmio.my.id/l/${link.id}` }])
+      link.clicks = 1
+      expect(await go()).toBe(false)
     })
   })
 })

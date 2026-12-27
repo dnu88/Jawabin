@@ -16,18 +16,3 @@ export async function listReports(user, _body, url) {
   const { data, count } = check(await query.order('created_at', { ascending: false }).range(params.from, params.to))
   return json(paged(data, count, params, reportDoc))
 }
-
-// Everyone who commented on or messaged a connected account.
-export async function listContacts(user, _body, url) {
-  const params = pageParams(url)
-  let query = db().from('contacts').select('*', { count: 'exact' }).eq('user_id', user.id)
-  // Usernames only hold these characters; anything else could alter the filter pattern.
-  const search = (url.searchParams.get('search') || '').replace(/[^\w.]/g, '').replaceAll('_', '\\_').slice(0, 40)
-  if (search) query = query.ilike('username', `%${search}%`)
-  const { data, count } = check(await query.order('last_at', { ascending: false }).range(params.from, params.to))
-  const accounts = check(await db().from('accounts').select('id, username').eq('user_id', user.id))
-  return json(paged(data, count, params, (row) => ({
-    _id: `${row.account_id}:${row.person_id}`, name: row.username || row.person_id, comments: row.comments, chatId: row.chat_id || '', lastAt: row.last_at,
-    account: accounts.find((account) => account.id == row.account_id)?.username || '',
-  })))
-}

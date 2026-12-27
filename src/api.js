@@ -9,7 +9,7 @@ import { request } from './server'
 import { supabase } from './supabase'
 
 const KEY = 'jawabin-mock' // former name, kept so saved demo data survives
-const VERSION = 6
+const VERSION = 7
 export const API_BASE = 'https://api.sosmio.example'
 const wait = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -123,6 +123,7 @@ function seed() {
       { _id: 'n1', accountId: '', topic: 'Ongkir', content: 'Gratis ongkir se-Jawa. Luar Jawa mulai Rp15.000, dikirim H+1.' },
       { _id: 'n2', accountId: '', topic: 'Jam buka', content: 'Setiap hari 09.00–21.00 WIB.' },
     ],
+    contactDetails: { 'rina.pembeli': { stage: 'interested', tags: ['cod'], note: 'Mau pesan 2 untuk kado' } },
     comments: [
       { _id: 'k1', accountId: 'acc1', from: 'pembeli_satu', text: 'Harganya berapa kak?', status: 'resolved', replyText: 'Halo kak! Harganya Rp149.000, sudah termasuk ongkir se-Jawa ya 😊', repliedBy: 'rule', error: '', createdAt: hoursAgo(0.4) },
       { _id: 'k2', accountId: 'acc1', from: 'budi.santoso', text: 'Ready stok warna hitam?', status: 'pending', replyText: '', repliedBy: '', error: '', createdAt: hoursAgo(1.2) },
@@ -639,10 +640,11 @@ const accountOfChat = (chat) => {
 const TAKEOVER_MS = 3600 * 1000
 const chatDoc = (chat) => ({ ...chat, pausedUntil: new Date(chat.pausedUntil || 0) > new Date() ? chat.pausedUntil : '', canReply: replyWindowOpen(chat), account: accountOfChat(chat) })
 
-export async function getChats({ page = 1, limit = 20 } = {}) {
-  if (authEnabled) return { data: await request('GET', `/chats?page=${page}&limit=${limit}`) }
+export async function getChats({ page = 1, limit = 20, filter = '' } = {}) {
+  if (authEnabled) return { data: await request('GET', `/chats?page=${page}&limit=${limit}&filter=${filter}`) }
   await wait()
   const list = [...db.chats].sort((a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt)).map(chatDoc)
+    .filter((chat) => !filter || (filter == 'unread' ? chat.unread : isWaiting(chat)))
   return paginate(list, page, limit)
 }
 
@@ -653,7 +655,7 @@ export async function getChat(id) {
   if (!chat) throw new Error('conversation not found')
   chat.unread = 0
   sync()
-  return { chat: chatDoc(chat), messages: (db.chatMessages[id] || []).map((message) => ({ ...message })) }
+  return { chat: chatDoc(chat), messages: (db.chatMessages[id] || []).map((message) => ({ ...message })), contact: people().find((doc) => doc.chatId == id) }
 }
 
 export async function sendChatMessage(id, text) {
@@ -677,16 +679,18 @@ export async function sendChatMessage(id, text) {
   sync()
   return { ...message, pausedUntil: chat.pausedUntil }
 }
+const isWaiting = (chat) => chat.canReply && chat.lastInboundAt >= chat.lastMessageAt && !(chat.doneAt >= chat.lastInboundAt)
+
 // Everything waiting for the owner, from every account.
 export async function getQueue() {
   if (authEnabled) return request('GET', '/queue')
   await wait()
-  const waiting = db.chats.map(chatDoc).filter((chat) => chat.canReply && chat.lastInboundAt >= chat.lastMessageAt && !(chat.doneAt >= chat.lastInboundAt))
+  const waiting = db.chats.map(chatDoc).filter(isWaiting)
   const items = [
     ...db.comments.filter((comment) => comment.status == 'pending').map(withAccount).map((comment) => ({ ...comment, kind: 'comment', person: comment.from, at: comment.createdAt })),
     ...waiting.map((chat) => ({ ...chat, kind: 'chat', person: chat.participant, text: chat.lastMessageText, at: chat.lastInboundAt })),
   ]
-  return { items: items.sort((a, b) => new Date(b.at) - new Date(a.at)), answered: db.comments.filter((comment) => comment.repliedBy == 'rule').length, next: null }
+  return { items: items.sort((a, b) => new Date(b.at) - new Date(a.at)), answered: db.comments.filter((comment) => comment.repliedBy == 'rule').length, followUps: people().filter(isDue).length, next: null }
 }
 export async function finishChat(id, at) {
   if (authEnabled) return request('PUT', `/chats/${id}/done`, { at })
@@ -769,20 +773,36 @@ export async function getReports({ page, limit, status }) {
   return paginate(docs.filter((doc) => !status || doc.status == status), page, limit)
 }
 
-export async function getContacts({ page, limit, search }) {
-  if (authEnabled) return { data: await request('GET', `/contacts?page=${page}&limit=${limit}&search=${encodeURIComponent(search || '')}`) }
-  await wait()
-  const people = new Map()
+function people() {
+  const found = new Map()
   const person = (name, accountId, at) => {
-    const doc = people.get(name) || { _id: name, name, comments: 0, chatId: '', lastAt: at, account: db.accounts.find((item) => item._id == accountId)?.username || '' }
+    const account = db.accounts.find((item) => item._id == accountId)
+    const doc = found.get(name) || { _id: name, accountId, personId: name, name, comments: 0, chatId: '', lastAt: at, account: account?.username || '', platform: account?.platform || '', stage: 'new', tags: [], email: '', phone: '', note: '', followUpAt: '', followUpNote: '', ...db.contactDetails[name] }
     if (at > doc.lastAt) doc.lastAt = at
-    people.set(name, doc)
+    found.set(name, doc)
     return doc
   }
   for (const comment of db.comments) person(comment.from, comment.accountId, comment.createdAt).comments++
   for (const chat of db.chats) person(chat.participant, chat.accountId, chat.lastMessageAt).chatId = chat._id
-  const docs = [...people.values()].filter((doc) => doc.name.includes((search || '').trim().toLowerCase())).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1))
+  return [...found.values()]
+}
+const isDue = (doc) => doc.followUpAt && new Date(doc.followUpAt) <= new Date()
+
+export async function getContacts({ page, limit, search = '', stage = '', due = false }) {
+  if (authEnabled) return { data: await request('GET', `/contacts?${new URLSearchParams({ page, limit, search, stage, due: due ? 1 : '' })}`) }
+  await wait()
+  const text = search.trim().toLowerCase()
+  const docs = people()
+    .filter((doc) => [doc.name, doc.email, doc.phone, doc.note, ...doc.tags].join(' ').toLowerCase().includes(text) && (!stage || doc.stage == stage) && (!due || isDue(doc)))
+    .sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1))
   return paginate(docs, page, limit)
+}
+export async function saveContact({ accountId, personId, ...values }) {
+  if (authEnabled) return request('PUT', '/contacts', { accountId, personId, ...values })
+  await wait(300)
+  db.contactDetails[personId] = { ...db.contactDetails[personId], ...values }
+  sync()
+  return people().find((doc) => doc.personId == personId)
 }
 
 export async function saveRule(id, values) {

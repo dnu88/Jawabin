@@ -130,7 +130,8 @@ describe('rules.createRule validation', () => {
     })
     const doc = await (await rules.createRule(user, { name: 'Harga', type: 'keyword', keywords: ['harga'], reply: 'Cek bio' })).json()
     expect(doc).toEqual({
-      exactMatch: false, exclude: [], publicReply: true, dmReply: '', hideComment: false, oncePerDay: false,
+      exactMatch: false, exclude: [], publicReply: true, dmReply: '', hideComment: false, limitCount: 1, limitHours: 0,
+      askFor: '', askText: '', askRetry: '', remindMinutes: 0, remindText: '',
       mediaId: '', mediaLabel: '', delaySeconds: 0, useCaption: false, buttonText: '', linkText: '', linkTitle: '', linkUrl: '', requireFollow: false, followText: '',
       _id: 'r1',
       accountId: '',

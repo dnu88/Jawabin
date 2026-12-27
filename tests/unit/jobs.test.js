@@ -17,7 +17,7 @@ vi.mock('../../server/db.js', () => ({
   }),
 }))
 vi.mock('../../server/autoreply.js', () => ({ runCommentRule: async () => { if (state.fail) throw new Error(state.fail); state.ran.push('comment') } }))
-vi.mock('../../server/chat.js', () => ({ runChatRule: async () => { state.ran.push('chat') }, windowOpen: (chat) => chat?.open }))
+vi.mock('../../server/chat.js', () => ({ runChatRule: async () => { state.ran.push('chat') }, remind: async (_a, _c, _r, link) => { state.ran.push(link); return true }, windowOpen: (chat) => chat?.open }))
 vi.mock('../../server/posts.js', () => ({ runDuePosts: async () => 0 }))
 const { runDueJobs } = await import('../../server/jobs.js')
 
@@ -38,6 +38,11 @@ it.each([
   Object.assign(state.rows, rows)
   expect(await run(job)).toMatchObject({ skipped: 1 })
   expect(state.ran).toEqual([])
+})
+it('sends a reminder although the link itself was already sent', async () => {
+  state.rows.messages = [{ id: 'm' }]
+  expect(await run({ chat_id: 'ch', link_id: 'l1' })).toMatchObject({ done: 1 })
+  expect(state.ran).toEqual(['l1'])
 })
 it('records a failure and never puts the job back in the queue', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})

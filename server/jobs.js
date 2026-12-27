@@ -1,7 +1,7 @@
 import { db, check } from './db.js'
 import { json } from './http.js'
 import { runCommentRule } from './autoreply.js'
-import { runChatRule, windowOpen } from './chat.js'
+import { remind, runChatRule, windowOpen } from './chat.js'
 import { runDuePosts } from './posts.js'
 
 const BUDGET_MS = 40000 // leaves room for the last job inside the 60 s function limit
@@ -20,6 +20,7 @@ export async function runJob(job) {
   }
   const chat = await one('chats', job.chat_id)
   if (!windowOpen(chat)) return 'skipped'
+  if (job.link_id) return (await remind(account, chat, rule, job.link_id)) ? 'done' : 'skipped'
   const answered = check(await db().from('messages').select('id').eq('chat_id', chat.id).eq('direction', 'out').gte('created_at', job.created_at).limit(1))
   if (answered.length) return 'skipped'
   await runChatRule(account, chat, rule, { text: job.incoming, story: job.story })

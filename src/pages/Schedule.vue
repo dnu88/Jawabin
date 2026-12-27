@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
-import { t, formatDayLong, formatTime } from '../i18n'
+import { t, formatDayLong, formatTime, toLocal } from '../i18n'
 import { getAccounts, getInstagramAuthorizeUrl, getPosts, getRules, removePost, savePost, uploadPostFile } from '../api'
 import { authEnabled } from '../auth'
 import { MAX_STORY_BYTES, prepareFile } from '../media'
@@ -41,11 +41,6 @@ const days = computed(() => {
   return groups
 })
 
-const pad = (n) => String(n).padStart(2, '0')
-function toLocal(date) {
-  const d = new Date(date)
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 function nextHour() {
   const d = new Date(Date.now() + 3600000)
   d.setMinutes(0, 0, 0)

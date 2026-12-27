@@ -83,11 +83,20 @@ describe('autoReply actions', () => {
     expect(state.update).toMatchObject({ hidden: true, status: 'ignored' })
   })
   it('stays quiet when the person was already answered today', async () => {
-    state.rules = [rule({ once_per_day: true })]
-    state.recent = [{ id: 'log' }]
+    state.rules = [rule({ limit_hours: 24 })]
+    state.recent = [{ action: 'reply' }]
     await autoReply(account, comment)
     expect(state.calls).toEqual([])
     expect(state.update).toBeNull()
+  })
+  it('counts answers, not the separate actions inside one answer', async () => {
+    state.rules = [rule({ limit_hours: 1, limit_count: 2 })]
+    state.recent = [{ action: 'reply' }, { action: 'dm' }]
+    await autoReply(account, comment)
+    expect(state.calls).toHaveLength(1)
+    state.recent.push({ action: 'reply' })
+    await autoReply(account, comment)
+    expect(state.calls).toHaveLength(1)
   })
 })
 
