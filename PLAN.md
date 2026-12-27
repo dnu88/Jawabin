@@ -20,7 +20,7 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 | YouTube: koneksi dan baca komentar | Terbukti 2026-12-27 |
 | YouTube: video terjadwal | Menunggu MS102, 2026-12-27 pukul 16.00 WIB |
 | YouTube: balasan komentar otomatis | Belum |
-| Ambil alih dari aplikasi Instagram | Belum: butuh satu DM dibalas dari Instagram |
+| Ambil alih dari aplikasi Instagram | Terbukti 2026-12-27: balasan pemilik dikenali dan jeda 1 jam tercatat |
 | Jawaban AI dan Bekal AI | Belum: belum ada kunci AI |
 | Pengingat link dan pertanyaan email atau nomor HP | Belum: butuh akun lain yang mengetuk tombol |
 | Wajib follow sebelum link | Belum: butuh akun yang belum follow |
