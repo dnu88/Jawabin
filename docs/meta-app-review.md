@@ -75,7 +75,7 @@ Meta may ask these after business verification. The owner answers; these are the
 
 | Topic | Fact |
 | --- | --- |
-| Responsible person | Danu Budiarto, Indonesia. Use the name and address exactly as printed on the NIB |
+| Responsible person | Danu Luwih Budiarto, Indonesia. Use the name and office address exactly as printed on the NIB |
 | Database and login | Supabase, region Tokyo, Japan (`ap-northeast-1`) |
 | Application hosting | Vercel; the API answered from Washington, D.C. (`iad1`) on 2026-12-24 |
 | Account email | Resend sends confirmation and reset emails to Sosmio users; no Instagram data |
@@ -102,7 +102,7 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
 
 ## 5. Open before submission
 
-1. **Business verification.** Waiting for the NIB, then Meta. See [`meta-business-verification.md`](meta-business-verification.md).
+1. **Business verification.** The NIB was issued on 2026-12-27; verification at Meta has not been submitted yet. See [`meta-business-verification.md`](meta-business-verification.md).
 2. **Demo account.** Reviewers need a working login. The owner's account holds real customers' DMs, so do not share it. One Instagram
    account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
    `@dapur.motion`: accepted as Instagram Tester on 2026-12-26, and the Sosmio demo user exists. It is **not connected**: Meta's
@@ -119,7 +119,7 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
    says it is no longer required (read 2026-12-24). Business verification still is.
 6. **Reference text mismatch.** Meta's entry for `instagram_manage_comments` describes publishing a photo, which belongs to another
    permission. Follow whatever the submission form itself asks.
-7. **Legal pages are only in Indonesian.** Add English versions when the NIB name and address are added.
+7. **Legal pages are only in Indonesian.** Add English versions before submitting.
 8. **Safe Browsing.** Run `python3 scripts/review-readiness.py` right before submitting. The new domain was still code 6 (no verdict)
    on 2026-12-23. Stop if any browser warning appears.
 9. **Do not change app settings after submitting**; Meta says that may require another review.

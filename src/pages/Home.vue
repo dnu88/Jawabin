@@ -14,7 +14,7 @@ const copy = {
     kicker: 'Sosmio',
     title: 'Balasan otomatis untuk komentar dan DM Instagram',
     lead: 'Sosmio adalah layanan web yang membantu pemilik akun Instagram profesional membalas komentar dan pesan langsung secara otomatis memakai aturan kata kunci atau AI.',
-    operator: 'Dijalankan oleh Danu Budiarto sebagai pengembang independen di Indonesia. Kontak: danubudiarto88@gmail.com.',
+    operator: 'Sosmio dioperasikan oleh Danu Luwih Budiarto, pengembang independen di Indonesia. Kontak: danubudiarto88@gmail.com.',
     how: 'Cara kerja',
     steps: [
       'Anda membuat akun Sosmio dengan email dan kata sandi.',
@@ -41,7 +41,7 @@ const copy = {
     kicker: 'Sosmio',
     title: 'Automatic replies for Instagram comments and DMs',
     lead: 'Sosmio is a web service that helps professional Instagram account owners reply to comments and direct messages automatically using keyword rules or AI.',
-    operator: 'Operated by Danu Budiarto, an independent developer based in Indonesia. Contact: danubudiarto88@gmail.com.',
+    operator: 'Sosmio is operated by Danu Luwih Budiarto, an independent developer based in Indonesia. Contact: danubudiarto88@gmail.com.',
     how: 'How it works',
     steps: [
       'You create a Sosmio account with an email address and password.',

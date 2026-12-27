@@ -109,7 +109,7 @@ const sections = computed(() =>
     </div>
 
     <p class="mt-8 border-t border-base-300 pt-4 text-sm text-base-content/70">
-      Operator: Danu Budiarto (pengembang independen, Indonesia) ·
+      Sosmio dioperasikan oleh Danu Luwih Budiarto (pengembang independen, Indonesia) ·
       <a class="link" href="mailto:danubudiarto88@gmail.com">danubudiarto88@gmail.com</a>
     </p>
   </div>

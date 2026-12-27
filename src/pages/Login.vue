@@ -156,7 +156,7 @@ async function google() {
     </main>
 
     <footer class="w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-6 text-sm text-base-content/70">
-      <span>© Sosmio · Danu Budiarto</span>
+      <span>© Sosmio · Danu Luwih Budiarto</span>
       <RouterLink class="link" to="/privacy">{{ t('auth.privacy') }}</RouterLink>
       <RouterLink class="link" to="/terms">{{ t('auth.terms') }}</RouterLink>
     </footer>

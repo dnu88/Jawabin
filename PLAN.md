@@ -37,7 +37,7 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 
 | Yang ditunggu | Untuk | Rujukan |
 | --- | --- | --- |
-| NIB, lalu verifikasi bisnis Meta | App Review | [verifikasi bisnis](docs/meta-business-verification.md) |
+| Verifikasi bisnis Meta (NIB sudah terbit, belum diajukan) | App Review | [verifikasi bisnis](docs/meta-business-verification.md) |
 | Rekaman layar tiap izin, dibuat pemilik | App Review | [naskah video](docs/meta-review-video-script.md), [isi formulir](docs/meta-app-review.md) |
 | Verifikasi app Google | YouTube untuk umum; sebelum itu koneksi putus tiap 7 hari | [`SETUP.md`](SETUP.md) |
 

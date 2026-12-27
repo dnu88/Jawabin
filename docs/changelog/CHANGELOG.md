@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 — nama operator
+
+- Situs menyebut "Sosmio dioperasikan oleh Danu Luwih Budiarto", sama dengan nama di NIB.
+
 ## 2026-12-27 — percobaan sebut akun di story, dibatalkan
 
 - Kolom untuk menyebut akun di story terjadwal sempat dirilis lalu dicabut. Meta menerima `user_tags` dan story-nya terbit, tetapi akun yang
