@@ -79,8 +79,6 @@ describe('scheduled post', () => {
     make({ kind: 'story' }); await step()
     expect(state.calls[0][1]).toMatchObject({ media_type: 'REELS', caption: 'Halo' })
     expect(state.calls[1][1]).toEqual({ image_url: 'https://files/u/1.jpg', media_type: 'STORIES' })
-    make({ kind: 'story', mentions: ['toko.contoh'] }); await step()
-    expect(state.calls[2][1]).toEqual({ image_url: 'https://files/u/1.jpg', media_type: 'STORIES', user_tags: [{ username: 'toko.contoh' }] })
   })
   it('waits while Meta works, and reports what Meta rejected', async () => {
     make({ status: 'preparing', creation_id: '9' })

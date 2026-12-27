@@ -1,8 +1,11 @@
 # Changelog
 
-## 2026-12-27 — sebut akun di story
+## 2026-12-27 — percobaan sebut akun di story, dibatalkan
 
-- Story Instagram terjadwal bisa menyebut sampai 5 akun (`user_tags`). Migrasi 0024.
+- Kolom untuk menyebut akun di story terjadwal sempat dirilis lalu dicabut. Meta menerima `user_tags` dan story-nya terbit, tetapi akun yang
+  disebut tidak mendapat mention maupun webhook dalam 5 menit. Pengembang lain melaporkan hal yang sama:
+  https://developers.facebook.com/community/threads/1056048044159742
+- Story terjadwal di Instagram terbukti terbit (`@dapur.motion`).
 
 ## 2026-12-27 — pembuka DM, mention story, dan komentar lama
 

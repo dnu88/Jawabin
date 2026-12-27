@@ -48,9 +48,3 @@ it('takes one titled video for YouTube and nothing else', async () => {
   await expect(create({ ...video, caption: 'x'.repeat(101) })).rejects.toThrow(/100 characters/)
   await expect(create({ ...video, caption: 'a < b' })).rejects.toThrow(/< or >/)
 })
-it('keeps clean usernames to mention, only for a story', async () => {
-  const story = { accountIds: ['ig'], kind: 'story', mentions: ['@Toko.Contoh', 'toko.contoh', ' '] }
-  expect((await create(story))[0].mentions).toEqual(['toko.contoh'])
-  expect((await create({ ...story, kind: 'post' }))[0].mentions).toEqual([])
-  await expect(create({ ...story, mentions: ['bukan username'] })).rejects.toThrow(/usernames/)
-})

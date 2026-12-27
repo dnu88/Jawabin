@@ -52,7 +52,7 @@ async function prepare(post, account) {
     const source = video ? { video_url: url } : { image_url: url }
     if (threads) return createContainer(account, { ...source, media_type: video ? 'VIDEO' : 'IMAGE', ...(alone ? { text: post.caption } : { is_carousel_item: true }) })
     if (!alone) return createContainer(account, { ...source, is_carousel_item: true, ...(video && { media_type: 'VIDEO' }) })
-    if (post.kind == 'story') return createContainer(account, { ...source, media_type: 'STORIES', ...(post.mentions?.length && { user_tags: post.mentions.map((username) => ({ username })) }) })
+    if (post.kind == 'story') return createContainer(account, { ...source, media_type: 'STORIES' })
     return createContainer(account, { ...source, caption: post.caption, ...(video && { media_type: 'REELS', share_to_feed: true }) })
   }))
   await save(post, { status: 'preparing', containers, creation_id: alone ? containers[0] : '', next_run_at: at(Date.now() + 10000) })
