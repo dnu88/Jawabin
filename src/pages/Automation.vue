@@ -5,6 +5,7 @@ import Bubble from '../components/Bubble.vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
 import Knowledge from './automation/Knowledge.vue'
+import Starters from './automation/Starters.vue'
 import { t, formatDate } from '../i18n'
 import { getRules, saveRule, removeRule, getAccounts, getAccountPosts } from '../api'
 import { showToast } from '../toast'
@@ -114,6 +115,11 @@ function remove(rule) {
   })
 }
 
+// A story mention has no text to search for keywords.
+watch(() => form.channel, (channel) => {
+  if (channel == 'mention' && form.type == 'keyword') form.type = 'text'
+})
+
 // Posts belong to one account, so they load when the form shows that account.
 watch(() => form.open && form.channel == 'comment' && form.accountId, async (accountId) => {
   Object.assign(posts, { docs: [], failed: false, loading: !!accountId })
@@ -133,7 +139,7 @@ onMounted(load)
 
 <template>
   <Page :title="t('automation.title')" :description="t('automation.hint')" back="">
-    <template #action>
+    <template v-if="view != 'starters'" #action>
       <button class="btn btn-primary btn-sm" @click="view == 'rules' ? openForm() : facts.openForm()">
         <Icon icon="mingcute:add-line" />
         <span class="sm:inline hidden">{{ t(view == 'rules' ? 'automation.create' : 'knowledge.add') }}</span>
@@ -141,10 +147,11 @@ onMounted(load)
     </template>
 
     <div role="tablist" class="flex gap-1">
-      <button v-for="key in ['rules', 'facts']" :key="key" role="tab" :aria-selected="view == key" class="btn btn-sm" :class="{ 'btn-neutral': view == key }" @click="view = key">{{ t(`knowledge.tab.${key}`) }}</button>
+      <button v-for="key in ['rules', 'starters', 'facts']" :key="key" role="tab" :aria-selected="view == key" class="btn btn-sm" :class="{ 'btn-neutral': view == key }" @click="view = key">{{ t(`knowledge.tab.${key}`) }}</button>
     </div>
 
     <Knowledge v-if="view == 'facts'" ref="facts" :accounts="state.accounts" />
+    <Starters v-else-if="view == 'starters'" :accounts="state.accounts" />
     <template v-else>
       <p class="text-sm text-base-content/70">{{ t('automation.order') }}</p>
 
@@ -160,7 +167,7 @@ onMounted(load)
           <input type="checkbox" class="toggle toggle-sm checked:text-primary ml-1" :checked="rule.isActive" :aria-label="t('automation.active')" @change="toggle(rule)" />
         </header>
         <div class="flex flex-col gap-2" :class="{ 'opacity-50': !rule.isActive }">
-          <Bubble>{{ rule.type == 'keyword' ? rule.keywords.join(', ') : t('automation.anything') }}</Bubble>
+          <Bubble>{{ rule.channel == 'mention' ? t('automation.mentioned') : rule.type == 'keyword' ? rule.keywords.join(', ') : t('automation.anything') }}</Bubble>
           <Bubble v-if="rule.publicReply !== false" mine>{{ rule.type == 'ai' ? t('automation.byAi', { prompt: rule.prompt }) : rule.reply }}</Bubble>
           <Bubble v-if="rule.dmReply" mine>{{ t('automation.sendsDm', { text: rule.dmReply }) }}</Bubble>
           <Bubble v-if="rule.askFor" mine>{{ rule.askText }}</Bubble>
@@ -198,6 +205,7 @@ onMounted(load)
           <option value="chat">{{ t('automation.channel.chat') }}</option>
           <option value="both">{{ t('automation.channel.both') }}</option>
           <option value="story">{{ t('automation.channel.story') }}</option>
+          <option value="mention">{{ t('automation.channel.mention') }}</option>
         </select>
         <p class="text-xs text-base-content/70">{{ t('automation.form.channelHint') }}</p>
       </div>
@@ -205,7 +213,7 @@ onMounted(load)
         <div class="min-w-0 flex flex-col gap-1">
           <label for="rule-type" class="text-xs text-base-content/70">{{ t('automation.form.kind') }}</label>
           <select id="rule-type" v-model="form.type" class="w-full select">
-            <option value="keyword">{{ t('automation.type.keyword') }}</option>
+            <option v-if="form.channel != 'mention'" value="keyword">{{ t('automation.type.keyword') }}</option>
             <option value="text">{{ t('automation.type.text') }}</option>
             <option value="ai">{{ t('automation.type.ai') }}</option>
           </select>
@@ -238,7 +246,7 @@ onMounted(load)
         <input v-model="form.exactMatch" type="checkbox" class="toggle toggle-sm" />
       </label>
       </template>
-      <div class="flex flex-col gap-1">
+      <div v-if="form.channel != 'mention'" class="flex flex-col gap-1">
         <label for="rule-exclude" class="text-xs text-base-content/70">{{ t('automation.form.exclude') }}</label>
         <input id="rule-exclude" v-model="form.exclude" type="text" class="w-full input" />
         <p class="text-xs text-base-content/70">{{ t('automation.form.excludeHint') }}</p>

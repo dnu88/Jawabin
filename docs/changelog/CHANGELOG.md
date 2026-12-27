@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27 — pembuka DM, mention story, dan komentar lama
+
+- **Pembuka DM** (Automasi): sampai 4 pertanyaan per akun Instagram yang tampil di chat kosong, masing-masing dengan jawabannya. Pertanyaan yang
+  dibuat di luar Sosmio ditampilkan dulu sebelum diganti. Bila Instagram menolak, pertanyaan dan jawaban lama tetap berlaku.
+- **Mention di story**: jenis aturan baru, memakai teks sama atau AI.
+- **Cari komentar lama** (Pesan): memeriksa 50 komentar terbaru di satu postingan Instagram, menampilkan yang akan dibalas, lalu membalas satu per
+  satu dengan jeda 90 detik. Komentar lebih dari 7 hari dilewati bila aturannya mengirim DM, karena Meta menolak DM-nya.
+- Chat yang kamu jawab dengan reaksi emoji dikeluarkan dari antrean Beranda.
+- Migrasi 0023.
+
 ## 2026-12-27 — pengingat link, minta kontak, dan catatan pelanggan
 
 - **Pengingat:** aturan bertombol bisa mengingatkan sekali, 30 menit sampai 23 jam setelah link dikirim, bila link belum dibuka. Dilewati bila

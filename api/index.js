@@ -8,6 +8,8 @@ import { listComments, replyComment, updateComment } from '../server/routes/comm
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
 import { createKnowledge, deleteKnowledge, listKnowledge, updateKnowledge } from '../server/routes/knowledge.js'
 import { listContacts, saveContact } from '../server/routes/contacts.js'
+import { answerMissed, previewMissed } from '../server/routes/missed.js'
+import { getStarters, putStarters } from '../server/routes/starters.js'
 import { listReports } from '../server/routes/reports.js'
 import { runDueJobs } from '../server/jobs.js'
 import { openLink } from '../server/links.js'
@@ -40,6 +42,10 @@ const routes = [
   ['GET', 'accounts', listAccounts],
   ['GET', 'accounts/health', accountsHealth],
   ['GET', 'accounts/:id/posts', accountPosts],
+  ['GET', 'accounts/:id/missed', previewMissed],
+  ['POST', 'accounts/:id/missed', answerMissed, ['comment', 'answer_missed']],
+  ['GET', 'accounts/:id/starters', getStarters],
+  ['PUT', 'accounts/:id/starters', putStarters, ['automation', 'update_starters']],
   ['DELETE', 'accounts/:id', deleteAccount, ['account', 'delete']],
   ['GET', 'instagram/authorize', instagramAuthorize],
   ['GET', 'threads/authorize', threadsAuthorize],

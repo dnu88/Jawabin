@@ -1,7 +1,8 @@
 <script setup>
-import { onMounted, reactive, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import InboxTabs from '../components/InboxTabs.vue'
+import MissedComments from '../components/MissedComments.vue'
 import Page from '../components/Page.vue'
 import UiPagination from '../components/UiPagination.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
@@ -10,6 +11,7 @@ import { getComments, replyComment, setCommentStatus } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 
+const missed = ref(false)
 const filters = ['', 'pending', 'resolved', 'ignored']
 const state = reactive({ loading: true, status: '', drafts: {}, open: '', busy: '', data: { docs: [], page: 1, totalPages: 1 } })
 
@@ -69,7 +71,10 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('feature.menu.inbox')" :description="t('comment.hint')" back="">
-    <InboxTabs />
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <InboxTabs />
+      <button class="btn btn-sm" @click="missed = true">{{ t('missed.title') }}</button>
+    </div>
     <div class="w-full panel flex flex-col overflow-hidden">
       <div class="px-5 py-3 flex flex-wrap items-center gap-1.5" role="tablist">
         <button
@@ -155,4 +160,5 @@ watch(() => state.data.page, load)
       </div>
     </div>
   </Page>
+  <MissedComments v-model="missed" @started="load" />
 </template>

@@ -9,7 +9,7 @@ import { request } from './server'
 import { supabase } from './supabase'
 
 const KEY = 'jawabin-mock' // former name, kept so saved demo data survives
-const VERSION = 7
+const VERSION = 8
 export const API_BASE = 'https://api.sosmio.example'
 const wait = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -123,6 +123,7 @@ function seed() {
       { _id: 'n1', accountId: '', topic: 'Ongkir', content: 'Gratis ongkir se-Jawa. Luar Jawa mulai Rp15.000, dikirim H+1.' },
       { _id: 'n2', accountId: '', topic: 'Jam buka', content: 'Setiap hari 09.00–21.00 WIB.' },
     ],
+    starters: { acc1: [{ question: 'Ongkirnya berapa?', answer: 'Gratis ongkir se-Jawa kak' }] },
     contactDetails: { 'rina.pembeli': { stage: 'interested', tags: ['cod'], note: 'Mau pesan 2 untuk kado' } },
     comments: [
       { _id: 'k1', accountId: 'acc1', from: 'pembeli_satu', text: 'Harganya berapa kak?', status: 'resolved', replyText: 'Halo kak! Harganya Rp149.000, sudah termasuk ongkir se-Jawa ya 😊', repliedBy: 'rule', error: '', createdAt: hoursAgo(0.4) },
@@ -551,6 +552,32 @@ function putFile(url, blob, contentType, onProgress) {
     xhr.onerror = () => reject(new Error('upload failed, check your connection'))
     xhr.send(blob)
   })
+}
+
+// Questions shown in an empty DM.
+export async function getStarters(id) {
+  if (authEnabled) return request('GET', `/accounts/${id}/starters`)
+  await wait(200)
+  return { items: (db.starters[id] || []).map((item) => ({ ...item })), others: [] }
+}
+export async function saveStarters(id, items) {
+  if (authEnabled) return request('PUT', `/accounts/${id}/starters`, { items })
+  await wait(300)
+  db.starters[id] = items.map((item) => ({ ...item }))
+  sync()
+  return getStarters(id)
+}
+
+// Comments on one post that never reached Sosmio.
+export async function getMissed(id, postId) {
+  if (authEnabled) return request('GET', `/accounts/${id}/missed?post=${encodeURIComponent(postId)}`)
+  await wait()
+  return { found: 3, items: [{ person: 'wulan.s', text: 'Harganya berapa kak?', at: hoursAgo(18), rule: 'Tanya harga' }] }
+}
+export async function answerMissed(id, postId) {
+  if (authEnabled) return request('POST', `/accounts/${id}/missed`, { postId })
+  await wait()
+  return { queued: 1, minutes: 2 }
 }
 
 export async function getAccountPosts(id) {

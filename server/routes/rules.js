@@ -14,7 +14,7 @@ const ruleDoc = (row) => ({
 })
 
 const PERIODS = [0, 1, 6, 24, 168, 720] // hours
-const CHANNELS = ['comment', 'chat', 'both', 'story']
+const CHANNELS = ['comment', 'chat', 'both', 'story', 'mention']
 const words = (list) => (Array.isArray(list) ? list : []).map((word) => String(word).trim()).filter(Boolean).slice(0, 30)
 
 // Meta's limits for a message with a button: 20 characters on it, 640 above it.
@@ -82,6 +82,8 @@ async function clean(user, body) {
     if ([values.dm_reply, values.link_text, values.follow_text, values.ask_text, values.ask_retry, values.remind_text].some((text) => text.length > BUTTON_MESSAGE)) throw new HttpError(400, 'a message with a button is too long (640 characters max)')
   }
   if (!values.name) throw new HttpError(400, 'name is required')
+  // A story mention carries no text to look for words in.
+  if (type == 'keyword' && channel == 'mention') throw new HttpError(400, 'a story mention has no text, so choose the same text or AI')
   if (type == 'keyword' && !values.keywords.length) throw new HttpError(400, 'keywords are required')
   if (type != 'ai' && values.public_reply && !values.reply) throw new HttpError(400, 'reply is required')
   if (!values.public_reply && !values.dm_reply && !values.hide_comment) throw new HttpError(400, 'choose at least one action')

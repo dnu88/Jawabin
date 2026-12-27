@@ -23,7 +23,7 @@ export function matchRule(rules, comment, channel = 'comment') {
     (rule) =>
       rule.is_active &&
       (!rule.account_id || rule.account_id == comment.account_id) &&
-      ((rule.channel || 'comment') == channel || (rule.channel == 'both' && channel != 'story')) &&
+      ((rule.channel || 'comment') == channel || (rule.channel == 'both' && ['comment', 'chat'].includes(channel))) &&
       !contains(rule.exclude, text),
   )
   const keywordHit = (rule) => rule.type == 'keyword' && (rule.exact_match ? (rule.keywords || []).some((word) => normal(word) && normal(word) == text) : contains(rule.keywords, text))

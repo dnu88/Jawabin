@@ -551,3 +551,25 @@ describe('receivePostback', () => {
     })
   })
 })
+
+describe('story mentions and opening questions', () => {
+  const id = '22222222-2222-4333-8444-555555555555'
+  const mention = (mid = 'mid-story') => inbound({ message: { mid, attachments: [{ type: 'story_mention', payload: { url: 'https://cdn' } }] } })
+  it('answers a mention only with a mention rule', async () => {
+    state.rules = [keywordRule({ type: 'text', channel: 'both', keywords: [], reply: 'DM biasa' })]
+    expect((await receiveMessage(account, mention())).replied).toBe(false)
+    state.rules.push(keywordRule({ id: 'm', type: 'text', channel: 'mention', keywords: [], reply: 'Makasih sudah mention!' }))
+    expect((await receiveMessage(account, mention('mid-story-2'))).replied).toBe(true)
+    expect(sendMessage.mock.calls.at(-1)[2]).toBe('Makasih sudah mention!')
+  })
+  it('answers a tapped question of this account and leaves an unknown one to the owner', async () => {
+    const tap = (mid, starter) => ({ sender: { id: 'igsid-9' }, timestamp: Date.now(), postback: { mid, title: 'Ongkir?', payload: `starter:${starter}` } })
+    state.conversation_starters = [{ id, user_id: 'user-1', account_id: 'acc-1', question: 'Ongkir?', answer: 'Gratis se-Jawa' }]
+    expect((await receivePostback(account, tap('s1', id))).replied).toBe(true)
+    expect(sendMessage.mock.calls.at(-1)[2]).toBe('Gratis se-Jawa')
+    expect((await receivePostback(account, tap('s1', id))).duplicate).toBe(true)
+    state.conversation_starters[0].account_id = 'acc-2'
+    expect((await receivePostback(account, tap('s2', id))).replied).toBe(false)
+    expect(sendMessage).toHaveBeenCalledTimes(1)
+  })
+})

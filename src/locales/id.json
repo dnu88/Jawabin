@@ -143,6 +143,8 @@
       "chat_send_message": "Balasan DM dikirim",
       "chat_pause": "Chat diambil alih atau dikembalikan ke bot",
       "chat_done": "Chat ditandai selesai",
+      "comment_answer_missed": "Komentar lama dibalas",
+      "automation_update_starters": "Pertanyaan pembuka DM diubah",
       "contact_update": "Kontak diperbarui",
       "automation_add_fact": "Bekal AI ditambah",
       "automation_edit_fact": "Bekal AI diubah",

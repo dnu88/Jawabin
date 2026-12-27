@@ -97,15 +97,16 @@ async function mayReceive(account, personId) {
 // answer, so the link may be sent now. Same storage rules as receiveMessage.
 export async function receivePostback(account, value) {
   const sender = String(value?.sender?.id || '')
-  const ruleId = /^rule:([0-9a-f-]{36})$/.exec(value?.postback?.payload || '')?.[1]
-  if (!sender || !ruleId || !value.postback.mid || sender == String(account.platform_user_id)) return { ignored: true }
+  const [, kind, targetId] = /^(rule|starter):([0-9a-f-]{36})$/.exec(value?.postback?.payload || '') || []
+  if (!sender || !targetId || !value.postback.mid || sender == String(account.platform_user_id)) return { ignored: true }
   const at = value.timestamp ? new Date(Number(value.timestamp)).toISOString() : new Date().toISOString()
   const title = String(value.postback.title || '')
   let chat = await openChat(account, sender, at, title)
   const stored = await insertMessage({ user_id: account.user_id, chat_id: chat.id, direction: 'in', text: title, platform_message_id: String(value.postback.mid) })
   if (!stored) return { chat, duplicate: true }
   try {
-    const rule = check(await db().from('rules').select('*').eq('user_id', account.user_id).eq('id', ruleId).maybeSingle())
+    if (kind == 'starter') return { chat, replied: await answerStarter(account, chat, targetId, title) }
+    const rule = check(await db().from('rules').select('*').eq('user_id', account.user_id).eq('id', targetId).maybeSingle())
     if (!rule?.is_active || !rule.link_url) return { chat, replied: false }
     chat = await nameChat(account, chat)
     const name = chat.participant_username ? `@${chat.participant_username}` : ''
@@ -123,6 +124,16 @@ export async function receivePostback(account, value) {
     console.error('button reply failed', error.message)
     return { chat, replied: false }
   }
+}
+
+// Someone tapped a question in an empty chat. One that no longer exists stays unanswered, so it shows up on Home.
+async function answerStarter(account, chat, id, incoming) {
+  const starter = check(await db().from('conversation_starters').select('*').eq('user_id', account.user_id).eq('account_id', account.id).eq('id', id).maybeSingle())
+  if (!starter || isPaused(chat)) return false
+  const person = await nameChat(account, chat)
+  return deliver(account, person, { id: null, name: starter.question }, {
+    channel: 'chat', incoming, repliedBy: 'rule', compose: async () => renderTemplate(starter.answer, { name: nameOf(person) }),
+  })
 }
 
 const nameOf = (chat) => (chat.participant_username ? `@${chat.participant_username}` : '')
@@ -237,7 +248,9 @@ export async function receiveMessage(account, value) {
     // Read-modify-write on purpose: one writer per chat in practice, and a counter
     // is enough for the badge. A wrong count is cosmetic, a lost message is not.
     await bumpChat(chat.id, { unread: (chat.unread || 0) + 1 })
-    const replied = text && (await takeAnswer(account, chat, text)) ? true : text ? await autoReplyChat(account, chat, { text, mid, story: Boolean(message.reply_to?.story) }) : false
+    // A mention of the account in someone's story arrives as a DM without text.
+    const mention = (message.attachments || []).some((item) => item.type == 'story_mention')
+    const replied = text && (await takeAnswer(account, chat, text)) ? true : text || mention ? await autoReplyChat(account, chat, { text, mid, mention, story: Boolean(message.reply_to?.story) }) : false
     return { chat: await nameChat(account, chat), replied } // after the reply, so it is never delayed
   } catch (error) {
     console.error('message reply failed', error.message)
@@ -251,7 +264,7 @@ async function autoReplyChat(account, chat, message) {
   const target = { text: message.text, account_id: account.id }
   // A reply to a story is a DM too, so DM rules answer it when no story rule does.
   const storyRule = message.story ? matchRule(rules, target, 'story') : undefined
-  const rule = storyRule || matchRule(rules, target, 'chat')
+  const rule = message.mention ? matchRule(rules, target, 'mention') : storyRule || matchRule(rules, target, 'chat')
   if (!rule) return false
   if (rule.delay_seconds) {
     await enqueue(account, rule, { chat_id: chat.id, incoming: message.text, story: Boolean(storyRule) })
@@ -266,10 +279,10 @@ export async function runChatRule(account, chat, rule, message) {
   if (rule.type != 'ai' && rule.reply.includes('{name}')) chat = await nameChat(account, chat)
   const name = chat.participant_username ? `@${chat.participant_username}` : ''
   return deliver(account, chat, rule, {
-    channel: message.story ? 'story' : 'chat', incoming: message.text, repliedBy: rule.type == 'ai' ? 'ai' : 'rule',
+    channel: rule.channel == 'mention' ? 'mention' : message.story ? 'story' : 'chat', incoming: message.text, repliedBy: rule.type == 'ai' ? 'ai' : 'rule',
     compose: async () => {
       if (rule.type != 'ai') return renderTemplate(rule.reply, { name })
-      return writeReply(account, rule, { role: ROLE, type: 'chat', text: message.text, history: await chatHistory(chat.id, message.text) })
+      return writeReply(account, rule, { role: ROLE, type: 'chat', text: message.text || '(The customer mentioned the business in their Instagram story.)', history: await chatHistory(chat.id, message.text) })
     },
   })
 }

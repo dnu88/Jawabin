@@ -84,7 +84,7 @@ const messages = {
     report: {
       title: 'Report', hint: 'Every action your rules took', empty: 'No automated actions yet', rule: 'Rule: {name}',
       filter: { all: 'All', success: 'Sent', failed: 'Failed' }, action: { reply: 'Comment reply', dm: 'Direct message', hide: 'Comment hidden' },
-      channel: { comment: 'from a comment', chat: 'from a DM', story: 'from a story reply' },
+      channel: { comment: 'from a comment', chat: 'from a DM', story: 'from a story reply', mention: 'Story mention' },
     },
     contact: {
       title: 'Contacts', hint: 'People who commented on or messaged your accounts', empty: 'No contacts yet',
@@ -120,8 +120,17 @@ const messages = {
       filter: { label: 'Show', all: 'All', waiting: 'Unanswered', unread: 'Unread' },
       takeover: { badge: 'With you', off: 'The bot may answer here.', on: 'You are handling this chat. The bot returns at {time}.', start: 'Take over for 1 hour', resume: 'Hand back to the bot' },
     },
+    starters: {
+      hint: 'Up to 4 questions people can tap when they open an empty chat with you. Only shown in the Instagram app.', noAccount: 'Connect an Instagram account first.',
+      others: 'Instagram already shows these questions, set outside Sosmio: {questions}. Saving here replaces them.', question: 'Question {n}', answer: 'Answer',
+      add: 'Add a question', remove: 'Remove question', save: 'Save to Instagram', saved: 'Shown on Instagram', required: 'Fill in every question and answer',
+    },
+    missed: {
+      title: 'Find older comments', hint: 'Looks at the newest 50 comments on one post for ones Sosmio never received. Nothing is sent until you confirm.', pick: 'Choose a post',
+      look: 'Search', found: '{found} unanswered comment(s) found, {count} match an active rule.', start: 'Answer {count} comment(s)', started: '{count} answer(s) queued, done in about {minutes} minutes',
+    },
     knowledge: {
-      tab: { rules: 'Rules', facts: 'AI facts' }, add: 'Add a fact', edit: 'Edit fact', remove: 'Remove fact', saved: 'Saved',
+      tab: { rules: 'Rules', starters: 'DM openers', facts: 'AI facts' }, add: 'Add a fact', edit: 'Edit fact', remove: 'Remove fact', saved: 'Saved',
       hint: 'Prices, shipping, opening hours, policies. Every AI rule reads these before it answers.', setup: 'AI settings',
       empty: 'Nothing here yet. Start with the question customers ask most.', only: 'Only for {account}', required: 'Fill in the topic and what the AI should know',
       topic: 'Topic or question', topicExample: 'Shipping cost', content: 'What the AI should know', private: 'Leave out secrets: the AI may repeat this to customers.', account: 'Used by',
@@ -131,8 +140,8 @@ const messages = {
       title: 'Automation', hint: 'Rules that reply to comments for you', create: 'New rule',
       order: 'Keyword rules are checked first. A same-text or AI rule answers whatever is left; the oldest one wins.',
       empty: { title: 'No rules yet', message: 'Add a rule to reply automatically when a comment contains a keyword, or let AI answer.' },
-      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, anything: 'Any other message', reminds: 'Reminds after {time} if the link is unopened', limited: 'At most {count}× per person, {period}', byAi: 'AI answers: {prompt}', sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
-      channel: { comment: 'Comments', chat: 'Direct messages', both: 'Comments and DMs', story: 'Story replies' },
+      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, anything: 'Any other message', mentioned: 'Mentions you in their story', reminds: 'Reminds after {time} if the link is unopened', limited: 'At most {count}× per person, {period}', byAi: 'AI answers: {prompt}', sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
+      channel: { comment: 'Comments', chat: 'Direct messages', both: 'Comments and DMs', story: 'Story replies', mention: 'Story mentions' },
       form: {
         create: 'New Rule', edit: 'Edit Rule', name: 'Name', namePlaceholder: 'Price question', kind: 'Reply with', account: 'Account',
         channel: 'Reply to', channelHint: 'Direct messages can only be answered inside the 24-hour reply window.',
@@ -253,7 +262,7 @@ const messages = {
     report: {
       title: 'Laporan', hint: 'Semua tindakan yang dilakukan aturanmu', empty: 'Belum ada tindakan otomatis', rule: 'Aturan: {name}',
       filter: { all: 'Semua', success: 'Terkirim', failed: 'Gagal' }, action: { reply: 'Balasan komentar', dm: 'Pesan langsung', hide: 'Komentar disembunyikan' },
-      channel: { comment: 'dari komentar', chat: 'dari DM', story: 'dari balasan story' },
+      channel: { comment: 'dari komentar', chat: 'dari DM', story: 'dari balasan story', mention: 'Mention story' },
     },
     contact: {
       title: 'Kontak', hint: 'Orang yang berkomentar atau mengirim pesan ke akunmu', empty: 'Belum ada kontak',
@@ -289,8 +298,17 @@ const messages = {
       filter: { label: 'Tampilkan', all: 'Semua', waiting: 'Belum dijawab', unread: 'Belum dibaca' },
       takeover: { badge: 'Kamu tangani', off: 'Bot boleh menjawab di sini.', on: 'Kamu yang tangani. Bot kembali pukul {time}.', start: 'Ambil alih 1 jam', resume: 'Kembalikan ke bot' },
     },
+    starters: {
+      hint: 'Maksimal 4 pertanyaan yang bisa diketuk orang saat membuka chat kosong denganmu. Hanya tampil di aplikasi Instagram.', noAccount: 'Hubungkan akun Instagram dulu.',
+      others: 'Instagram sudah menampilkan pertanyaan yang dibuat di luar Sosmio: {questions}. Kalau kamu simpan di sini, semuanya terganti.', question: 'Pertanyaan {n}', answer: 'Jawaban',
+      add: 'Tambah pertanyaan', remove: 'Hapus pertanyaan', save: 'Simpan ke Instagram', saved: 'Sudah tampil di Instagram', required: 'Isi semua pertanyaan dan jawabannya',
+    },
+    missed: {
+      title: 'Cari komentar lama', hint: 'Memeriksa 50 komentar terbaru di satu postingan, mencari yang tidak pernah masuk ke Sosmio. Belum ada yang dikirim sebelum kamu setuju.', pick: 'Pilih postingan',
+      look: 'Cari', found: '{found} komentar belum dijawab, {count} cocok dengan aturan aktif.', start: 'Balas {count} komentar', started: '{count} balasan mengantre, selesai sekitar {minutes} menit',
+    },
     knowledge: {
-      tab: { rules: 'Aturan', facts: 'Bekal AI' }, add: 'Tambah bekal', edit: 'Ubah bekal', remove: 'Hapus bekal', saved: 'Tersimpan',
+      tab: { rules: 'Aturan', starters: 'Pembuka DM', facts: 'Bekal AI' }, add: 'Tambah bekal', edit: 'Ubah bekal', remove: 'Hapus bekal', saved: 'Tersimpan',
       hint: 'Harga, ongkir, jam buka, kebijakan. Semua aturan AI membaca ini sebelum menjawab.', setup: 'Pengaturan AI',
       empty: 'Masih kosong. Mulai dari pertanyaan yang paling sering masuk.', only: 'Khusus {account}', required: 'Isi topik dan hal yang perlu diketahui AI',
       topic: 'Topik atau pertanyaan', topicExample: 'Ongkir', content: 'Yang perlu diketahui AI', private: 'Jangan tulis rahasia: AI bisa menyampaikannya ke pelanggan.', account: 'Dipakai oleh',
@@ -300,8 +318,8 @@ const messages = {
       title: 'Automasi', hint: 'Aturan yang membalas komentar untukmu', create: 'Aturan baru',
       order: 'Aturan kata kunci dicek lebih dulu. Aturan teks sama atau AI menjawab sisanya; yang paling lama dibuat yang dipakai.',
       empty: { title: 'Belum ada aturan', message: 'Tambahkan aturan untuk membalas otomatis saat komentar memuat kata kunci, atau biarkan AI yang menjawab.' },
-      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, anything: 'Pesan apa pun yang lain', reminds: 'Mengingatkan setelah {time} bila link belum dibuka', limited: 'Maksimal {count}× per orang, {period}', byAi: 'Dijawab AI: {prompt}', sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
-      channel: { comment: 'Komentar', chat: 'Pesan langsung', both: 'Komentar dan DM', story: 'Balasan story' },
+      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, anything: 'Pesan apa pun yang lain', mentioned: 'Menyebut kamu di story mereka', reminds: 'Mengingatkan setelah {time} bila link belum dibuka', limited: 'Maksimal {count}× per orang, {period}', byAi: 'Dijawab AI: {prompt}', sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
+      channel: { comment: 'Komentar', chat: 'Pesan langsung', both: 'Komentar dan DM', story: 'Balasan story', mention: 'Mention di story' },
       form: {
         create: 'Aturan Baru', edit: 'Ubah Aturan', name: 'Nama', namePlaceholder: 'Tanya harga', kind: 'Balas dengan', account: 'Akun',
         channel: 'Balas di', channelHint: 'Pesan langsung hanya bisa dibalas dalam jendela 24 jam.',

@@ -434,3 +434,38 @@ export async function participantUsername(account, participantId) {
   const profile = await call(`${graph(account)}/${encodeURIComponent(participantId)}?fields=username`, { headers: bearer(token), timeout: 4000 })
   return typeof profile.username === 'string' ? profile.username : ''
 }
+
+const messagingNode = (account) => (authMode(account) === 'unified_login' ? encodeURIComponent(account.platform_user_id) : 'me')
+
+// The questions Instagram shows in an empty chat, whoever set them.
+export async function readStarters(account) {
+  const token = await accountToken(account)
+  const result = await call(`${graph(account)}/${messagingNode(account)}/messenger_profile?fields=ice_breakers&platform=instagram`, { headers: bearer(token) })
+  const sets = (result.data || []).flatMap((item) => item.ice_breakers || [item])
+  return sets.flatMap((item) => item.call_to_actions || (item.question ? [item] : [])).map(({ question, payload }) => ({ question: String(question || ''), payload: String(payload || '') }))
+}
+
+// Replaces all of them; an empty list removes them.
+export async function writeStarters(account, items) {
+  const token = await accountToken(account)
+  const body = items.length ? { platform: 'instagram', ice_breakers: [{ locale: 'default', call_to_actions: items }] } : { fields: ['ice_breakers'] }
+  return call(`${graph(account)}/${messagingNode(account)}/messenger_profile?platform=instagram`, {
+    method: items.length ? 'POST' : 'DELETE', headers: { 'content-type': 'application/json', ...bearer(token) }, body: JSON.stringify(body),
+  })
+}
+
+// Whether the account itself reacted to a message, for example with a heart.
+export async function reactedByUs(account, mid) {
+  const token = await accountToken(account)
+  const message = await call(`${graph(account)}/${encodeURIComponent(mid)}?fields=reactions`, { headers: bearer(token), timeout: 3000 })
+  return (message.reactions?.data || []).some((item) => (item.users || []).some((user) => String(user.id) == String(account.platform_user_id) || user.username == account.username))
+}
+
+// Newest 50 top-level comments on a post that the account has not written or answered itself.
+export async function unansweredComments(account, mediaId) {
+  const token = await accountToken(account)
+  const result = await call(`${graph(account)}/${encodeURIComponent(mediaId)}/comments?fields=id,text,timestamp,username,from,replies{username}&limit=50`, { headers: bearer(token) })
+  return (result.data || [])
+    .map((item) => ({ ...item, username: item.username || item.from?.username || '' }))
+    .filter((item) => item.text && item.username != account.username && !(item.replies?.data || []).some((reply) => reply.username == account.username))
+}
