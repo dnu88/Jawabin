@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, reactive, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import InboxTabs from '../components/InboxTabs.vue'
 import Page from '../components/Page.vue'
 import UiPagination from '../components/UiPagination.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
@@ -67,7 +68,8 @@ watch(() => state.data.page, load)
 </script>
 
 <template>
-  <Page :title="t('comment.title')" :description="t('comment.hint')" back="">
+  <Page :title="t('feature.menu.inbox')" :description="t('comment.hint')" back="">
+    <InboxTabs />
     <div class="w-full panel flex flex-col overflow-hidden">
       <div class="px-5 py-3 flex flex-wrap items-center gap-1.5" role="tablist">
         <button

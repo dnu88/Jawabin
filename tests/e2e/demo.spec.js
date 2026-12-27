@@ -79,10 +79,13 @@ test.describe('demo mode', () => {
     await expect(save).toBeDisabled()
   })
 
-  test('the sidebar navigates between pages', async ({ page }) => {
+  test('comments and DMs share one menu entry', async ({ page }) => {
     await page.goto('/user/setting/ai')
-    await page.getByText(/komentar|comment/i).first().click()
-    await expect(page).toHaveURL(/\/user\/(comment|conversation|contact)/)
+    await page.locator('aside').getByRole('link', { name: 'Pesan' }).click()
+    await expect(page).toHaveURL(/\/user\/comment$/)
+    await page.locator('main').getByRole('link', { name: 'DM', exact: true }).click()
+    await expect(page).toHaveURL(/\/user\/conversation$/)
+    await expect(page.locator('aside').getByRole('link', { name: 'Pesan' })).toHaveClass(/is-active/)
   })
 
   test('anonymous visitors land on the public page, not a bare login form', async ({ page }) => {

@@ -8,9 +8,9 @@ const messages = {
     displayName: { label: 'Display name', save: 'Save name', saved: 'Display name saved', invalid: 'Enter a name of 1–80 characters.' },
     feature: {
       menu: {
-        dashboard: 'Home', assistant: 'AI Assistant', report: 'Report', comment: 'Comment',
-        conversation: 'Conversation', contact: 'Contacts', liveContent: 'Live Content',
-        automation: 'Automation', schedule: 'Schedule Content', template: 'Automation Template',
+        dashboard: 'Home', assistant: 'AI Assistant', report: 'Report', inbox: 'Inbox', comment: 'Comments',
+        conversation: 'DMs', contact: 'Contacts', liveContent: 'Live Content',
+        automation: 'Automation', schedule: 'Schedule', template: 'Automation Template',
         account: 'Account Integration', operator: 'Operator Account', contentTikTok: 'Content TikTok',
         contentThreads: 'Content Threads', storage: 'Storage', affiliate: 'Affiliate', setting: 'Setting',
       },
@@ -42,14 +42,14 @@ const messages = {
       },
     },
     comment: {
-      title: 'Comment', hint: 'Comments from your connected accounts',
+      hint: 'Comments from your connected accounts',
       filter: { all: 'All', pending: 'Pending', resolved: 'Replied', ignored: 'Ignored' },
       empty: 'No comments here', reply: 'Reply', placeholder: 'Write a reply…', send: 'Send', ignore: 'Ignore', reopen: 'Reopen',
       by: { rule: 'Replied by a rule', ai: 'Replied by AI', manual: 'Replied by you' },
       failed: 'Automation failed: {message}', toast: 'Reply sent', dm: 'DM sent: {text}', hidden: 'Hidden on Instagram',
     },
     schedule: {
-      title: 'Scheduled Content', hint: 'Prepare posts and let Sosmio publish them on time', create: 'New post', edit: 'Edit post', remove: 'Delete', view: 'View on Instagram', noCaption: 'No caption',
+      title: 'Schedule', hint: 'Prepare posts and let Sosmio publish them on time', create: 'New post', edit: 'Edit post', remove: 'Delete', view: 'View on Instagram', noCaption: 'No caption',
       permission: 'Publishing needs one extra permission from Instagram. Your replies and rules keep working.', allow: 'Allow publishing',
       tab: { upcoming: 'Upcoming', published: 'Published' }, kind: { post: 'Post or reel', story: 'Story' },
       status: { draft: 'Draft', scheduled: 'Scheduled', preparing: 'Preparing', ready: 'Ready', publishing: 'Publishing', published: 'Published', failed: 'Failed' },
@@ -88,7 +88,7 @@ const messages = {
     },
     contact: {
       title: 'Contacts', hint: 'People who commented on or messaged your accounts', empty: 'No contacts yet',
-      search: 'Search username', find: 'Search', comments: '{count} comments', chat: 'Conversations',
+      search: 'Search username', find: 'Search', comments: '{count} comments', chat: 'Open DM',
     },
     queue: {
       title: '{count} waiting for you', done: 'Everyone has an answer', answered: '{count} automatic replies sent in the last 24 hours',
@@ -108,7 +108,7 @@ const messages = {
       retry: 'Try again',
     },
     chat: {
-      title: 'Conversation', hint: 'Direct messages from your connected accounts',
+      hint: 'Direct messages from your connected accounts',
       empty: 'No conversations yet', attachment: 'Attachment (view it in Instagram)', pick: 'Pick a conversation to read it',
       closed: 'Window closed', windowClosed: 'The 24-hour reply window has closed. You can still read this conversation.',
       placeholder: 'Write a message…', send: 'Send', sending: 'Sending…', back: 'All conversations',
@@ -170,9 +170,9 @@ const messages = {
     displayName: { label: 'Nama tampilan', save: 'Simpan nama', saved: 'Nama tampilan disimpan', invalid: 'Masukkan nama sepanjang 1–80 karakter.' },
     feature: {
       menu: {
-        dashboard: 'Beranda', assistant: 'Asisten AI', report: 'Laporan', comment: 'Komentar',
-        conversation: 'Percakapan', contact: 'Kontak', liveContent: 'Konten Live', automation: 'Automasi',
-        schedule: 'Konten Terjadwal', template: 'Template Automasi', account: 'Integrasi Akun',
+        dashboard: 'Beranda', assistant: 'Asisten AI', report: 'Laporan', inbox: 'Pesan', comment: 'Komentar',
+        conversation: 'DM', contact: 'Kontak', liveContent: 'Konten Live', automation: 'Automasi',
+        schedule: 'Jadwal', template: 'Template Automasi', account: 'Integrasi Akun',
         operator: 'Akun Operator', contentTikTok: 'Konten TikTok', contentThreads: 'Konten Threads',
         storage: 'Storage', affiliate: 'Affiliate', setting: 'Pengaturan',
       },
@@ -204,14 +204,14 @@ const messages = {
       },
     },
     comment: {
-      title: 'Komentar', hint: 'Komentar dari akun yang terhubung',
+      hint: 'Komentar dari akun yang terhubung',
       filter: { all: 'Semua', pending: 'Belum dibalas', resolved: 'Sudah dibalas', ignored: 'Diabaikan' },
       empty: 'Tidak ada komentar', reply: 'Balas', placeholder: 'Tulis balasan…', send: 'Kirim', ignore: 'Abaikan', reopen: 'Buka lagi',
       by: { rule: 'Dibalas oleh aturan', ai: 'Dibalas oleh AI', manual: 'Dibalas olehmu' },
       failed: 'Automasi gagal: {message}', dm: 'DM terkirim: {text}', hidden: 'Disembunyikan di Instagram', toast: 'Balasan terkirim',
     },
     schedule: {
-      title: 'Konten Terjadwal', hint: 'Siapkan postingan, Sosmio yang menerbitkan tepat waktu', create: 'Postingan baru', edit: 'Ubah postingan', remove: 'Hapus', view: 'Lihat di Instagram', noCaption: 'Tanpa caption',
+      title: 'Jadwal', hint: 'Siapkan postingan, Sosmio yang menerbitkan tepat waktu', create: 'Postingan baru', edit: 'Ubah postingan', remove: 'Hapus', view: 'Lihat di Instagram', noCaption: 'Tanpa caption',
       permission: 'Menerbitkan postingan butuh satu izin tambahan dari Instagram. Balasan dan aturanmu tetap jalan.', allow: 'Izinkan posting',
       tab: { upcoming: 'Akan datang', published: 'Sudah terbit' }, kind: { post: 'Postingan atau reel', story: 'Story' },
       status: { draft: 'Draf', scheduled: 'Terjadwal', preparing: 'Disiapkan', ready: 'Siap terbit', publishing: 'Diterbitkan', published: 'Terbit', failed: 'Gagal' },
@@ -250,7 +250,7 @@ const messages = {
     },
     contact: {
       title: 'Kontak', hint: 'Orang yang berkomentar atau mengirim pesan ke akunmu', empty: 'Belum ada kontak',
-      search: 'Cari username', find: 'Cari', comments: '{count} komentar', chat: 'Percakapan',
+      search: 'Cari username', find: 'Cari', comments: '{count} komentar', chat: 'Buka DM',
     },
     queue: {
       title: '{count} pesan menunggu kamu', done: 'Semua sudah terjawab', answered: '{count} balasan otomatis terkirim dalam 24 jam terakhir',
@@ -270,7 +270,7 @@ const messages = {
       retry: 'Coba lagi',
     },
     chat: {
-      title: 'Percakapan', hint: 'Pesan langsung dari akun yang terhubung',
+      hint: 'Pesan langsung dari akun yang terhubung',
       empty: 'Belum ada percakapan', attachment: 'Lampiran (lihat di Instagram)', pick: 'Pilih percakapan untuk membacanya',
       closed: 'Jendela tutup', windowClosed: 'Jendela balas 24 jam sudah tutup. Percakapan tetap bisa dibaca.',
       placeholder: 'Tulis pesan…', send: 'Kirim', sending: 'Mengirim…', back: 'Semua percakapan',

@@ -43,7 +43,7 @@ async function login(page) {
 test('the sidebar and settings only offer pages that work', async ({ page }) => {
   await login(page)
   const links = await page.locator('aside nav a').evaluateAll((items) => items.map((item) => item.getAttribute('href')))
-  expect(links).toEqual(['/user/dashboard', '/user/report', '/user/comment', '/user/conversation', '/user/contact', '/user/schedule', '/user/automation', '/user/account'])
+  expect(links).toEqual(['/user/dashboard', '/user/report', '/user/comment', '/user/contact', '/user/schedule', '/user/automation', '/user/account'])
 
   await page.goto('/user/setting/profile')
   await expect(page.locator('#profile-name')).toBeVisible()
@@ -60,7 +60,7 @@ test('a phone can reach the account page and log out', async ({ page }) => {
   await login(page)
   await page.getByRole('link', { name: 'Lainnya', exact: true }).click()
   for (const name of ['Laporan', 'Kontak', 'Integrasi Akun']) await expect(page.getByRole('link', { name, exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Konten Terjadwal', exact: true }).click()
+  await page.getByRole('link', { name: 'Jadwal', exact: true }).click()
   await expect(page).toHaveURL(/\/user\/schedule$/)
   await page.getByRole('link', { name: 'Lainnya', exact: true }).click()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

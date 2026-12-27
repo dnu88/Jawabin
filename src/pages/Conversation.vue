@@ -2,6 +2,7 @@
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Bubble from '../components/Bubble.vue'
+import InboxTabs from '../components/InboxTabs.vue'
 import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import UiPagination from '../components/UiPagination.vue'
@@ -102,7 +103,8 @@ watch(() => state.page, (page) => loadList(page))
 </script>
 
 <template>
-  <Page :title="t('chat.title')" :description="t('chat.hint')" back="" wide>
+  <Page :title="t('feature.menu.inbox')" :description="t('chat.hint')" back="" wide>
+    <InboxTabs />
     <div class="w-full panel flex overflow-hidden min-h-[65vh]">
       <aside
         class="w-full lg:w-72 shrink-0 flex flex-col border-base-200 lg:border-r overflow-y-auto"

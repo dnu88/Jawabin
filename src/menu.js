@@ -10,8 +10,7 @@ export const sidebarGroups = [
   {
     key: 'inbox',
     items: [
-      { key: 'comment', path: '/user/comment', icon: 'chat-1' },
-      { key: 'conversation', path: '/user/conversation', icon: 'chat-2' },
+      { key: 'inbox', path: '/user/comment', icon: 'chat-1' },
       { key: 'contact', path: '/user/contact', icon: 'contacts-3' },
       { key: 'assistant', path: '/user/assistant', icon: 'ai' },
     ],
@@ -69,7 +68,7 @@ export const settingItems = [
 ]
 
 // Pages that exist. The rest of the sidebar is a placeholder, shown only in demo mode.
-const builtPages = ['dashboard', 'report', 'comment', 'conversation', 'contact', 'schedule', 'automation', 'account', 'setting']
+const builtPages = ['dashboard', 'report', 'inbox', 'contact', 'schedule', 'automation', 'account', 'setting']
 
 export function visibleSidebar(signedIn = false) {
   if (!signedIn) return { groups: sidebarGroups, extras: sidebarExtras }
@@ -84,8 +83,8 @@ export function visibleSidebar(signedIn = false) {
 // first lists every sidebar page without a tab of its own.
 export const phoneTabs = [
   { key: 'dashboard', path: '/user/dashboard', icon: 'home-4' },
-  { key: 'comment', path: '/user/comment', icon: 'chat-1' },
-  { key: 'conversation', path: '/user/conversation', icon: 'chat-2' },
+  { key: 'inbox', path: '/user/comment', icon: 'chat-1' },
+  { key: 'schedule', path: '/user/schedule', icon: 'calendar-time-add' },
   { key: 'automation', path: '/user/automation', icon: 'flash' },
   { key: 'more', path: '/user/setting', icon: 'more-1' },
 ]

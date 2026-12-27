@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { t, locale, setLocale } from '../i18n'
@@ -50,7 +50,9 @@ function toggleTheme() {
 applyTheme()
 document.documentElement.lang = locale.value
 
-const isActive = (path) => route.path == path || route.path.startsWith(`${path}/`)
+// Comments and DMs share one menu entry, which points at the comments.
+const here = computed(() => (route.path == '/user/conversation' ? '/user/comment' : route.path))
+const isActive = (path) => here.value == path || here.value.startsWith(`${path}/`)
 const icon = (name, active) => `mingcute:${name}-${active ? 'fill' : 'line'}`
 const itemClass = (path) =>
   isActive(path) ? 'is-active font-semibold' : 'text-base-content/70 hover:text-base-content'

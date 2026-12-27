@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — tab Pesan dan Jadwal
+
+- Jadwal posting punya tab sendiri di HP. Komentar dan DM digabung di menu **Pesan**, dengan pilihan Komentar atau DM di atas halamannya.
+- "Percakapan" sekarang bernama **DM**, dan "Konten Terjadwal" bernama **Jadwal**. Alamat halamannya tidak berubah.
+
 ## 2026-12-27 — tampilan sendiri dan antrean kerja
 
 - Beranda menjadi antrean kerja: komentar dan DM dari semua akun yang menunggu jawaban, bisa disaring per akun, dibalas, atau ditandai selesai.
