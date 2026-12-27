@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 — perbandingan dengan Repliz
+
+- Riset saja, tanpa perubahan aplikasi: `docs/audit/repliz-parity-2026-12-27.md`.
+
 ## 2026-12-27 — YouTube
 
 - Channel Indo Explained terhubung dan komentarnya terbaca. Belum terbukti: unggah, terbit, dan balasan.

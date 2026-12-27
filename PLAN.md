@@ -365,6 +365,8 @@ menampilkan placeholder di mode Supabase, jadi saat menyambungkan satu halaman, 
 - Tahap 3 — **jadwal posting selesai di kode, belum terbukti** (migrasi 0014, `server/posts.js`, `pages/Schedule.vue`). Butuh izin
   `instagram_content_publish` lewat konfigurasi login kedua; untuk umum butuh App Review tersendiri. Selesai bila satu gambar dan satu
   video terjadwal terbit di akun nyata. File di Cloudflare R2: video 300 MB, story 100 MB, 2 GB menunggu per pengguna. Belum dibuat: operator, broadcast.
+- **Usulan berikutnya, menunggu pilihan pemilik:** perbandingan dan urutan fitur di
+  [`docs/audit/repliz-parity-2026-12-27.md`](docs/audit/repliz-parity-2026-12-27.md).
 - Tahap 4 — platform lain, urutan disetujui pemilik 2026-12-26:
   - **Threads: posting teks terjadwal dan balasan otomatis terbukti 2026-12-26; gambar dan video belum** (`server/threads.js`, `server/threadspoll.js`). Selesai bila satu postingan terjadwal terbit dan satu balasan
     orang lain dijawab otomatis di `@danubudiarto`.
