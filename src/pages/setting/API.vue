@@ -81,7 +81,7 @@ const hasCode = (flow, step) => t(`api.information.${flow}.step.${step}.subtitle
             <input id="api-secret" :type="show ? 'text' : 'password'" class="w-full font-mono" readonly :value="keys.secretKey" />
             <button
               type="button"
-              class="cursor-pointer text-base-content/60 hover:text-base-content"
+              class="cursor-pointer text-base-content/70 hover:text-base-content"
               :aria-label="show ? t('api.form.hide') : t('api.form.show')"
               @click="show = !show"
             >
@@ -99,12 +99,12 @@ const hasCode = (flow, step) => t(`api.information.${flow}.step.${step}.subtitle
         </div>
       </div>
       <div class="w-full flex flex-col gap-2 pt-4 border-t border-base-200">
-        <div class="flex items-start gap-1.5 text-xs text-base-content/60">
+        <div class="flex items-start gap-1.5 text-xs text-base-content/70">
           <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
           {{ t('api.form.auth') }}
         </div>
         <div class="relative">
-          <pre class="w-full overflow-x-auto p-3 pr-12 bg-base-200 rounded-bubble [--bubble-r:0.625rem] text-xs leading-relaxed font-mono" :aria-label="t('api.form.example')">{{ example }}</pre>
+          <pre class="w-full overflow-x-auto p-3 pr-12 bg-base-200 rounded-[0.625rem] text-xs leading-relaxed font-mono" :aria-label="t('api.form.example')">{{ example }}</pre>
           <button
             class="btn btn-xs btn-square absolute top-2 right-2"
             :aria-label="t('api.form.copy')"
@@ -122,12 +122,12 @@ const hasCode = (flow, step) => t(`api.information.${flow}.step.${step}.subtitle
         <li
           v-for="item in access"
           :key="item.path"
-          class="flex items-center justify-between gap-2 px-3 py-2 rounded-bubble [--bubble-r:0.5rem] text-xs"
+          class="flex items-center justify-between gap-2 px-3 py-2 rounded-[0.5rem] text-xs"
           :class="item.isAllowed ? 'bg-base-200' : 'border border-dashed border-base-300'"
         >
-          <span class="font-mono" :class="{ 'text-base-content/50': !item.isAllowed }">{{ item.path }}</span>
+          <span class="font-mono" :class="{ 'text-base-content/70': !item.isAllowed }">{{ item.path }}</span>
           <Icon v-if="item.isAllowed" icon="mingcute:check-line" class="shrink-0" />
-          <span v-else class="shrink-0 flex items-center gap-1 text-base-content/50">
+          <span v-else class="shrink-0 flex items-center gap-1 text-base-content/70">
             <Icon icon="mingcute:lock-line" />
             {{ item.plan }}
           </span>
@@ -137,16 +137,16 @@ const hasCode = (flow, step) => t(`api.information.${flow}.step.${step}.subtitle
 
     <Section icon="mingcute:link-line" :title="t('api.information.title')" :description="t('api.information.subtitle')">
       <div class="w-full grid sm:grid-cols-2 grid-cols-1 gap-3">
-        <div v-for="flow in flows" :key="flow.key" class="w-full flex flex-col gap-3 p-4 border border-base-200 rounded-bubble [--bubble-r:0.75rem]">
+        <div v-for="flow in flows" :key="flow.key" class="w-full flex flex-col gap-3 p-4 border border-base-200 rounded-[0.75rem]">
           <h3 class="text-sm font-semibold">{{ t(`api.information.${flow.key}.title`) }}</h3>
           <ol class="flex flex-col gap-3">
             <li v-for="(step, index) in flow.steps" :key="step" class="flex items-start gap-2.5">
-              <span class="shrink-0 size-5 mt-px rounded-bubble [--bubble-r:0.35rem] bg-base-200 flex justify-center items-center text-[11px] font-medium tabular-nums">
+              <span class="shrink-0 size-5 mt-px rounded-[0.35rem] bg-base-200 flex justify-center items-center text-[11px] font-medium tabular-nums">
                 {{ index + 1 }}
               </span>
               <span class="flex flex-col gap-0.5">
                 <span class="text-sm font-medium">{{ t(`api.information.${flow.key}.step.${step}.title`) }}</span>
-                <span class="text-xs text-base-content/60">
+                <span class="text-xs text-base-content/70">
                   {{ stepText(flow.key, step).before }}<code v-if="hasCode(flow.key, step)" class="font-mono bg-base-200 text-base-content px-1 rounded">code</code>{{ stepText(flow.key, step).after }}
                 </span>
               </span>

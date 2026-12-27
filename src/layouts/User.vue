@@ -53,7 +53,7 @@ document.documentElement.lang = locale.value
 const isActive = (path) => route.path == path || route.path.startsWith(`${path}/`)
 const icon = (name, active) => `mingcute:${name}-${active ? 'fill' : 'line'}`
 const itemClass = (path) =>
-  isActive(path) ? 'bg-base-200 text-base-content font-medium' : 'text-base-content/70 hover:bg-base-200/60 hover:text-base-content'
+  isActive(path) ? 'is-active font-semibold' : 'text-base-content/70 hover:text-base-content'
 
 const morePaths = phoneMore(authEnabled).map((item) => item.path)
 const isTabActive = (tab) => isActive(tab.path) || (tab.key == 'more' && morePaths.some(isActive))
@@ -64,7 +64,7 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
   <div class="w-full h-dvh">
     <div class="w-full h-full flex lg:flex-row flex-col justify-between">
       <aside
-        class="lg:flex hidden shrink-0 h-full flex-col border-e border-base-300 bg-base-100 transition-[width] duration-200 ease-out"
+        class="lg:flex hidden shrink-0 h-full flex-col border-e border-base-300 bg-base-200 transition-[width] duration-200 ease-out"
         :class="collapsed ? 'w-16' : 'w-64'"
       >
         <div class="h-14 shrink-0 flex items-center" :class="collapsed ? 'justify-center' : 'justify-between pl-5 pr-3'">
@@ -74,7 +74,7 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
           </RouterLink>
           <button
             v-if="!collapsed"
-            class="btn btn-ghost btn-sm btn-square text-base-content/60"
+            class="btn btn-ghost btn-sm btn-square text-base-content/70"
             :aria-label="t('feature.sidebar.collapse')"
             :title="t('feature.sidebar.collapse')"
             @click="toggleCollapsed"
@@ -84,7 +84,7 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
         </div>
         <button
           v-if="collapsed"
-          class="mx-auto mb-2 flex size-10 items-center justify-center rounded-bubble [--bubble-r:0.5rem] text-base-content/60 hover:bg-base-200 hover:text-base-content cursor-pointer"
+          class="mx-auto mb-2 flex size-10 items-center justify-center rounded-[0.5rem] text-base-content/70 hover:bg-base-200 hover:text-base-content cursor-pointer"
           :aria-label="t('feature.sidebar.expand')"
           :title="t('feature.sidebar.expand')"
           @click="toggleCollapsed"
@@ -92,12 +92,8 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
           <Icon icon="mingcute:layout-leftbar-open-line" class="text-lg" />
         </button>
 
-        <nav class="nav flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 flex flex-col gap-4">
+        <nav class="nav flex-1 overflow-y-auto overflow-x-hidden px-3 pt-2 pb-6 flex flex-col gap-4">
           <div v-for="group in sidebarGroups" :key="group.key" class="flex flex-col gap-0.5">
-            <template v-if="group.key != 'main'">
-              <span v-if="collapsed" class="mx-auto mb-1.5 h-px w-5 bg-base-300" />
-              <p v-else class="px-3 pb-1 text-xs text-base-content/45">{{ t(`feature.title.${group.key}`) }}</p>
-            </template>
             <RouterLink
               v-for="item in group.items"
               :key="item.key"
@@ -130,30 +126,30 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
           </div>
 
           <div class="dropdown dropdown-top w-full" :class="{ 'mx-auto w-auto': collapsed }">
-            <div tabindex="0" role="button" class="flex items-center gap-2.5 rounded-bubble [--bubble-r:0.5rem] p-1.5 hover:bg-base-200 cursor-pointer">
+            <div tabindex="0" role="button" class="flex items-center gap-2.5 rounded-[0.5rem] p-1.5 hover:bg-base-200 cursor-pointer">
               <span class="size-8 rounded-full shrink-0 bg-base-200 flex items-center justify-center text-sm font-semibold">
                 {{ user.name.charAt(0) }}
               </span>
               <template v-if="!collapsed">
                 <div class="min-w-0 flex-1">
                   <div class="text-sm font-medium truncate">{{ user.name }}</div>
-                  <div class="text-xs text-base-content/55 truncate">{{ user.email }}</div>
+                  <div class="text-xs text-base-content/70 truncate">{{ user.email }}</div>
                 </div>
-                <Icon icon="mingcute:selector-vertical-line" class="shrink-0 text-base-content/50" />
+                <Icon icon="mingcute:selector-vertical-line" class="shrink-0 text-base-content/70" />
               </template>
             </div>
-            <div tabindex="0" class="dropdown-content z-50 w-64 rounded-bubble [--bubble-r:0.75rem] border border-base-300 bg-base-100 p-2 shadow-lg mb-1">
+            <div tabindex="0" class="dropdown-content z-50 w-64 rounded-[0.75rem] border border-base-300 bg-base-100 p-2 shadow-lg mb-1">
               <div class="flex items-center justify-between gap-3 px-2.5 py-2 text-sm">
                 <span class="flex items-center gap-2.5 text-base-content/80">
                   <Icon icon="mingcute:translate-2-line" class="text-base" />
                   {{ t('feature.sidebar.language') }}
                 </span>
-                <div class="flex p-0.5 bg-base-200 rounded-bubble [--bubble-r:0.4rem]">
+                <div class="flex p-0.5 bg-base-200 rounded-[0.4rem]">
                   <button
                     v-for="code in ['en', 'id']"
                     :key="code"
-                    class="px-2 py-0.5 text-xs font-medium uppercase rounded-bubble [--bubble-r:0.3rem] cursor-pointer"
-                    :class="locale == code ? 'bg-base-100 shadow-sm' : 'text-base-content/60'"
+                    class="px-2 py-0.5 text-xs font-medium uppercase rounded-[0.3rem] cursor-pointer"
+                    :class="locale == code ? 'bg-base-100 shadow-sm' : 'text-base-content/70'"
                     @click="setLocale(code)"
                   >
                     {{ code }}
@@ -170,7 +166,7 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
               <template v-if="authEnabled">
                 <div class="my-1 h-px bg-base-300" />
                 <button
-                  class="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm text-error rounded-bubble [--bubble-r:0.5rem] hover:bg-error/10 cursor-pointer"
+                  class="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm text-error rounded-[0.5rem] hover:bg-error/10 cursor-pointer"
                   @click="logout"
                 >
                   <Icon icon="mingcute:exit-line" class="text-base" />
@@ -182,14 +178,14 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
         </div>
       </aside>
 
-      <main class="w-full h-full overflow-y-auto bg-base-200/80 min-h-0">
+      <main class="w-full h-full overflow-y-auto bg-base-200 min-h-0">
         <RouterView />
       </main>
 
       <nav class="w-full lg:hidden shrink-0 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)]">
         <div class="grid grid-cols-5">
           <RouterLink v-for="tab in phoneTabs" :key="tab.key" :to="tab.path" class="tab-item" :class="{ 'is-active': isTabActive(tab) }">
-            <span class="tab-icon"><Icon :icon="icon(tab.icon, isTabActive(tab))" class="text-xl" /></span>
+            <Icon :icon="icon(tab.icon, isTabActive(tab))" class="text-xl" />
             <span class="tab-label truncate max-w-full px-1">{{ tabLabel(tab) }}</span>
           </RouterLink>
         </div>
@@ -203,44 +199,49 @@ const tabLabel = (tab) => t(tab.key == 'more' ? 'feature.sidebar.more' : `featur
   mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
 }
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  height: 2.125rem;
-  padding: 0 0.75rem;
-  font-size: 0.875rem;
-  border-radius: 0.5rem 0.5rem 0.5rem 0.0833rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+  transition: color 0.15s ease;
 }
 .nav-item.is-collapsed {
   justify-content: center;
   width: 2.5rem;
-  height: 2.5rem;
   margin: 0 auto;
   padding: 0;
 }
+.nav-item.is-active::before,
+.tab-item.is-active::before {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+.nav-item.is-active::before {
+  left: 0;
+  width: 3px;
+  height: 1.25rem;
+}
 .tab-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.5rem 0 0.625rem;
-  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  gap: 0.3rem;
+  padding: 0.75rem 0 0.625rem;
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 .tab-item.is-active {
   color: var(--color-base-content);
 }
-.tab-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.25rem;
-  height: 1.875rem;
-  border-radius: 0.625rem 0.625rem 0.625rem 0.125rem;
-  transition: background-color 0.2s ease;
-}
-.tab-item.is-active .tab-icon {
-  background: var(--color-base-200);
+.tab-item.is-active::before {
+  top: 0;
+  width: 1.5rem;
+  height: 3px;
 }
 .tab-label {
   font-size: 0.6875rem;

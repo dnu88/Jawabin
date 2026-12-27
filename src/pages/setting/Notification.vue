@@ -52,7 +52,7 @@ async function save() {
           <Icon :icon="row.icon" class="shrink-0 text-lg text-base-content/70" />
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ t(`notification.section.${row.key}.title`) }}</span>
-            <span class="text-xs text-base-content/60">{{ t(`notification.section.${row.key}.subtitle`) }}</span>
+            <span class="text-xs text-base-content/70">{{ t(`notification.section.${row.key}.subtitle`) }}</span>
           </span>
           <input v-model="state[row.key]" type="checkbox" class="shrink-0 toggle toggle-sm" :disabled="state.loading" @change="save" />
         </label>

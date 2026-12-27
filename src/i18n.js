@@ -8,13 +8,12 @@ const messages = {
     displayName: { label: 'Display name', save: 'Save name', saved: 'Display name saved', invalid: 'Enter a name of 1–80 characters.' },
     feature: {
       menu: {
-        dashboard: 'Dashboard', assistant: 'AI Assistant', report: 'Report', comment: 'Comment',
+        dashboard: 'Home', assistant: 'AI Assistant', report: 'Report', comment: 'Comment',
         conversation: 'Conversation', contact: 'Contacts', liveContent: 'Live Content',
-        automation: 'Automation Content', schedule: 'Schedule Content', template: 'Automation Template',
+        automation: 'Automation', schedule: 'Schedule Content', template: 'Automation Template',
         account: 'Account Integration', operator: 'Operator Account', contentTikTok: 'Content TikTok',
         contentThreads: 'Content Threads', storage: 'Storage', affiliate: 'Affiliate', setting: 'Setting',
       },
-      title: { inbox: 'Inbox', research: 'Research', account: 'Account', content: 'Content', automation: 'Automation' },
       sidebar: { collapse: 'Collapse sidebar', expand: 'Expand sidebar', theme: 'Dark mode', language: 'Language', more: 'More' },
       soon: 'This page is not built yet.',
     },
@@ -91,9 +90,12 @@ const messages = {
       title: 'Contacts', hint: 'People who commented on or messaged your accounts', empty: 'No contacts yet',
       search: 'Search username', find: 'Search', comments: '{count} comments', chat: 'Conversations',
     },
+    queue: {
+      title: '{count} waiting for you', done: 'Everyone has an answer', answered: '{count} automatic replies sent in the last 24 hours',
+      empty: 'The queue is empty. The bot keeps answering, and whatever it cannot handle appears here.', filter: 'Show account',
+      comment: 'Comment on @{account}', chat: 'DM to @{account}', finish: 'Done', failed: 'The queue could not be loaded.', next: 'Next post: {time}, {count} account(s)',
+    },
     dashboard: {
-      title: 'Dashboard', hint: 'How your comments are doing over the last 7 days',
-      needsReply: 'Needs reply',
       card: {
         today: 'Comments today', todayHint: 'Comments received since midnight',
         week: 'Comments this week', weekHint: 'The last seven days, today included',
@@ -103,8 +105,6 @@ const messages = {
         accounts: 'Connected accounts', accountsHint: 'Instagram accounts that feed comments',
       },
       empty: { title: 'No account connected yet', message: 'Connect an Instagram account so comments start arriving.' },
-      rangeNote: 'Counted over the last {days} days.',
-      loadFailed: 'Could not load the numbers.',
       retry: 'Try again',
     },
     chat: {
@@ -127,7 +127,7 @@ const messages = {
       title: 'Automation', hint: 'Rules that reply to comments for you', create: 'New rule',
       order: 'Keyword rules are checked first. A same-text or AI rule answers whatever is left; the oldest one wins.',
       empty: { title: 'No rules yet', message: 'Add a rule to reply automatically when a comment contains a keyword, or let AI answer.' },
-      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
+      type: { keyword: 'Keyword', text: 'Same text for everyone', ai: 'AI' }, anything: 'Any other message', byAi: 'AI answers: {prompt}', sendsDm: 'DM: {text}', hides: 'Hides the comment', onPost: 'Only on: {post}', followFirst: 'Asks for a follow before sending the link', opened: '{opened} of {sent} links opened', all: 'All accounts', active: 'Active', edit: 'Edit', remove: 'Delete',
       channel: { comment: 'Comments', chat: 'Direct messages', both: 'Comments and DMs', story: 'Story replies' },
       form: {
         create: 'New Rule', edit: 'Edit Rule', name: 'Name', namePlaceholder: 'Price question', kind: 'Reply with', account: 'Account',
@@ -170,13 +170,12 @@ const messages = {
     displayName: { label: 'Nama tampilan', save: 'Simpan nama', saved: 'Nama tampilan disimpan', invalid: 'Masukkan nama sepanjang 1–80 karakter.' },
     feature: {
       menu: {
-        dashboard: 'Dashboard', assistant: 'Asisten AI', report: 'Laporan', comment: 'Komentar',
-        conversation: 'Percakapan', contact: 'Kontak', liveContent: 'Konten Live', automation: 'Konten Automasi',
+        dashboard: 'Beranda', assistant: 'Asisten AI', report: 'Laporan', comment: 'Komentar',
+        conversation: 'Percakapan', contact: 'Kontak', liveContent: 'Konten Live', automation: 'Automasi',
         schedule: 'Konten Terjadwal', template: 'Template Automasi', account: 'Integrasi Akun',
         operator: 'Akun Operator', contentTikTok: 'Konten TikTok', contentThreads: 'Konten Threads',
         storage: 'Storage', affiliate: 'Affiliate', setting: 'Pengaturan',
       },
-      title: { inbox: 'Kotak Masuk', research: 'Riset', account: 'Akun', content: 'Konten', automation: 'Automasi' },
       sidebar: { collapse: 'Ciutkan sidebar', expand: 'Lebarkan sidebar', theme: 'Mode gelap', language: 'Bahasa', more: 'Lainnya' },
       soon: 'Halaman ini belum dibuat.',
     },
@@ -253,9 +252,12 @@ const messages = {
       title: 'Kontak', hint: 'Orang yang berkomentar atau mengirim pesan ke akunmu', empty: 'Belum ada kontak',
       search: 'Cari username', find: 'Cari', comments: '{count} komentar', chat: 'Percakapan',
     },
+    queue: {
+      title: '{count} pesan menunggu kamu', done: 'Semua sudah terjawab', answered: '{count} balasan otomatis terkirim dalam 24 jam terakhir',
+      empty: 'Antrean kosong. Bot tetap menjawab, dan yang tidak bisa ditanganinya muncul di sini.', filter: 'Tampilkan akun',
+      comment: 'Komentar di @{account}', chat: 'DM ke @{account}', finish: 'Selesai', failed: 'Antrean gagal dimuat.', next: 'Berikutnya terbit: {time}, {count} akun',
+    },
     dashboard: {
-      title: 'Dashboard', hint: 'Kondisi komentar kamu dalam 7 hari terakhir',
-      needsReply: 'Perlu dibalas',
       card: {
         today: 'Komentar hari ini', todayHint: 'Komentar masuk sejak tengah malam',
         week: 'Komentar 7 hari', weekHint: 'Tujuh hari terakhir, termasuk hari ini',
@@ -265,8 +267,6 @@ const messages = {
         accounts: 'Akun terhubung', accountsHint: 'Akun Instagram sumber komentar',
       },
       empty: { title: 'Belum ada akun terhubung', message: 'Hubungkan akun Instagram supaya komentar mulai masuk.' },
-      rangeNote: 'Dihitung dari {days} hari terakhir.',
-      loadFailed: 'Angka gagal dimuat.',
       retry: 'Coba lagi',
     },
     chat: {
@@ -289,7 +289,7 @@ const messages = {
       title: 'Automasi', hint: 'Aturan yang membalas komentar untukmu', create: 'Aturan baru',
       order: 'Aturan kata kunci dicek lebih dulu. Aturan teks sama atau AI menjawab sisanya; yang paling lama dibuat yang dipakai.',
       empty: { title: 'Belum ada aturan', message: 'Tambahkan aturan untuk membalas otomatis saat komentar memuat kata kunci, atau biarkan AI yang menjawab.' },
-      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
+      type: { keyword: 'Kata kunci', text: 'Teks sama untuk semua', ai: 'AI' }, anything: 'Pesan apa pun yang lain', byAi: 'Dijawab AI: {prompt}', sendsDm: 'DM: {text}', hides: 'Menyembunyikan komentar', onPost: 'Hanya di: {post}', followFirst: 'Minta follow sebelum link dikirim', opened: '{opened} dari {sent} link dibuka', all: 'Semua akun', active: 'Aktif', edit: 'Ubah', remove: 'Hapus',
       channel: { comment: 'Komentar', chat: 'Pesan langsung', both: 'Komentar dan DM', story: 'Balasan story' },
       form: {
         create: 'Aturan Baru', edit: 'Ubah Aturan', name: 'Nama', namePlaceholder: 'Tanya harga', kind: 'Balas dengan', account: 'Akun',

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import Bubble from '../components/Bubble.vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
 import Knowledge from './automation/Knowledge.vue'
@@ -134,62 +135,45 @@ onMounted(load)
     </template>
 
     <div role="tablist" class="flex gap-1">
-      <button v-for="key in ['rules', 'facts']" :key="key" role="tab" :aria-selected="view == key" class="btn btn-sm" :class="{ 'btn-primary': view == key }" @click="view = key">{{ t(`knowledge.tab.${key}`) }}</button>
+      <button v-for="key in ['rules', 'facts']" :key="key" role="tab" :aria-selected="view == key" class="btn btn-sm" :class="{ 'btn-neutral': view == key }" @click="view = key">{{ t(`knowledge.tab.${key}`) }}</button>
     </div>
 
     <Knowledge v-if="view == 'facts'" ref="facts" :accounts="state.accounts" />
-    <div v-else class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div class="px-5 py-3 flex items-start gap-2 text-xs text-base-content/60">
-        <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
-        {{ t('automation.order') }}
-      </div>
+    <template v-else>
+      <p class="text-sm text-base-content/70">{{ t('automation.order') }}</p>
 
-      <div v-for="rule in state.docs" :key="rule._id" class="w-full flex items-start gap-3 px-5 py-3.5 border-t border-base-200">
-        <span class="shrink-0 size-9 rounded-bubble [--bubble-r:0.5rem] bg-base-200 flex justify-center items-center">
-          <Icon :icon="rule.type == 'ai' ? 'mingcute:ai-line' : 'mingcute:flash-line'" />
-        </span>
-        <div class="flex-1 min-w-0 flex flex-col gap-1" :class="{ 'opacity-50': !rule.isActive }">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-sm font-medium break-all">{{ rule.name }}</span>
-            <span class="px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-bubble [--bubble-r:0.35rem]">{{ t(`automation.type.${rule.type}`) }}</span>
-            <span
-              v-if="(rule.channel || 'comment') != 'comment'"
-              class="px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-bubble [--bubble-r:0.35rem]"
-            >{{ t(`automation.channel.${rule.channel || 'comment'}`) }}</span>
-            <span class="text-xs text-base-content/60">{{ accountName(rule.accountId) }}</span>
-          </div>
-          <div v-if="rule.type == 'keyword'" class="flex flex-wrap gap-1">
-            <span v-for="word in rule.keywords" :key="word" class="px-1.5 py-px text-[11px] font-mono bg-base-200 rounded-bubble [--bubble-r:0.35rem]">{{ word }}</span>
-          </div>
-          <p class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ rule.publicReply === false ? '' : rule.type == 'ai' ? rule.prompt : rule.reply }}</p>
-          <p v-if="rule.dmReply" class="text-xs text-base-content/60 line-clamp-2 wrap-anywhere">{{ t('automation.sendsDm', { text: rule.dmReply }) }}</p>
-          <p v-if="rule.linkUrl" class="text-xs text-base-content/60 wrap-anywhere">{{ rule.buttonText ? `[${rule.buttonText}] → ` : '' }}[{{ rule.linkTitle }}] {{ rule.linkUrl }}</p>
-          <p v-if="rule.requireFollow" class="text-xs text-base-content/60">{{ t('automation.followFirst') }}</p>
-          <p v-if="rule.linksSent" class="text-xs font-medium">{{ t('automation.opened', { opened: rule.linksOpened, sent: rule.linksSent }) }}</p>
-          <p v-if="rule.mediaId" class="text-xs text-base-content/60 line-clamp-1 wrap-anywhere">{{ t('automation.onPost', { post: rule.mediaLabel || rule.mediaId }) }}</p>
-          <p v-if="rule.hideComment" class="text-xs text-base-content/60">{{ t('automation.hides') }}</p>
-        </div>
-        <div class="shrink-0 flex items-center gap-1">
-          <input type="checkbox" class="toggle toggle-sm mr-1" :checked="rule.isActive" :aria-label="t('automation.active')" @change="toggle(rule)" />
+      <article v-for="rule in state.docs" :key="rule._id" class="panel p-4 flex flex-col gap-3">
+        <header class="flex items-center gap-1">
+          <h2 class="flex-1 min-w-0 font-semibold wrap-anywhere">{{ rule.name }}</h2>
           <button class="btn btn-sm btn-square btn-ghost" :aria-label="t('automation.edit')" :title="t('automation.edit')" @click="openForm(rule)">
             <Icon icon="mingcute:edit-2-line" />
           </button>
           <button class="btn btn-sm btn-square btn-ghost text-error" :aria-label="t('automation.remove')" :title="t('automation.remove')" @click="remove(rule)">
             <Icon icon="mingcute:delete-2-line" />
           </button>
+          <input type="checkbox" class="toggle toggle-sm checked:text-primary ml-1" :checked="rule.isActive" :aria-label="t('automation.active')" @change="toggle(rule)" />
+        </header>
+        <div class="flex flex-col gap-2" :class="{ 'opacity-50': !rule.isActive }">
+          <Bubble>{{ rule.type == 'keyword' ? rule.keywords.join(', ') : t('automation.anything') }}</Bubble>
+          <Bubble v-if="rule.publicReply !== false" mine>{{ rule.type == 'ai' ? t('automation.byAi', { prompt: rule.prompt }) : rule.reply }}</Bubble>
+          <Bubble v-if="rule.dmReply" mine>{{ t('automation.sendsDm', { text: rule.dmReply }) }}</Bubble>
+          <Bubble v-if="rule.linkUrl" mine>{{ rule.buttonText ? `[${rule.buttonText}] → ` : '' }}[{{ rule.linkTitle }}] {{ rule.linkUrl }}</Bubble>
         </div>
-      </div>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/70">
+          <li>{{ t(`automation.channel.${rule.channel || 'comment'}`) }}, {{ accountName(rule.accountId) }}</li>
+          <li v-if="rule.mediaId" class="wrap-anywhere">{{ t('automation.onPost', { post: rule.mediaLabel || rule.mediaId }) }}</li>
+          <li v-if="rule.requireFollow">{{ t('automation.followFirst') }}</li>
+          <li v-if="rule.hideComment">{{ t('automation.hides') }}</li>
+          <li v-if="rule.linksSent" class="font-medium text-base-content">{{ t('automation.opened', { opened: rule.linksOpened, sent: rule.linksSent }) }}</li>
+        </ul>
+      </article>
 
-      <div v-if="state.loading && !state.docs.length" class="w-full flex justify-center py-12 border-t border-base-200">
-        <span class="loading loading-sm" />
+      <div v-if="state.loading && !state.docs.length" class="flex justify-center py-12"><span class="loading loading-sm" /></div>
+      <div v-if="!state.loading && !state.docs.length" class="panel flex flex-col items-center gap-2 px-5 py-14 text-center">
+        <h2 class="font-semibold">{{ t('automation.empty.title') }}</h2>
+        <p class="max-w-sm text-sm text-base-content/70">{{ t('automation.empty.message') }}</p>
       </div>
-
-      <div v-if="!state.loading && !state.docs.length" class="w-full flex flex-col justify-center items-center gap-2 px-5 py-16 border-t border-base-200 text-center">
-        <Icon icon="mingcute:flash-line" class="text-2xl" />
-        <div class="text-sm font-medium">{{ t('automation.empty.title') }}</div>
-        <p class="max-w-sm text-xs text-base-content/60">{{ t('automation.empty.message') }}</p>
-      </div>
-    </div>
+    </template>
   </Page>
 
   <UiModal v-model="form.open" :title="t(form.id ? 'automation.form.edit' : 'automation.form.create')">
@@ -206,7 +190,7 @@ onMounted(load)
           <option value="both">{{ t('automation.channel.both') }}</option>
           <option value="story">{{ t('automation.channel.story') }}</option>
         </select>
-        <p class="text-xs text-base-content/60">{{ t('automation.form.channelHint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('automation.form.channelHint') }}</p>
       </div>
       <div class="w-full grid grid-cols-2 gap-3">
         <div class="min-w-0 flex flex-col gap-1">
@@ -232,13 +216,13 @@ onMounted(load)
           <option v-if="form.mediaId && !posts.docs.some((post) => post._id == form.mediaId)" :value="form.mediaId">{{ form.mediaLabel || form.mediaId }}</option>
           <option v-for="post in posts.docs" :key="post._id" :value="post._id">{{ postLabel(post) }}</option>
         </select>
-        <p class="text-xs" :class="posts.failed ? 'text-error' : 'text-base-content/60'">{{ t(posts.failed ? 'automation.form.postFailed' : 'automation.form.postHint') }}</p>
+        <p class="text-xs" :class="posts.failed ? 'text-error' : 'text-base-content/70'">{{ t(posts.failed ? 'automation.form.postFailed' : 'automation.form.postHint') }}</p>
       </div>
       <template v-if="form.type == 'keyword'">
         <div class="flex flex-col gap-1">
           <label for="rule-keywords" class="text-xs text-base-content/70">{{ t('automation.form.keywords') }}</label>
           <input id="rule-keywords" v-model="form.keywords" type="text" class="w-full input" placeholder="harga, price, berapa" />
-          <p class="text-xs text-base-content/60">{{ t('automation.form.keywordsHint') }}</p>
+          <p class="text-xs text-base-content/70">{{ t('automation.form.keywordsHint') }}</p>
         </div>
       <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.form.exact') }}
@@ -248,7 +232,7 @@ onMounted(load)
       <div class="flex flex-col gap-1">
         <label for="rule-exclude" class="text-xs text-base-content/70">{{ t('automation.form.exclude') }}</label>
         <input id="rule-exclude" v-model="form.exclude" type="text" class="w-full input" />
-        <p class="text-xs text-base-content/60">{{ t('automation.form.excludeHint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('automation.form.excludeHint') }}</p>
       </div>
       <label v-if="form.channel == 'comment'" class="flex items-center justify-between gap-3 text-sm cursor-pointer">
         {{ t('automation.form.publicReply') }}
@@ -258,12 +242,12 @@ onMounted(load)
         <div v-if="form.type != 'ai'" class="flex flex-col gap-1">
           <label for="rule-reply" class="text-xs text-base-content/70">{{ t('automation.form.reply') }}</label>
           <textarea id="rule-reply" v-model="form.reply" rows="3" maxlength="1000" class="w-full textarea" />
-          <p class="text-xs text-base-content/60">{{ t('automation.form.templateHint', { name: '{name}', variation: '{Hai|Halo}' }) }}</p>
+          <p class="text-xs text-base-content/70">{{ t('automation.form.templateHint', { name: '{name}', variation: '{Hai|Halo}' }) }}</p>
         </div>
         <div v-else class="flex flex-col gap-1">
           <label for="rule-prompt" class="text-xs text-base-content/70">{{ t('automation.form.prompt') }}</label>
           <textarea id="rule-prompt" v-model="form.prompt" rows="5" maxlength="4000" class="w-full textarea" />
-          <p class="text-xs text-base-content/60">{{ t('automation.form.promptHint') }}</p>
+          <p class="text-xs text-base-content/70">{{ t('automation.form.promptHint') }}</p>
           <label v-if="onComments" class="mt-2 flex items-center justify-between gap-3 text-sm cursor-pointer">
             {{ t('automation.form.caption') }}
             <input v-model="form.useCaption" type="checkbox" class="toggle toggle-sm" />
@@ -273,7 +257,7 @@ onMounted(load)
       <div v-if="onComments" class="flex flex-col gap-1">
         <label for="rule-dm" class="text-xs text-base-content/70">{{ t('automation.form.dm') }}</label>
         <textarea id="rule-dm" v-model="form.dmReply" rows="2" maxlength="1000" class="w-full textarea" />
-        <p class="text-xs text-base-content/60">{{ t('automation.form.dmHint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('automation.form.dmHint') }}</p>
       </div>
       <div v-if="onComments && form.dmReply.trim()" class="flex flex-col gap-3 p-3 border border-base-300 rounded-xl">
         <div class="flex flex-col gap-1">
@@ -289,7 +273,7 @@ onMounted(load)
           <label for="rule-button" class="text-xs text-base-content/70">{{ t('automation.form.button') }}</label>
           <input id="rule-button" v-model="form.buttonText" type="text" maxlength="20" class="w-full input" />
         </div>
-        <p class="text-xs text-base-content/60">{{ t('automation.form.buttonHint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('automation.form.buttonHint') }}</p>
         <div v-if="form.buttonText.trim()" class="flex flex-col gap-1">
           <label for="rule-link-text" class="text-xs text-base-content/70">{{ t('automation.form.linkText') }}</label>
           <textarea id="rule-link-text" v-model="form.linkText" rows="2" maxlength="640" class="w-full textarea" />
@@ -302,7 +286,7 @@ onMounted(load)
           <div v-if="form.requireFollow" class="flex flex-col gap-1">
             <label for="rule-follow-text" class="text-xs text-base-content/70">{{ t('automation.form.followText') }}</label>
             <textarea id="rule-follow-text" v-model="form.followText" rows="2" maxlength="640" class="w-full textarea" />
-            <p class="text-xs text-base-content/60">{{ t('automation.form.followHint') }}</p>
+            <p class="text-xs text-base-content/70">{{ t('automation.form.followHint') }}</p>
           </div>
         </template>
         </template>

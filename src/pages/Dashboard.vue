@@ -1,113 +1,128 @@
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
-import { formatNumber, t } from '../i18n'
-import { getDashboard } from '../api'
+import Answer from './dashboard/Answer.vue'
+import { formatDate, formatRelative, t } from '../i18n'
+import { finishChat, getAccounts, getQueue, setCommentStatus } from '../api'
+import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 
-const state = reactive({ loading: true, stats: null })
+const state = reactive({ loading: true, failed: false, items: [], accounts: [], answered: 0, next: null, account: '', open: '', busy: '' })
+
+// Wide screens answer beside the list; phones answer inside it.
+const media = window.matchMedia('(min-width: 1024px)')
+const wide = ref(media.matches)
+const resize = () => (wide.value = media.matches)
+
+const shown = computed(() => state.items.filter((item) => !state.account || item.accountId == state.account))
+const current = computed(() => shown.value.find((item) => item._id == state.open) || (wide.value ? shown.value[0] : undefined))
+const waiting = (accountId) => state.items.filter((item) => !accountId || item.accountId == accountId).length
+const title = computed(() => {
+  if (state.loading || state.failed) return t('feature.menu.dashboard')
+  return shown.value.length ? t('queue.title', { count: shown.value.length }) : t('queue.done')
+})
 
 async function load() {
-  state.loading = true
+  Object.assign(state, { loading: true, failed: false })
   try {
-    state.stats = await getDashboard()
+    const [queue, accounts] = await Promise.all([getQueue(), getAccounts()])
+    Object.assign(state, { ...queue, accounts })
   } catch (error) {
+    state.failed = true
     showToast(error.message, 'error')
   }
   state.loading = false
 }
 
-onMounted(load)
+// Leaves the list; a wide screen goes straight on to the one below it.
+function leave(item) {
+  const next = shown.value[shown.value.indexOf(item) + 1]
+  state.open = wide.value && next ? next._id : ''
+  state.items = state.items.filter((other) => other != item)
+}
 
-const percent = computed(() => `${Math.round((state.stats?.autoRate || 0) * 100)}%`)
+async function finish(item) {
+  if (state.busy) return
+  state.busy = item._id
+  try {
+    await (item.kind == 'chat' ? finishChat(item._id, item.at) : setCommentStatus(item._id, 'ignored'))
+    leave(item)
+  } catch (error) {
+    showToast(error.message, 'error')
+  }
+  state.busy = ''
+}
 
-const cards = computed(() => {
-  const stats = state.stats || {}
-  return [
-    { key: 'today', icon: 'mingcute:chat-1-line', value: formatNumber(stats.commentsToday), hint: t('dashboard.card.todayHint') },
-    { key: 'week', icon: 'mingcute:calendar-line', value: formatNumber(stats.commentsWeek), hint: t('dashboard.card.weekHint') },
-    {
-      key: 'pending',
-      icon: 'mingcute:time-line',
-      value: formatNumber(stats.pending),
-      hint: t('dashboard.card.pendingHint'),
-      attention: (stats.pending || 0) > 0,
-      to: '/user/comment',
-    },
-    {
-      key: 'auto',
-      icon: 'mingcute:flash-line',
-      value: percent.value,
-      hint: t('dashboard.card.autoHint', { auto: formatNumber(stats.autoReplied), replied: formatNumber(stats.replied) }),
-    },
-    {
-      key: 'tokens',
-      icon: 'mingcute:ai-line',
-      value: formatNumber(stats.tokensWeek),
-      hint: t('dashboard.card.tokensHint', { total: formatNumber(stats.tokensTotal) }),
-    },
-    {
-      key: 'accounts',
-      icon: 'mingcute:classify-2-line',
-      value: formatNumber(stats.accounts),
-      hint: t('dashboard.card.accountsHint'),
-      to: '/user/account',
-    },
-  ]
+onMounted(() => {
+  media.addEventListener('change', resize)
+  load()
 })
+onUnmounted(() => media.removeEventListener('change', resize))
 </script>
 
 <template>
-  <Page :title="t('dashboard.title')" :description="t('dashboard.hint')" back="">
-    <div v-if="state.loading" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <RowSkeleton v-for="n in 6" :key="n" />
+  <Page :title="title" :description="state.loading || state.failed ? '' : t('queue.answered', { count: state.answered })" back="" wide>
+    <div v-if="state.loading" class="panel overflow-hidden"><RowSkeleton v-for="n in 4" :key="n" /></div>
+
+    <div v-else-if="state.failed" class="panel p-5 text-sm">
+      {{ t('queue.failed') }}
+      <button class="btn btn-sm ml-2" @click="load">{{ t('dashboard.retry') }}</button>
     </div>
 
-    <template v-else-if="state.stats">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <component
-          :is="card.to ? 'RouterLink' : 'div'"
-          v-for="card in cards"
-          :key="card.key"
-          :to="card.to"
-          class="w-full bg-base-100 rounded-bubble [--bubble-r:1rem] p-4 flex flex-col gap-1"
-          :class="card.to ? 'hover:bg-base-200/60 transition-colors' : ''"
-        >
-          <div class="flex items-center gap-2 text-xs text-base-content/60">
-            <Icon :icon="card.icon" class="text-base shrink-0" />
-            <span class="truncate">{{ t(`dashboard.card.${card.key}`) }}</span>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="text-2xl font-bold tabular-nums">{{ card.value }}</span>
-            <span v-if="card.attention" class="badge badge-warning badge-sm">{{ t('dashboard.needsReply') }}</span>
-          </div>
-          <p class="text-xs text-base-content/60 leading-snug">{{ card.hint }}</p>
-        </component>
+    <section v-else-if="!state.accounts.length" class="panel p-6 flex flex-col items-start gap-3">
+      <h2 class="font-semibold">{{ t('dashboard.empty.title') }}</h2>
+      <p class="text-sm text-base-content/70">{{ t('dashboard.empty.message') }}</p>
+      <RouterLink to="/user/account" class="btn btn-primary">{{ t('account.connect') }}</RouterLink>
+    </section>
+
+    <template v-else>
+      <div v-if="state.accounts.length > 1" class="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0" role="group" :aria-label="t('queue.filter')">
+        <button v-for="account in [null, ...state.accounts]" :key="account?._id || ''" class="btn btn-sm shrink-0" :class="{ 'btn-neutral': state.account == (account?._id || '') }" :aria-pressed="state.account == (account?._id || '')" @click="state.account = account?._id || ''">
+          <Icon v-if="account" :icon="platformIcon(account.platform)" />
+          {{ account ? `@${account.username}` : t('automation.all') }}
+          <span class="tabular-nums opacity-70">{{ waiting(account?._id) }}</span>
+        </button>
       </div>
 
-      <section
-        v-if="!state.stats.accounts"
-        class="w-full bg-base-100 rounded-md p-5 flex flex-col gap-2 sm:flex-row sm:items-center"
-      >
-        <div class="flex-1 min-w-0">
-          <h2 class="text-sm font-semibold">{{ t('dashboard.empty.title') }}</h2>
-          <p class="text-xs text-base-content/60">{{ t('dashboard.empty.message') }}</p>
-        </div>
-        <RouterLink to="/user/account" class="btn btn-sm btn-primary shrink-0">
-          {{ t('account.connect') }}
-        </RouterLink>
-      </section>
+      <div v-if="!shown.length" class="panel px-6 py-14 text-center text-sm text-base-content/70">{{ t('queue.empty') }}</div>
 
-      <p class="text-xs text-base-content/50">
-        {{ t('dashboard.rangeNote', { days: state.stats.range.days }) }}
-      </p>
+      <div v-else class="grid lg:grid-cols-2 gap-4 items-start">
+        <ul class="panel overflow-hidden divide-y divide-base-300">
+          <li v-for="item in shown" :key="item._id" class="relative p-4 flex flex-col gap-2" :class="{ 'lg:bg-base-200/70': current == item }">
+            <div class="flex items-baseline justify-between gap-3">
+              <!-- On a wide screen the whole row opens the item. -->
+              <button class="text-left font-semibold break-all cursor-pointer lg:after:absolute lg:after:inset-0" :aria-current="current == item || undefined" @click="state.open = item._id">{{ item.person }}</button>
+              <time class="shrink-0 text-xs text-base-content/70" :title="formatDate(item.at)">{{ formatRelative(item.at) }}</time>
+            </div>
+            <p v-if="current != item || wide" class="line-clamp-3 wrap-anywhere">{{ item.text || t('chat.attachment') }}</p>
+            <p class="flex items-center gap-1.5 text-xs text-base-content/70">
+              <Icon :icon="platformIcon(item.account?.platform)" class="shrink-0" />
+              <span class="truncate">{{ t(`queue.${item.kind}`, { account: item.account?.username }) }}</span>
+            </p>
+            <p v-if="item.error" class="text-xs text-error wrap-anywhere">{{ t('comment.failed', { message: item.error }) }}</p>
+            <Answer v-if="!wide && current == item" :item="item" focus @sent="leave(item)" />
+            <div class="relative flex gap-2">
+              <button v-if="!wide && current != item" class="btn btn-sm btn-primary" @click="state.open = item._id">{{ t('comment.reply') }}</button>
+              <button class="btn btn-sm" :disabled="state.busy == item._id" @click="finish(item)">{{ t('queue.finish') }}</button>
+            </div>
+          </li>
+        </ul>
+
+        <section v-if="wide" class="panel sticky top-8 h-[70vh] p-5 flex flex-col gap-4" :aria-label="current.person">
+          <header>
+            <h2 class="font-semibold break-all">{{ current.person }}</h2>
+            <p class="text-xs text-base-content/70">{{ t(`queue.${current.kind}`, { account: current.account?.username }) }}</p>
+          </header>
+          <Answer :key="current._id" :item="current" :focus="!!state.open" @sent="leave(current)" />
+        </section>
+      </div>
+
+      <RouterLink v-if="state.next" to="/user/schedule" class="panel px-4 py-3 flex items-center gap-2 text-sm">
+        <Icon icon="mingcute:calendar-time-add-line" class="shrink-0" />
+        {{ t('queue.next', { time: formatDate(state.next.at), count: state.next.posts }) }}
+      </RouterLink>
     </template>
-
-    <div v-else class="w-full bg-base-100 rounded-md p-5 text-sm text-base-content/60">
-      {{ t('dashboard.loadFailed') }}
-      <button class="btn btn-sm btn-ghost ml-2" @click="load">{{ t('dashboard.retry') }}</button>
-    </div>
   </Page>
 </template>

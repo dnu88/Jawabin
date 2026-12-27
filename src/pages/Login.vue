@@ -81,7 +81,7 @@ async function google() {
           v-for="code in ['id', 'en']"
           :key="code"
           class="btn btn-ghost btn-sm uppercase"
-          :class="{ 'font-semibold': locale == code, 'text-base-content/50': locale != code }"
+          :class="{ 'font-semibold': locale == code, 'text-base-content/70': locale != code }"
           @click="setLocale(code)"
         >
           {{ code }}
@@ -117,11 +117,11 @@ async function google() {
               class="w-full"
               :autocomplete="state.mode == 'register' ? 'new-password' : 'current-password'"
             />
-            <button type="button" class="cursor-pointer text-base-content/60 hover:text-base-content" :aria-label="t('auth.password')" @click="state.show = !state.show">
+            <button type="button" class="p-1.5 cursor-pointer text-base-content/70 hover:text-base-content" :aria-label="t('auth.password')" @click="state.show = !state.show">
               <Icon :icon="state.show ? 'mingcute:eye-2-line' : 'mingcute:eye-close-line'" />
             </button>
           </label>
-          <span v-if="state.mode == 'register'" class="text-xs text-base-content/60">{{ t('auth.passwordHint') }}</span>
+          <span v-if="state.mode == 'register'" class="text-xs text-base-content/70">{{ t('auth.passwordHint') }}</span>
           <button v-else type="button" class="link text-xs self-start" @click="forgot">{{ t('auth.reset.forgot') }}</button>
         </div>
 
@@ -133,7 +133,7 @@ async function google() {
         </button>
 
         <template v-if="googleEnabled">
-          <div class="flex items-center gap-3 text-xs text-base-content/50">
+          <div class="flex items-center gap-3 text-xs text-base-content/70">
             <span class="flex-1 h-px bg-base-300" />
             {{ t('auth.or') }}
             <span class="flex-1 h-px bg-base-300" />
@@ -144,7 +144,7 @@ async function google() {
           </button>
         </template>
 
-        <p v-if="state.mode == 'register'" class="text-xs text-base-content/60">{{ t('auth.agree') }}</p>
+        <p v-if="state.mode == 'register'" class="text-xs text-base-content/70">{{ t('auth.agree') }}</p>
 
         <p class="text-sm text-base-content/70">
           {{ t(`auth.${state.mode}.switch`) }}
@@ -155,7 +155,7 @@ async function google() {
       </form>
     </main>
 
-    <footer class="w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-6 text-sm text-base-content/60">
+    <footer class="w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-6 text-sm text-base-content/70">
       <span>© Sosmio · Danu Budiarto</span>
       <RouterLink class="link" to="/privacy">{{ t('auth.privacy') }}</RouterLink>
       <RouterLink class="link" to="/terms">{{ t('auth.terms') }}</RouterLink>

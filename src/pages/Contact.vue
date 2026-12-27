@@ -35,7 +35,7 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('contact.title')" :description="t('contact.hint')" back="">
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div class="w-full panel flex flex-col overflow-hidden">
       <form class="px-5 py-3 flex items-center gap-2" @submit.prevent="restart">
         <input v-model="state.search" type="search" class="flex-1 min-w-0 input input-sm" :placeholder="t('contact.search')" :aria-label="t('contact.search')" />
         <button type="submit" class="btn btn-sm">{{ t('contact.find') }}</button>
@@ -44,7 +44,7 @@ watch(() => state.data.page, load)
         <span class="shrink-0 size-9 rounded-full bg-base-200 flex justify-center items-center text-sm font-semibold uppercase">{{ doc.name[0] }}</span>
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <span class="text-sm font-medium break-all">{{ doc.name }}</span>
-          <span class="text-xs text-base-content/60" :title="formatDate(doc.lastAt)">{{ t('contact.comments', { count: doc.comments }) }} · {{ formatRelative(doc.lastAt) }} · @{{ doc.account }}</span>
+          <span class="text-xs text-base-content/70" :title="formatDate(doc.lastAt)">{{ t('contact.comments', { count: doc.comments }) }} · {{ formatRelative(doc.lastAt) }} · @{{ doc.account }}</span>
         </div>
         <RouterLink v-if="doc.chatId" to="/user/conversation" class="btn btn-xs">{{ t('contact.chat') }}</RouterLink>
       </div>

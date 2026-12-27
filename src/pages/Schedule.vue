@@ -180,19 +180,19 @@ onMounted(load)
       </button>
     </template>
 
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div class="w-full panel flex flex-col overflow-hidden">
       <div v-if="!state.loading && state.accounts.some((account) => !allowed(account))" class="px-5 py-3 flex flex-wrap items-center gap-3 text-sm border-b border-base-200" role="status">
         <span class="flex-1 min-w-52">{{ t('schedule.permission') }}</span>
         <button class="btn btn-sm" :disabled="state.connecting" @click="allowPublishing">{{ t('schedule.allow') }}</button>
       </div>
       <div class="px-5 py-3 flex items-center gap-1.5" role="tablist">
-        <button v-for="tab in ['upcoming', 'published']" :key="tab" role="tab" :aria-selected="state.tab == tab" class="btn btn-xs" :class="{ 'btn-primary': state.tab == tab }" @click="state.tab = tab">
+        <button v-for="tab in ['upcoming', 'published']" :key="tab" role="tab" :aria-selected="state.tab == tab" class="btn btn-xs" :class="{ 'btn-neutral': state.tab == tab }" @click="state.tab = tab">
           {{ t(`schedule.tab.${tab}`) }}
         </button>
       </div>
 
       <section v-for="group in days" :key="group.day" class="border-t border-base-200">
-        <h2 class="px-5 pt-3 text-xs font-medium text-base-content/60">{{ group.day }}</h2>
+        <h2 class="px-5 pt-3 text-xs font-medium text-base-content/70">{{ group.day }}</h2>
         <div v-for="post in group.docs" :key="post._id" class="flex items-start gap-3 px-5 py-3">
           <span class="relative shrink-0 size-14 rounded-lg bg-base-200 overflow-hidden flex items-center justify-center">
             <img v-if="post.media[0]?.url && post.media[0].type == 'image'" :src="post.media[0].url" alt="" class="size-full object-cover" />
@@ -201,9 +201,9 @@ onMounted(load)
             <span v-if="post.media.length > 1" class="absolute right-0.5 bottom-0.5 px-1 rounded bg-black/70 text-white text-[10px]">{{ post.media.length }}</span>
           </span>
           <div class="flex-1 min-w-0 flex flex-col gap-1">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/70">
               <span class="text-sm font-medium text-base-content">{{ formatTime(post.publishAt) }}</span>
-              <span class="px-1.5 py-px text-[11px] font-medium rounded-bubble [--bubble-r:0.35rem]" :class="post.status == 'failed' ? 'bg-error/15 text-error' : 'bg-base-200'">{{ t(`schedule.status.${post.status}`) }}</span>
+              <span class="px-1.5 py-px text-[11px] font-medium rounded-[0.35rem]" :class="post.status == 'failed' ? 'bg-error/15 text-error' : 'bg-base-200'">{{ t(`schedule.status.${post.status}`) }}</span>
               <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}{{ platformLabel(state.accounts.find((account) => account._id == post.accountId)) }}</span>
             </div>
             <p class="text-sm line-clamp-2 whitespace-pre-line wrap-anywhere">{{ post.caption || t('schedule.noCaption') }}</p>
@@ -241,11 +241,11 @@ onMounted(load)
           <input v-else v-model="form.accountIds" type="checkbox" class="checkbox checkbox-sm" :value="account._id" />
           <span class="min-w-0 truncate">@{{ account.username }}{{ platformLabel(account) || ' · Instagram' }}</span>
         </label>
-        <p v-if="!form.id && selected.length > 1" class="text-xs text-base-content/60">{{ t('schedule.form.each') }}</p>
+        <p v-if="!form.id && selected.length > 1" class="text-xs text-base-content/70">{{ t('schedule.form.each') }}</p>
       </fieldset>
-      <p v-if="isThreads" class="text-xs text-base-content/60">{{ t('threads.hint') }}</p>
-      <p v-if="isFacebook" class="text-xs text-base-content/60">{{ t('facebook.hint') }}</p>
-      <p v-if="isYoutube" class="text-xs text-base-content/60">{{ t('youtube.hint') }}</p>
+      <p v-if="isThreads" class="text-xs text-base-content/70">{{ t('threads.hint') }}</p>
+      <p v-if="isFacebook" class="text-xs text-base-content/70">{{ t('facebook.hint') }}</p>
+      <p v-if="isYoutube" class="text-xs text-base-content/70">{{ t('youtube.hint') }}</p>
       <p v-if="blocked.length" class="text-xs text-warning">{{ t('schedule.form.draftOnly', { accounts: blocked.map((account) => `@${account.username}`).join(', ') }) }}</p>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-base-content/70">{{ t('schedule.form.files') }}</span>
@@ -265,14 +265,14 @@ onMounted(load)
             <input id="post-files" type="file" class="sr-only" accept="image/*,video/mp4,video/quicktime" multiple :aria-label="t('schedule.form.addFile')" :disabled="!!form.uploading" @change="addFiles" />
           </label>
         </div>
-        <p class="text-xs text-base-content/60">{{ t(`schedule.form.filesHint.${form.kind}`) }}</p>
+        <p class="text-xs text-base-content/70">{{ t(`schedule.form.filesHint.${form.kind}`) }}</p>
         <p v-if="oddShape" class="text-xs text-warning">{{ t('schedule.form.shape') }}</p>
       </div>
       <template v-if="form.kind == 'post'">
         <div class="flex flex-col gap-1">
           <label for="post-caption" class="text-xs text-base-content/70">{{ t('schedule.form.caption') }}</label>
           <textarea id="post-caption" v-model="form.caption" rows="5" maxlength="2200" class="w-full textarea" />
-          <p class="text-xs text-base-content/60">{{ t('schedule.form.count', { length: form.caption.length, hashtags }) }}</p>
+          <p class="text-xs text-base-content/70">{{ t('schedule.form.count', { length: form.caption.length, hashtags }) }}</p>
         </div>
         <div class="flex flex-col gap-1">
           <label for="post-comment" class="text-xs text-base-content/70">{{ t('schedule.form.firstComment') }}</label>
@@ -284,7 +284,7 @@ onMounted(load)
             <option value="">{{ t('schedule.form.noRule') }}</option>
             <option v-for="rule in commentRules" :key="rule._id" :value="rule._id">{{ rule.name }}</option>
           </select>
-          <p class="text-xs text-base-content/60">{{ t('schedule.form.ruleHint') }}</p>
+          <p class="text-xs text-base-content/70">{{ t('schedule.form.ruleHint') }}</p>
         </div>
       </template>
       <div class="flex flex-col gap-1">

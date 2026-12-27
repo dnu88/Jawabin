@@ -47,14 +47,14 @@ async function copy() {
       :aria-expanded="expandable ? open : undefined"
       @click="open = !open"
     >
-      <span class="shrink-0 size-9 rounded-bubble [--bubble-r:0.5rem] bg-base-200 flex justify-center items-center">
+      <span class="shrink-0 size-9 rounded-[0.5rem] bg-base-200 flex justify-center items-center">
         <Icon :icon="icons[doc.type] || 'mingcute:ai-line'" />
       </span>
       <div class="flex-1 min-w-0">
-        <div class="text-sm line-clamp-1 break-all" :class="output ? 'font-medium' : 'text-base-content/50'">
+        <div class="text-sm line-clamp-1 break-all" :class="output ? 'font-medium' : 'text-base-content/70'">
           {{ output || t('ai.history.none') }}
         </div>
-        <div class="text-xs text-base-content/60 line-clamp-1">
+        <div class="text-xs text-base-content/70 line-clamp-1">
           {{ t(`ai.summary.${doc.type}`) }} ·
           <span :title="formatDate(doc.createdAt)">{{ formatRelative(doc.createdAt) }}</span>
         </div>
@@ -69,14 +69,14 @@ async function copy() {
 
     <div v-if="open && expandable" class="w-full flex flex-col gap-3 px-5 pb-4 sm:pl-17">
       <div v-if="input" class="flex flex-col gap-1">
-        <div class="text-xs text-base-content/60">{{ t('ai.history.input') }}</div>
+        <div class="text-xs text-base-content/70">{{ t('ai.history.input') }}</div>
         <div class="text-sm whitespace-pre-wrap wrap-anywhere">{{ input }}</div>
       </div>
       <div v-if="output" class="flex flex-col gap-1">
-        <div class="text-xs text-base-content/60">{{ t('ai.history.output') }}</div>
+        <div class="text-xs text-base-content/70">{{ t('ai.history.output') }}</div>
         <div class="text-sm whitespace-pre-wrap wrap-anywhere">{{ output }}</div>
       </div>
-      <div v-if="model" class="text-xs text-base-content/60">
+      <div v-if="model" class="text-xs text-base-content/70">
         {{ t('ai.history.model') }} · <span class="font-mono">{{ model }}</span>
       </div>
       <div v-if="raw" class="flex flex-col gap-1.5">
@@ -97,7 +97,7 @@ async function copy() {
         </div>
         <pre
           v-if="rawOpen"
-          class="max-h-60 overflow-auto p-3 bg-base-200 rounded-bubble [--bubble-r:0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all"
+          class="max-h-60 overflow-auto p-3 bg-base-200 rounded-[0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all"
         >{{ payload.response ? JSON.stringify(payload.response, null, 2) : raw }}</pre>
       </div>
     </div>

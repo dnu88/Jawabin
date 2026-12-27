@@ -8,7 +8,7 @@ Live di [sosmio.my.id](https://sosmio.my.id). Nama lamanya, Jawabin, masih dipak
 | Untuk siapa dan apa yang dibuat | [`docs/PRD.md`](docs/PRD.md) |
 | Yang sedang dan akan dikerjakan | [`PLAN.md`](PLAN.md) |
 | Menyiapkan Supabase, Vercel, Meta, dan lainnya | [`SETUP.md`](SETUP.md) |
-| Aturan menulis kode di sini | [Arsip rencana, bagian Konvensi](docs/archive/plan-2026-12-27.md#konvensi) |
+| Aturan menulis kode di sini | [`CLAUDE.md`](CLAUDE.md) |
 | Yang sudah berubah | [`docs/changelog/CHANGELOG.md`](docs/changelog/CHANGELOG.md) |
 
 ## Menjalankan

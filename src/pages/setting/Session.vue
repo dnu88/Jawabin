@@ -56,24 +56,24 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('session.title')" :description="t('setting.hint.session')">
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/60">
+    <div class="w-full panel flex flex-col overflow-hidden">
+      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/70">
         <Icon icon="mingcute:time-line" class="shrink-0" />
         {{ t('session.ttl') }}
       </div>
 
       <div v-for="doc in state.data.docs" :key="doc._id" class="w-full flex items-center gap-3 px-5 py-3.5 border-t border-base-200">
-        <span class="shrink-0 size-10 rounded-bubble [--bubble-r:0.625rem] bg-base-200 flex justify-center items-center">
+        <span class="shrink-0 size-10 rounded-[0.625rem] bg-base-200 flex justify-center items-center">
           <Icon :icon="deviceIcon(doc)" class="text-lg" />
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-sm font-medium line-clamp-1 break-all" :title="doc.userAgent">{{ device(doc) }}</span>
-            <span v-if="doc.isCurrent" class="px-1.5 py-px text-[11px] font-medium bg-primary text-primary-content rounded-bubble [--bubble-r:0.35rem]">
+            <span v-if="doc.isCurrent" class="px-1.5 py-px text-[11px] font-medium bg-primary text-primary-content rounded-[0.35rem]">
               {{ t('session.current') }}
             </span>
           </div>
-          <div class="text-xs text-base-content/60 line-clamp-2">
+          <div class="text-xs text-base-content/70 line-clamp-2">
             {{ doc.operator?._id ? `${t('session.section.operator')} · ${doc.operator.name}` : t('session.section.mainAccount') }} ·
             <span :title="formatDate(doc.updatedAt)">{{ t('session.active', { time: formatRelative(doc.updatedAt) }) }}</span>
           </div>

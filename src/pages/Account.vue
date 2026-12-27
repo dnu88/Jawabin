@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import { t, formatRelative, formatDate, formatDay } from '../i18n'
 import { getAccounts, getAccountsHealth, removeAccount, getFacebookAuthorizeUrl, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl, getYoutubeAuthorizeUrl } from '../api'
+import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 import { confirm } from '../confirm'
 import { tokenExpiry } from '../tokenexpiry'
@@ -37,7 +38,6 @@ async function loadHealth(force = false) {
 }
 
 const authorizeUrls = { facebook: getFacebookAuthorizeUrl, instagram: getInstagramAuthorizeUrl, threads: getThreadsAuthorizeUrl, youtube: getYoutubeAuthorizeUrl }
-const icons = { facebook: 'mingcute:facebook-line', threads: 'mingcute:threads-line', youtube: 'mingcute:youtube-line' }
 
 async function connect(platform = 'instagram') {
   state.connecting = true
@@ -77,28 +77,19 @@ onMounted(() => {
 
 <template>
   <Page :title="t('account.title')" :description="t('account.hint')" back="">
-    <template #action>
-      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('youtube.connect')" @click="connect('youtube')">
-        <Icon icon="mingcute:youtube-line" />
-        <span class="sm:inline hidden">{{ t('youtube.connect') }}</span>
-      </button>
-      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('facebook.connect')" @click="connect('facebook')">
-        <Icon icon="mingcute:facebook-line" />
-        <span class="sm:inline hidden">{{ t('facebook.connect') }}</span>
-      </button>
-      <button class="btn btn-sm" :disabled="state.connecting" :aria-label="t('threads.connect')" @click="connect('threads')">
-        <Icon icon="mingcute:threads-line" />
-        <span class="sm:inline hidden">{{ t('threads.connect') }}</span>
-      </button>
-      <button class="btn btn-primary btn-sm" :disabled="state.connecting" :aria-label="t('account.connect')" @click="connect()">
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary" :disabled="state.connecting" @click="connect()">
         <span v-if="state.connecting" class="loading loading-xs" />
-        <Icon v-else icon="mingcute:instagram-line" />
-        <span class="sm:inline hidden">{{ t('account.connect') }}</span>
+        <Icon v-else :icon="platformIcon('instagram')" />
+        {{ t('account.connect') }}
       </button>
-    </template>
-
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/60">
+      <button v-for="platform in ['threads', 'facebook', 'youtube']" :key="platform" class="btn" :disabled="state.connecting" @click="connect(platform)">
+        <Icon :icon="platformIcon(platform)" />
+        {{ t(`${platform}.connect`) }}
+      </button>
+    </div>
+    <div class="w-full panel flex flex-col overflow-hidden">
+      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/70">
         <Icon icon="mingcute:information-line" class="shrink-0" />
         {{ t('account.note') }}
       </div>
@@ -110,20 +101,20 @@ onMounted(() => {
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <div class="flex items-center gap-1.5 text-sm font-medium">
-            <Icon :icon="icons[doc.platform] || 'mingcute:instagram-line'" class="shrink-0" />
+            <Icon :icon="platformIcon(doc.platform)" class="shrink-0" />
             <span class="line-clamp-1 break-all">@{{ doc.username }}</span>
           </div>
-          <div class="text-xs text-base-content/60 line-clamp-1">
+          <div class="text-xs text-base-content/70 line-clamp-1">
             <template v-if="doc.name">{{ doc.name }} · </template>
             <span :title="formatDate(doc.createdAt)">{{ t('account.since', { time: formatRelative(doc.createdAt) }) }}</span>
           </div>
-          <div v-if="doc.expiry?.level == 'ok'" class="text-xs text-base-content/60">
+          <div v-if="doc.expiry?.level == 'ok'" class="text-xs text-base-content/70">
             {{ t('account.token.ok', { date: formatDay(doc.tokenExpiresAt) }) }}
           </div>
           <div v-else-if="doc.expiry" role="alert" class="text-xs" :class="doc.expiry.level == 'expired' ? 'text-error' : 'text-warning'">
             {{ t(`account.token.${doc.expiry.level}`, { date: formatDay(doc.tokenExpiresAt), days: doc.expiry.days }, doc.expiry.days) }}
             <button class="link font-medium" :disabled="state.connecting" @click="connect(doc.platform)">{{ t('account.token.reconnect') }}</button>
-            <span class="block text-base-content/60">{{ t('account.token.keep') }}</span>
+            <span class="block text-base-content/70">{{ t('account.token.keep') }}</span>
           </div>
           <div v-if="state.health[doc._id] && doc.expiry?.level != 'expired'" class="text-xs line-clamp-2">
             <span v-if="state.health[doc._id].error" class="text-error">
@@ -163,7 +154,7 @@ onMounted(() => {
       <div v-if="!state.loading && !state.docs.length" class="w-full flex flex-col justify-center items-center gap-2 px-5 py-16 border-t border-base-200 text-center">
         <Icon icon="mingcute:classify-2-line" class="text-2xl" />
         <div class="text-sm font-medium">{{ t('account.empty.title') }}</div>
-        <p class="max-w-sm text-xs text-base-content/60">{{ t('account.empty.message') }}</p>
+        <p class="max-w-sm text-xs text-base-content/70">{{ t('account.empty.message') }}</p>
       </div>
     </div>
   </Page>

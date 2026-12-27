@@ -134,13 +134,13 @@ const addonRows = computed(() => [
   <Page :title="t('profile.title')" :description="t('setting.hint.profile')">
     <Section>
       <div class="w-full flex items-center gap-4">
-        <span class="shrink-0 size-14 rounded-bubble [--bubble-r:0.875rem] bg-primary text-primary-content flex justify-center items-center text-xl font-semibold uppercase">
+        <span class="shrink-0 size-14 rounded-[0.875rem] bg-primary text-primary-content flex justify-center items-center text-xl font-semibold uppercase">
           {{ user.name?.[0] }}
         </span>
         <div class="flex-1 min-w-0">
           <div class="text-base font-semibold line-clamp-1 break-all">{{ user.name }}</div>
           <div class="text-sm text-base-content/70 line-clamp-1 break-all">{{ user.email }}</div>
-          <div class="text-xs text-base-content/50 mt-0.5">{{ t('profile.emailHint') }}</div>
+          <div class="text-xs text-base-content/70 mt-0.5">{{ t('profile.emailHint') }}</div>
         </div>
       </div>
       <form class="w-full flex flex-col items-start gap-2" @submit.prevent="saveName">
@@ -159,7 +159,7 @@ const addonRows = computed(() => [
         </span>
         <button v-else class="btn btn-sm btn-primary" @click="openVerify">{{ t('profile.phone.verify') }}</button>
       </template>
-      <div class="text-sm tabular-nums" :class="{ 'text-base-content/50': !user.phone }">
+      <div class="text-sm tabular-nums" :class="{ 'text-base-content/70': !user.phone }">
         {{ user.phone ? `+${user.phone}` : t('profile.phone.none') }}
       </div>
     </Section>
@@ -172,7 +172,7 @@ const addonRows = computed(() => [
 
     <Section v-if="!authEnabled" icon="mingcute:safe-flash-line" :title="t('profile.section.plan')">
       <template #action>
-        <RouterLink to="/user/upgrade" class="btn btn-sm" :class="{ 'btn-primary': !hasPlan }">
+        <RouterLink to="/user/upgrade" class="btn btn-sm" :class="{ 'btn-neutral': !hasPlan }">
           {{ hasPlan ? t('profile.plan.extend') : t('profile.plan.upgrade') }}
         </RouterLink>
       </template>
@@ -195,7 +195,7 @@ const addonRows = computed(() => [
           <dd class="font-medium tabular-nums">{{ row.value }}</dd>
         </div>
       </dl>
-      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/60">
+      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/70">
         <li v-for="key in ['addon', 'storage']" :key="key" class="flex items-start gap-1.5">
           <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
           {{ t(`profile.${key}.information`) }}
@@ -230,9 +230,9 @@ const addonRows = computed(() => [
   <UiModal v-model="showVerify" :title="t('profile.verify.title')">
     <form class="w-full flex flex-col gap-5" @submit.prevent="submitVerify">
       <div class="w-full flex items-center gap-2 text-xs">
-        <span v-for="(step, index) in ['phone', 'code']" :key="step" class="flex items-center gap-1.5" :class="verify.step == step ? 'font-medium' : 'text-base-content/50'">
+        <span v-for="(step, index) in ['phone', 'code']" :key="step" class="flex items-center gap-1.5" :class="verify.step == step ? 'font-medium' : 'text-base-content/70'">
           <span
-            class="size-5 rounded-bubble [--bubble-r:0.35rem] flex justify-center items-center tabular-nums"
+            class="size-5 rounded-[0.35rem] flex justify-center items-center tabular-nums"
             :class="verify.step == step ? 'bg-primary text-primary-content' : 'bg-base-200'"
           >
             {{ index + 1 }}
@@ -300,7 +300,7 @@ const addonRows = computed(() => [
           />
           <button
             type="button"
-            class="cursor-pointer text-base-content/60 hover:text-base-content"
+            class="cursor-pointer text-base-content/70 hover:text-base-content"
             :aria-label="t('profile.password.form.password.label')"
             @click="password.show = !password.show"
           >

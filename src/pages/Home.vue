@@ -84,8 +84,8 @@ const text = () => copy[lang.value]
     <main class="mt-8 space-y-8">
       <section>
         <h1 class="text-2xl font-semibold leading-tight">{{ text().title }}</h1>
-        <p class="mt-3 text-sm leading-relaxed text-neutral-600">{{ text().lead }}</p>
-        <p class="mt-2 text-sm leading-relaxed text-neutral-500">{{ text().operator }}</p>
+        <p class="mt-3 text-sm leading-relaxed text-base-content/70">{{ text().lead }}</p>
+        <p class="mt-2 text-sm leading-relaxed text-base-content/70">{{ text().operator }}</p>
         <div class="mt-5 flex flex-wrap gap-2">
           <RouterLink v-if="authEnabled" class="btn btn-sm" to="/login">{{ text().login }}</RouterLink>
           <RouterLink v-if="authEnabled" class="btn btn-sm btn-outline" to="/login">{{ text().register }}</RouterLink>
@@ -95,24 +95,24 @@ const text = () => copy[lang.value]
 
       <section>
         <h2 class="text-base font-semibold">{{ text().how }}</h2>
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-neutral-600">
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-base-content/70">
           <li v-for="step in text().steps" :key="step">{{ step }}</li>
         </ol>
       </section>
 
       <section>
         <h2 class="text-base font-semibold">{{ text().data }}</h2>
-        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-neutral-600">
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-base-content/70">
           <li v-for="point in text().dataPoints" :key="point">{{ point }}</li>
         </ul>
       </section>
 
       <section>
         <h2 class="text-base font-semibold">{{ text().security }}</h2>
-        <p class="mt-2 text-sm leading-relaxed text-neutral-600">{{ text().securityText }}</p>
+        <p class="mt-2 text-sm leading-relaxed text-base-content/70">{{ text().securityText }}</p>
       </section>
 
-      <footer class="flex flex-wrap gap-3 border-t border-neutral-200 pt-4 text-sm">
+      <footer class="flex flex-wrap gap-3 border-t border-base-300 pt-4 text-sm">
         <RouterLink class="link" to="/privacy">{{ text().privacy }}</RouterLink>
         <RouterLink class="link" to="/terms">{{ text().terms }}</RouterLink>
         <RouterLink class="link" to="/data-deletion">{{ text().deletion }}</RouterLink>

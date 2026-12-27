@@ -80,3 +80,12 @@ export async function pauseChat(user, body, _url, id) {
   check(await db().from('chats').update({ paused_until: null }).eq('user_id', user.id).eq('id', id))
   return json({ pausedUntil: '' })
 }
+
+// Takes a chat out of the work queue. `at` is the message the owner saw, so one
+// that arrives in the meantime brings the chat back.
+export async function finishChat(user, body, _url, id) {
+  if (Number.isNaN(Date.parse(body.at))) throw new HttpError(400, 'unknown message')
+  await ownChat(user, id)
+  check(await db().from('chats').update({ done_at: body.at }).eq('user_id', user.id).eq('id', id))
+  return json({ ok: true })
+}

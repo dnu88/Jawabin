@@ -24,7 +24,7 @@ const pages = computed(() => {
     <button class="btn btn-sm" :class="{ 'cursor-not-allowed': page == 1 }" :disabled="page == 1" aria-label="Previous" @click="page--">
       <Icon icon="mingcute:left-fill" />
     </button>
-    <button v-for="n in pages" :key="n" class="btn btn-sm" :class="{ 'btn-primary': page == n }" @click="page = n">
+    <button v-for="n in pages" :key="n" class="btn btn-sm" :class="{ 'btn-neutral': page == n }" @click="page = n">
       {{ n }}
     </button>
     <button class="btn btn-sm" :class="{ 'cursor-not-allowed': page == total }" :disabled="page == total" aria-label="Next" @click="page++">

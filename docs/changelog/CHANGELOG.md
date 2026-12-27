@@ -1,9 +1,19 @@
 # Changelog
 
+## 2026-12-27 — tampilan sendiri dan antrean kerja
+
+- Beranda menjadi antrean kerja: komentar dan DM dari semua akun yang menunggu jawaban, bisa disaring per akun, dibalas, atau ditandai selesai.
+  Di laptop, antrean di kiri dan jawaban di kanan. DM keluar dari antrean setelah 24 jam karena Meta menolak balasannya.
+- Chat yang ditandai selesai kembali muncul bila orangnya mengirim pesan baru (`chats.done_at`, `chats.waiting`, migrasi 0021).
+- Aturan tampil sebagai contoh percakapan. Enam angka di Dashboard lama pindah ke Laporan.
+- Gaya baru menggantikan gaya Repliz: teks nyaris hitam di atas biru-abu pucat, satu aksen amber, navy pekat di mode gelap, font Figtree, sudut
+  bulat biasa, dan menu tanpa judul kelompok. Kontras teks minimal 4,5 banding 1 di kedua mode.
+- Integrasi Akun: tombol hubungkan pindah ke bawah judul dan selalu bernama; sebelumnya menjepit judul di laptop.
+- `CLAUDE.md` berisi aturan kode; bagian Konvensi di arsip tidak berlaku lagi.
+
 ## 2026-12-27 — dokumen dirapikan
 
-- Baru: `docs/PRD.md` dan `README.md`. `CLAUDE.md` belum dibuat karena menunggu izin pemilik; aturan kode sementara tetap di arsip, bagian
-  Konvensi.
+- Baru: `docs/PRD.md` dan `README.md`.
 - `PLAN.md` ditulis ulang jadi satu halaman. Isi lamanya utuh di `docs/archive/plan-2026-12-27.md`.
 
 ## 2026-12-27 — ambil alih chat dan Bekal AI

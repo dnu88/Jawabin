@@ -6,6 +6,7 @@ import UiPagination from '../components/UiPagination.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import { t, formatRelative, formatDate } from '../i18n'
 import { getComments, replyComment, setCommentStatus } from '../api'
+import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 
 const filters = ['', 'pending', 'resolved', 'ignored']
@@ -67,7 +68,7 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('comment.title')" :description="t('comment.hint')" back="">
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div class="w-full panel flex flex-col overflow-hidden">
       <div class="px-5 py-3 flex flex-wrap items-center gap-1.5" role="tablist">
         <button
           v-for="status in filters"
@@ -75,7 +76,7 @@ watch(() => state.data.page, load)
           role="tab"
           :aria-selected="state.status == status"
           class="btn btn-xs"
-          :class="{ 'btn-primary': state.status == status }"
+          :class="{ 'btn-neutral': state.status == status }"
           @click="pick(status)"
         >
           {{ t(`comment.filter.${status || 'all'}`) }}
@@ -86,31 +87,31 @@ watch(() => state.data.page, load)
         <div class="w-full flex items-start gap-3">
           <span class="shrink-0 size-9 rounded-full bg-base-200 flex justify-center items-center text-sm font-semibold uppercase">{{ doc.from?.[0] || '?' }}</span>
           <div class="flex-1 min-w-0 flex flex-col gap-0.5">
-            <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-base-content/60">
+            <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-base-content/70">
               <span class="text-sm font-medium text-base-content break-all">@{{ doc.from }}</span>
               <span>·</span>
               <span :title="formatDate(doc.createdAt)">{{ formatRelative(doc.createdAt) }}</span>
               <template v-if="doc.account">
                 <span>·</span>
-                <span class="flex items-center gap-1"><Icon icon="mingcute:instagram-line" />@{{ doc.account.username }}</span>
+                <span class="flex items-center gap-1"><Icon :icon="platformIcon(doc.account.platform)" />@{{ doc.account.username }}</span>
               </template>
             </div>
             <p class="text-sm whitespace-pre-wrap wrap-anywhere">{{ doc.text }}</p>
           </div>
           <span
-            class="shrink-0 px-2 py-0.5 text-[11px] font-medium rounded-bubble [--bubble-r:0.4rem]"
-            :class="{ 'bg-warning/15': doc.status == 'pending', 'bg-base-200': doc.status == 'resolved', 'border border-dashed border-base-300 text-base-content/60': doc.status == 'ignored' }"
+            class="shrink-0 px-2 py-0.5 text-[11px] font-medium rounded-[0.4rem]"
+            :class="{ 'bg-warning/15': doc.status == 'pending', 'bg-base-200': doc.status == 'resolved', 'border border-dashed border-base-300 text-base-content/70': doc.status == 'ignored' }"
           >
             {{ t(`comment.filter.${doc.status}`) }}
           </span>
         </div>
 
-        <div v-if="doc.replyText" class="sm:ml-12 flex flex-col gap-0.5 px-3 py-2 bg-base-200/60 rounded-bubble [--bubble-r:0.625rem]">
-          <span class="text-[11px] text-base-content/60">{{ t(`comment.by.${doc.repliedBy || 'manual'}`) }}</span>
+        <div v-if="doc.replyText" class="sm:ml-12 flex flex-col gap-0.5 px-3 py-2 bg-base-200/60 rounded-[0.625rem]">
+          <span class="text-[11px] text-base-content/70">{{ t(`comment.by.${doc.repliedBy || 'manual'}`) }}</span>
           <p class="text-sm whitespace-pre-wrap wrap-anywhere">{{ doc.replyText }}</p>
         </div>
-        <p v-if="doc.dmText" class="sm:ml-12 text-xs text-base-content/60 wrap-anywhere">{{ t('comment.dm', { text: doc.dmText }) }}</p>
-        <p v-if="doc.hidden" class="sm:ml-12 text-xs text-base-content/60">{{ t('comment.hidden') }}</p>
+        <p v-if="doc.dmText" class="sm:ml-12 text-xs text-base-content/70 wrap-anywhere">{{ t('comment.dm', { text: doc.dmText }) }}</p>
+        <p v-if="doc.hidden" class="sm:ml-12 text-xs text-base-content/70">{{ t('comment.hidden') }}</p>
         <p v-if="doc.error" class="sm:ml-12 flex items-start gap-1.5 text-xs text-error">
           <Icon icon="mingcute:warning-line" class="shrink-0 mt-px" />
           {{ t('comment.failed', { message: doc.error }) }}

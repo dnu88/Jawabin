@@ -121,15 +121,15 @@ watch(() => state.filter.operatorId, reload)
 <template>
   <Page :title="t('activity.title')" :description="t('setting.hint.activity')">
     <template #action>
-      <button class="btn btn-sm" :class="{ 'btn-primary': hasFilter }" @click="openFilter">
+      <button class="btn btn-sm" :class="{ 'btn-neutral': hasFilter }" @click="openFilter">
         <Icon :icon="hasFilter ? 'mingcute:filter-fill' : 'mingcute:filter-line'" />
         {{ t('activity.filter.button') }}
       </button>
     </template>
 
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div class="w-full panel flex flex-col overflow-hidden">
       <div class="px-5 py-3 flex sm:flex-row flex-col sm:items-center gap-3">
-        <div class="flex-1 min-w-0 flex items-center gap-2 text-xs text-base-content/60">
+        <div class="flex-1 min-w-0 flex items-center gap-2 text-xs text-base-content/70">
           <Icon icon="mingcute:time-line" class="shrink-0" />
           {{ t('activity.ttl') }}
         </div>
@@ -141,7 +141,7 @@ watch(() => state.filter.operatorId, reload)
       </div>
 
       <template v-for="group in groups" :key="group.key">
-        <div class="px-5 py-2 border-t border-base-200 bg-base-200/40 text-xs font-medium text-base-content/60">{{ group.label }}</div>
+        <div class="px-5 py-2 border-t border-base-200 bg-base-200/40 text-xs font-medium text-base-content/70">{{ group.label }}</div>
         <div v-for="doc in group.docs" :key="doc._id" class="w-full flex flex-col border-t border-base-200">
           <button
             type="button"
@@ -150,7 +150,7 @@ watch(() => state.filter.operatorId, reload)
             @click="state.open[doc._id] = !state.open[doc._id]"
           >
             <span
-              class="shrink-0 size-9 rounded-bubble [--bubble-r:0.625rem] flex justify-center items-center"
+              class="shrink-0 size-9 rounded-[0.625rem] flex justify-center items-center"
               :class="doc.status == 'failed' ? 'bg-error/10 text-error' : 'bg-base-200'"
             >
               <Icon :icon="icon(doc)" class="text-lg" />
@@ -162,7 +162,7 @@ watch(() => state.filter.operatorId, reload)
                   “{{ doc.target.label }}”
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/70">
                 <template v-if="state.filter.operatorId == ''">
                   <span class="font-medium text-base-content/80">{{ doc.actor?.name }}</span>
                   <span>·</span>
@@ -170,18 +170,18 @@ watch(() => state.filter.operatorId, reload)
                   <span>·</span>
                 </template>
                 <span :title="formatDate(doc.createdAt)">{{ formatTime(doc.createdAt) }}</span>
-                <span v-if="doc.source != 'web'" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-bubble [--bubble-r:0.35rem]">
+                <span v-if="doc.source != 'web'" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-[0.35rem]">
                   <Icon :icon="sourceIcons[doc.source] || 'mingcute:web-line'" />
                   {{ t(`activity.source.${doc.source}`) }}
                 </span>
-                <span v-if="doc.status == 'failed'" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-error/10 text-error rounded-bubble [--bubble-r:0.35rem]">
+                <span v-if="doc.status == 'failed'" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-error/10 text-error rounded-[0.35rem]">
                   <Icon icon="mingcute:warning-line" />
                   {{ t('activity.status.failed') }}
                 </span>
               </div>
               <div v-if="details(doc).length" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
                 <span v-for="item in details(doc)" :key="item.key" class="min-w-0 break-all">
-                  <span class="text-base-content/50">{{ item.label }}:</span>
+                  <span class="text-base-content/70">{{ item.label }}:</span>
                   {{ item.value }}
                 </span>
               </div>
@@ -190,27 +190,27 @@ watch(() => state.filter.operatorId, reload)
           </button>
           <div v-if="state.open[doc._id]" class="w-full grid sm:grid-cols-2 grid-cols-1 gap-x-6 gap-y-2 px-5 pb-4 pl-17 text-xs">
             <div v-if="doc.status == 'failed' && doc.errorMessage" class="sm:col-span-2 flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.error') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.error') }}</span>
               <span class="text-error break-all">{{ doc.errorMessage }}</span>
             </div>
             <div v-if="doc.actor?.email" class="flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.actor') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.actor') }}</span>
               <span class="break-all">{{ doc.actor.name }} · {{ doc.actor.email }}</span>
             </div>
             <div v-if="doc.userAgent" class="flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.device') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.device') }}</span>
               <span class="break-all" :title="doc.userAgent">{{ device(doc.userAgent) }}</span>
             </div>
             <div v-if="doc.ip" class="flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.ip') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.ip') }}</span>
               <span class="break-all">{{ doc.ip }}</span>
             </div>
             <div v-if="doc.path" class="flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.endpoint') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.endpoint') }}</span>
               <span class="font-mono break-all">{{ doc.method }} {{ doc.path }}</span>
             </div>
             <div class="flex flex-col gap-0.5">
-              <span class="text-base-content/50">{{ t('activity.info.time') }}</span>
+              <span class="text-base-content/70">{{ t('activity.info.time') }}</span>
               <span>{{ formatDate(doc.createdAt) }}</span>
             </div>
           </div>
@@ -239,7 +239,7 @@ watch(() => state.filter.operatorId, reload)
             v-for="option in group.options"
             :key="option.value"
             class="btn btn-xs"
-            :class="{ 'btn-primary': draft[group.key] == option.value }"
+            :class="{ 'btn-neutral': draft[group.key] == option.value }"
             :aria-pressed="draft[group.key] == option.value"
             @click="draft[group.key] = option.value"
           >

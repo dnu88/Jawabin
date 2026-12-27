@@ -109,14 +109,14 @@ watch(saved, (list) => {
 <template>
   <Page :title="t('webhook.title')" :description="t('setting.hint.webhook')">
     <Section icon="mingcute:webhook-line" :title="t('webhook.form.title')" :description="t('webhook.form.subtitle')">
-      <div v-for="(hook, index) in form.webhooks" :key="index" class="w-full flex flex-col gap-3 p-3 border border-base-300 rounded-bubble [--bubble-r:0.625rem]">
+      <div v-for="(hook, index) in form.webhooks" :key="index" class="w-full flex flex-col gap-3 p-3 border border-base-300 rounded-[0.625rem]">
         <div class="w-full flex flex-col gap-1">
           <label :for="`webhook-url-${index}`" class="text-xs text-base-content/70">{{ t('webhook.form.url.label') }}</label>
           <div class="w-full flex items-center gap-2">
             <input :id="`webhook-url-${index}`" v-model="hook.url" type="url" class="flex-1 min-w-0 input" :placeholder="t('webhook.form.url.placeholder')" />
             <button
               type="button"
-              class="btn btn-square shrink-0 text-base-content/60 hover:text-error"
+              class="btn btn-square shrink-0 text-base-content/70 hover:text-error"
               :title="t('webhook.form.remove')"
               :aria-label="t('webhook.form.remove')"
               @click="removeRow(index)"
@@ -138,7 +138,7 @@ watch(saved, (list) => {
             />
             <button
               type="button"
-              class="cursor-pointer text-base-content/60 hover:text-base-content"
+              class="cursor-pointer text-base-content/70 hover:text-base-content"
               :aria-label="hook.show ? t('webhook.form.hide') : t('webhook.form.show')"
               @click="hook.show = !hook.show"
             >
@@ -150,14 +150,14 @@ watch(saved, (list) => {
       <button type="button" class="btn btn-sm btn-block border-dashed" :disabled="form.webhooks.length >= MAX" @click="form.webhooks.push(blank())">
         <Icon icon="mingcute:add-line" />
         {{ t('webhook.form.add') }}
-        <span class="text-base-content/60">{{ form.webhooks.length }}/{{ MAX }}</span>
+        <span class="text-base-content/70">{{ form.webhooks.length }}/{{ MAX }}</span>
       </button>
-      <span class="flex items-start gap-1.5 text-xs text-base-content/60">
+      <span class="flex items-start gap-1.5 text-xs text-base-content/70">
         <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
         {{ t('webhook.form.alert') }}
       </span>
       <div class="w-full flex sm:flex-row flex-col sm:items-center gap-3 pt-4 border-t border-base-200">
-        <p class="flex-1 text-xs text-base-content/60">{{ t('webhook.form.test') }}</p>
+        <p class="flex-1 text-xs text-base-content/70">{{ t('webhook.form.test') }}</p>
         <button class="btn btn-primary btn-sm" :disabled="form.loading" @click="save">
           <span v-if="form.loading" class="loading loading-xs" />
           {{ t('webhook.form.button') }}
@@ -181,7 +181,7 @@ watch(saved, (list) => {
               role="tab"
               :aria-selected="selected == type"
               class="btn btn-xs"
-              :class="{ 'btn-primary': selected == type }"
+              :class="{ 'btn-neutral': selected == type }"
               @click="selected = type"
             >
               {{ t(`webhook.form.example.type.${type}`) }}
@@ -192,15 +192,15 @@ watch(saved, (list) => {
             {{ t('webhook.form.example.copy') }}
           </button>
         </div>
-        <pre class="w-full max-h-80 overflow-auto p-3 bg-base-200 rounded-bubble [--bubble-r:0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all">{{ JSON.stringify(examples[selected], null, 2) }}</pre>
+        <pre class="w-full max-h-80 overflow-auto p-3 bg-base-200 rounded-[0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all">{{ JSON.stringify(examples[selected], null, 2) }}</pre>
       </div>
     </Section>
 
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+    <div class="w-full panel flex flex-col overflow-hidden">
       <div class="px-5 pt-5 pb-3 flex sm:flex-row flex-col sm:items-center gap-3">
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
           <h2 class="text-sm font-semibold">{{ t('webhook.history.title') }}</h2>
-          <p class="text-xs text-base-content/60">{{ t('webhook.history.subtitle') }}</p>
+          <p class="text-xs text-base-content/70">{{ t('webhook.history.subtitle') }}</p>
         </div>
         <select v-if="saved.length > 1" v-model="history.filter.url" class="select select-sm sm:w-56 w-full" :aria-label="t('webhook.history.filter')">
           <option value="">{{ t('webhook.history.all') }}</option>
@@ -217,7 +217,7 @@ watch(saved, (list) => {
             @click="history.open[doc._id] = !history.open[doc._id]"
           >
             <span
-              class="shrink-0 size-9 rounded-bubble [--bubble-r:0.5rem] flex justify-center items-center"
+              class="shrink-0 size-9 rounded-[0.5rem] flex justify-center items-center"
               :class="doc.status == 'error' ? 'bg-error/10 text-error' : 'bg-base-200'"
             >
               <span v-if="doc.status == 'process'" class="loading loading-xs" />
@@ -227,11 +227,11 @@ watch(saved, (list) => {
               <div class="text-sm font-medium line-clamp-1 group-hover:underline underline-offset-2">
                 {{ title(doc) || t(`webhook.history.status.${doc.status}`) }}
               </div>
-              <div class="text-xs text-base-content/60 line-clamp-1">
+              <div class="text-xs text-base-content/70 line-clamp-1">
                 {{ t(`webhook.history.status.${doc.status}`) }} ·
                 <span :title="formatDate(doc.createdAt)">{{ formatRelative(doc.createdAt) }}</span>
               </div>
-              <div v-if="doc.url" class="text-xs text-base-content/50 truncate" :title="doc.url">{{ doc.url }}</div>
+              <div v-if="doc.url" class="text-xs text-base-content/70 truncate" :title="doc.url">{{ doc.url }}</div>
               <div v-if="doc.status == 'error'" class="text-xs text-error wrap-anywhere line-clamp-2">{{ doc.errorMessage }}</div>
             </div>
           </button>
@@ -242,13 +242,13 @@ watch(saved, (list) => {
         </div>
         <div v-if="history.open[doc._id]" class="w-full flex flex-col gap-1.5 px-5 pb-4 sm:pl-17">
           <div class="w-full flex items-center justify-between gap-3">
-            <span class="text-xs text-base-content/60">{{ t('webhook.history.payload') }}</span>
+            <span class="text-xs text-base-content/70">{{ t('webhook.history.payload') }}</span>
             <button class="btn btn-xs btn-ghost" @click="copyText(JSON.stringify(parse(doc)), t('webhook.history.copied'))">
               <Icon icon="mingcute:copy-2-line" />
               {{ t('webhook.history.copy') }}
             </button>
           </div>
-          <pre class="max-h-72 overflow-auto p-3 bg-base-200 rounded-bubble [--bubble-r:0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all">{{ JSON.stringify(parse(doc), null, 2) }}</pre>
+          <pre class="max-h-72 overflow-auto p-3 bg-base-200 rounded-[0.625rem] text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all">{{ JSON.stringify(parse(doc), null, 2) }}</pre>
         </div>
       </div>
 

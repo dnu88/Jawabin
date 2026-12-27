@@ -3,33 +3,34 @@
   themes: false;
 }
 
+/* Calm on purpose: ink on pale blue-grey, and amber only where something can be done. */
 @plugin 'daisyui/theme' {
   name: 'light';
   default: true;
   color-scheme: light;
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(97% 0 0);
-  --color-base-300: oklch(94% 0 0);
-  --color-base-content: oklch(0% 0 0);
-  --color-primary: oklch(15.906% 0 0);
-  --color-primary-content: oklch(100% 0 0);
-  --color-secondary: oklch(21.455% 0.001 17.278);
-  --color-secondary-content: oklch(100% 0 0);
-  --color-accent: oklch(26.861% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(0% 0 0);
-  --color-neutral-content: oklch(100% 0 0);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(100% 0 0);
-  --color-success: oklch(52% 0.154 150.069);
-  --color-success-content: oklch(100% 0 0);
-  --color-warning: oklch(90% 0.182 98.111);
-  --color-warning-content: oklch(0% 0 0);
-  --color-error: oklch(57% 0.245 27.325);
-  --color-error-content: oklch(100% 0 0);
+  --color-base-100: #ffffff;
+  --color-base-200: #f1f3f8;
+  --color-base-300: #dde1eb;
+  --color-base-content: #12161f;
+  --color-primary: #85581c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #3d465a;
+  --color-secondary-content: #ffffff;
+  --color-accent: #85581c;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1b2130;
+  --color-neutral-content: #ffffff;
+  --color-info: #2a5fc0;
+  --color-info-content: #ffffff;
+  --color-success: #1b7446;
+  --color-success-content: #ffffff;
+  --color-warning: #985300;
+  --color-warning-content: #ffffff;
+  --color-error: #bb3329;
+  --color-error-content: #ffffff;
   --radius-selector: 2rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -41,29 +42,29 @@
   name: 'dark';
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: oklch(0% 0 0);
-  --color-base-200: oklch(19% 0 0);
-  --color-base-300: oklch(22% 0 0);
-  --color-base-content: oklch(100% 0 0);
-  --color-primary: oklch(35% 0 0);
-  --color-primary-content: oklch(100% 0 0);
-  --color-secondary: oklch(35% 0 0);
-  --color-secondary-content: oklch(100% 0 0);
-  --color-accent: oklch(35% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(35% 0 0);
-  --color-neutral-content: oklch(100% 0 0);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(100% 0 0);
-  --color-success: oklch(51.975% 0.176 142.495);
-  --color-success-content: oklch(100% 0 0);
-  --color-warning: oklch(96.798% 0.211 109.769);
-  --color-warning-content: oklch(0% 0 0);
-  --color-error: oklch(62.795% 0.257 29.233);
-  --color-error-content: oklch(100% 0 0);
+  --color-base-100: #151a25;
+  --color-base-200: #0b0e15;
+  --color-base-300: #2a3142;
+  --color-base-content: #eceff6;
+  --color-primary: #dfab4f;
+  --color-primary-content: #1a1305;
+  --color-secondary: #aab3c6;
+  --color-secondary-content: #0b0e15;
+  --color-accent: #dfab4f;
+  --color-accent-content: #1a1305;
+  --color-neutral: #e4e8f1;
+  --color-neutral-content: #12161f;
+  --color-info: #82a8f4;
+  --color-info-content: #0b0e15;
+  --color-success: #5ac48c;
+  --color-success-content: #0b0e15;
+  --color-warning: #f0b35a;
+  --color-warning-content: #1a1305;
+  --color-error: #f37f74;
+  --color-error-content: #0b0e15;
   --radius-selector: 2rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -72,36 +73,23 @@
 }
 
 @theme {
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: Figtree, ui-sans-serif, system-ui, sans-serif;
 }
 
-/* "Bubble" corner: three rounded corners, a nearly square bottom-left one. */
-@utility rounded-bubble {
-  border-radius: var(--bubble-r, 0.75rem) var(--bubble-r, 0.75rem) var(--bubble-r, 0.75rem)
-    calc(var(--bubble-r, 0.75rem) / 6);
+/* A card on the page background. */
+@utility panel {
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
 }
 
 @layer base {
   * {
     scrollbar-width: thin;
-    font-optical-sizing: auto;
-    font-family: Inter, sans-serif;
-  }
-  .font-mono,
-  .font-mono * {
-    font-family: var(--font-mono);
   }
   html,
   body,
   #app {
     height: 100%;
   }
-}
-
-.btn:not(.btn-circle) {
-  --bubble-r: 0.5rem;
-  border-start-start-radius: var(--join-ss, var(--bubble-r));
-  border-start-end-radius: var(--join-se, var(--bubble-r));
-  border-end-end-radius: var(--join-ee, var(--bubble-r));
-  border-end-start-radius: var(--join-es, calc(var(--bubble-r) / 6));
 }

@@ -25,7 +25,8 @@ test.beforeEach(async ({ page }) => {
   await page.route(/\/api\//, (route) => {
     const path = new URL(route.request().url()).pathname
     if (path.startsWith('/src/')) return route.continue()
-    const json = path.endsWith('/dashboard') ? { accounts: 1, range: { days: 7 } }
+    const json = path.endsWith('/queue') ? { items: [], answered: 0, next: null }
+      : path.endsWith('/accounts') ? []
       : path.endsWith('/activities') || path.endsWith('/ai/usage') ? { docs: [], page: 1, totalPages: 1 } : {}
     return route.fulfill({ json })
   })

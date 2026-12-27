@@ -30,7 +30,7 @@ async function save() {
     <Section icon="mingcute:key-2-line" :title="t('tikwm.form.title')" :description="t('tikwm.form.subtitle')">
       <template #action>
         <span
-          class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-bubble [--bubble-r:0.4rem]"
+          class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-[0.4rem]"
           :class="hasKey ? 'bg-primary text-primary-content' : 'bg-base-200'"
         >
           {{ hasKey ? t('tikwm.form.saved') : t('tikwm.form.missing') }}
@@ -51,7 +51,7 @@ async function save() {
           />
           <button
             type="button"
-            class="cursor-pointer text-base-content/60 hover:text-base-content"
+            class="cursor-pointer text-base-content/70 hover:text-base-content"
             :aria-label="state.show ? t('tikwm.form.hide') : t('tikwm.form.show')"
             @click="state.show = !state.show"
           >
@@ -62,7 +62,7 @@ async function save() {
       </div>
 
       <div class="w-full flex sm:flex-row flex-col sm:items-center gap-3 pt-4 border-t border-base-200">
-        <p class="flex-1 text-xs text-base-content/60">{{ t('tikwm.form.check') }}</p>
+        <p class="flex-1 text-xs text-base-content/70">{{ t('tikwm.form.check') }}</p>
         <div class="flex items-center gap-2">
           <RouterLink v-if="hasKey" to="/user/research/tiktok" class="btn btn-sm sm:flex-none flex-1 whitespace-nowrap">
             {{ t('tikwm.form.research') }}
@@ -78,7 +78,7 @@ async function save() {
     <Section icon="mingcute:information-line" :title="t('tikwm.info.title')">
       <ol class="w-full flex flex-col gap-2.5">
         <li v-for="(step, index) in steps" :key="step" class="flex items-center gap-2.5 text-sm">
-          <span class="shrink-0 size-5 rounded-bubble [--bubble-r:0.35rem] bg-base-200 flex justify-center items-center text-[11px] font-medium tabular-nums">
+          <span class="shrink-0 size-5 rounded-[0.35rem] bg-base-200 flex justify-center items-center text-[11px] font-medium tabular-nums">
             {{ index + 1 }}
           </span>
           <span>

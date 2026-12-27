@@ -142,6 +142,7 @@
       "comment_delete": "Menghapus komentar",
       "chat_send_message": "Balasan DM dikirim",
       "chat_pause": "Chat diambil alih atau dikembalikan ke bot",
+      "chat_done": "Chat ditandai selesai",
       "automation_add_fact": "Bekal AI ditambah",
       "automation_edit_fact": "Bekal AI diubah",
       "automation_delete_fact": "Bekal AI dihapus",

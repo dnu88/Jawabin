@@ -102,15 +102,41 @@ test.describe('demo mode', () => {
     }
   })
 
-  test('the dashboard shows real counters, not placeholders', async ({ page }) => {
-    await page.goto('/user/dashboard')
-    await page.waitForLoadState('networkidle')
-    // Six cards, each with a number rendered from src/api.js demo data.
-    const values = page.locator('.tabular-nums')
+  test('the report shows real counters, not placeholders', async ({ page }) => {
+    await page.goto('/user/report')
+    // Six numbers rendered from src/api.js demo data.
+    const values = page.locator('dl .tabular-nums')
     await expect(values).toHaveCount(6)
-    for (const text of await values.allInnerTexts()) {
-      expect(text.trim()).toMatch(/^\d[\d.,]*%?$/)
-    }
+    for (const text of await values.allInnerTexts()) expect(text.trim()).toMatch(/^\d[\d.,]*%?$/)
+  })
+
+  test('the queue can be worked through on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/user/dashboard')
+    await expect(page.locator('h1')).toHaveText('4 pesan menunggu kamu')
+    const row = (name) => page.getByRole('listitem').filter({ hasText: name })
+    await row('budi.santoso').getByRole('button', { name: 'Balas', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Balas' }).fill('Ready kak')
+    await page.getByRole('button', { name: 'Kirim', exact: true }).click()
+    await expect(page.locator('h1')).toHaveText('3 pesan menunggu kamu')
+    await row('rina.pembeli').getByRole('button', { name: 'Balas', exact: true }).click()
+    await expect(page.getByText('Halo kak, ready. Mau warna apa?')).toBeVisible()
+    await row('rina.pembeli').getByRole('button', { name: 'Selesai' }).click()
+    await expect(row('rina.pembeli')).toHaveCount(0)
+    await page.reload()
+    await expect(page.locator('h1')).toHaveText('2 pesan menunggu kamu')
+    await page.getByRole('button', { name: /@Toko Contoh/ }).click()
+    await expect(page.locator('h1')).toHaveText('Semua sudah terjawab')
+  })
+
+  test('a wide screen answers beside the queue and moves on', async ({ page }) => {
+    await page.goto('/user/dashboard')
+    const pane = page.locator('main section')
+    await expect(pane.getByRole('heading')).toHaveText('siti_rahma')
+    await pane.getByRole('textbox').fill('Ada kak')
+    await pane.getByRole('button', { name: 'Kirim' }).click()
+    await expect(page.locator('h1')).toHaveText('3 pesan menunggu kamu')
+    await expect(pane.getByRole('heading')).not.toHaveText('siti_rahma')
   })
 
   test('demo mode still shows every settings page', async ({ page }) => {
@@ -178,7 +204,7 @@ test.describe('demo mode', () => {
 
   test('no horizontal scroll on a phone-sized viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    for (const route of ['/user/comment', '/user/setting/ai', '/user/account']) {
+    for (const route of ['/user/dashboard', '/user/report', '/user/automation', '/user/conversation', '/user/comment', '/user/setting/ai', '/user/account']) {
       await page.goto(route)
       await page.waitForLoadState('networkidle')
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

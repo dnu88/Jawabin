@@ -99,16 +99,16 @@ const sections = computed(() =>
     </div>
 
     <h1 class="mt-8 text-2xl font-semibold">{{ heading }}</h1>
-    <p class="mt-2 text-sm text-neutral-500">Diperbarui 23 Desember 2026 · Berlaku untuk sosmio.my.id</p>
+    <p class="mt-2 text-sm text-base-content/70">Diperbarui 23 Desember 2026 · Berlaku untuk sosmio.my.id</p>
 
     <div class="mt-6 space-y-5">
       <section v-for="section in sections" :key="section.title">
         <h2 class="text-base font-semibold">{{ section.title }}</h2>
-        <p class="mt-1 text-sm leading-relaxed text-neutral-600">{{ section.body }}</p>
+        <p class="mt-1 text-sm leading-relaxed text-base-content/70">{{ section.body }}</p>
       </section>
     </div>
 
-    <p class="mt-8 border-t border-neutral-200 pt-4 text-sm text-neutral-500">
+    <p class="mt-8 border-t border-base-300 pt-4 text-sm text-base-content/70">
       Operator: Danu Budiarto (pengembang independen, Indonesia) ·
       <a class="link" href="mailto:danubudiarto88@gmail.com">danubudiarto88@gmail.com</a>
     </p>

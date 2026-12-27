@@ -36,7 +36,7 @@ async function cancel() {
       <div class="flex flex-col gap-1">
         <label for="reset-password" class="text-sm font-medium">{{ t('auth.reset.password') }}</label>
         <input id="reset-password" v-model="state.password" type="password" class="w-full input" autocomplete="new-password" />
-        <span class="text-xs text-base-content/60">{{ t('auth.passwordHint') }}</span>
+        <span class="text-xs text-base-content/70">{{ t('auth.passwordHint') }}</span>
       </div>
       <span v-if="state.error" class="text-sm text-error" role="alert">{{ state.error }}</span>
       <button class="btn btn-primary" :disabled="state.loading">{{ t('auth.reset.save') }}</button>

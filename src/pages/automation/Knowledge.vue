@@ -63,13 +63,13 @@ onMounted(load)
 <template>
   <p class="text-sm text-base-content/70">{{ t('knowledge.hint') }} <RouterLink to="/user/setting/ai" class="underline">{{ t('knowledge.setup') }}</RouterLink></p>
   <div v-if="state.loading" class="w-full flex justify-center py-12"><span class="loading loading-sm" /></div>
-  <p v-else-if="!state.docs.length" class="py-10 text-center text-sm text-base-content/60">{{ t('knowledge.empty') }}</p>
+  <p v-else-if="!state.docs.length" class="py-10 text-center text-sm text-base-content/70">{{ t('knowledge.empty') }}</p>
   <ul v-else class="flex flex-col gap-2">
-    <li v-for="doc in state.docs" :key="doc._id" class="flex items-start gap-2 bg-base-100 rounded-md p-4">
+    <li v-for="doc in state.docs" :key="doc._id" class="flex items-start gap-2 panel p-4">
       <div class="flex-1 min-w-0">
         <h2 class="text-sm font-semibold wrap-anywhere">{{ doc.topic }}</h2>
         <p class="text-sm text-base-content/70 whitespace-pre-line line-clamp-3 wrap-anywhere">{{ doc.content }}</p>
-        <p v-if="doc.accountId" class="mt-1 text-xs text-base-content/60">{{ t('knowledge.only', { account: accountName(doc.accountId) }) }}</p>
+        <p v-if="doc.accountId" class="mt-1 text-xs text-base-content/70">{{ t('knowledge.only', { account: accountName(doc.accountId) }) }}</p>
       </div>
       <button class="btn btn-sm btn-square btn-ghost" :aria-label="t('knowledge.edit')" @click="openForm(doc)"><Icon icon="mingcute:edit-2-line" /></button>
       <button class="btn btn-sm btn-square btn-ghost text-error" :aria-label="t('knowledge.remove')" @click="remove(doc)"><Icon icon="mingcute:delete-2-line" /></button>
@@ -85,7 +85,7 @@ onMounted(load)
       <div class="flex flex-col gap-1">
         <label for="fact-content" class="text-xs text-base-content/70">{{ t('knowledge.content') }}</label>
         <textarea id="fact-content" v-model="form.content" rows="5" maxlength="4000" class="w-full textarea" />
-        <p class="text-xs text-base-content/60">{{ t('knowledge.private') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('knowledge.private') }}</p>
       </div>
       <div class="flex flex-col gap-1">
         <label for="fact-account" class="text-xs text-base-content/70">{{ t('knowledge.account') }}</label>

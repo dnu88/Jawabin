@@ -28,10 +28,10 @@ watch(() => state.data.page, load)
 </script>
 
 <template>
-  <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
+  <div class="w-full panel flex flex-col overflow-hidden">
     <div class="px-5 pt-5 pb-3 flex flex-col gap-0.5">
       <h2 class="text-sm font-semibold">{{ t('ai.history.title') }}</h2>
-      <p class="text-xs text-base-content/60">{{ t('ai.history.subtitle') }}</p>
+      <p class="text-xs text-base-content/70">{{ t('ai.history.subtitle') }}</p>
     </div>
 
     <HistoryItem v-for="doc in state.data.docs" :key="doc._id" :doc="doc" />

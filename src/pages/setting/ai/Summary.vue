@@ -29,7 +29,7 @@ onMounted(async () => {
 <template>
   <Section icon="mingcute:chart-bar-line" :title="t('ai.summary.title')" :description="t('ai.summary.subtitle')">
     <div class="w-full flex flex-col gap-0.5">
-      <div class="text-xs text-base-content/60">{{ t('ai.summary.total') }}</div>
+      <div class="text-xs text-base-content/70">{{ t('ai.summary.total') }}</div>
       <div class="text-2xl font-bold tabular-nums">
         <span v-if="state.loading" class="inline-block w-24 h-6 skeleton align-middle" />
         <template v-else>{{ formatNumber(state.data.total) }}</template>

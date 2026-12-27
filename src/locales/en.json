@@ -142,6 +142,7 @@
       "comment_delete": "Deleted a comment",
       "chat_send_message": "DM reply sent",
       "chat_pause": "Chat taken over or handed back",
+      "chat_done": "Chat marked as done",
       "automation_add_fact": "AI fact added",
       "automation_edit_fact": "AI fact changed",
       "automation_delete_fact": "AI fact removed",

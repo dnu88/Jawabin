@@ -10,7 +10,7 @@ import { confirm } from '../../confirm'
 
 const active = computed(() => !!user.config.twoFactor?.isActive)
 const state = reactive({ loading: false, qrcode: '', code: '' })
-const badge = 'shrink-0 size-6 rounded-bubble [--bubble-r:0.4rem] flex justify-center items-center text-xs font-medium tabular-nums'
+const badge = 'shrink-0 size-6 rounded-[0.4rem] flex justify-center items-center text-xs font-medium tabular-nums'
 
 async function generate() {
   state.loading = true
@@ -58,7 +58,7 @@ function remove() {
   <Page :title="t('setting.twofactor.title')" :description="t('setting.twofactor.alert')">
     <Section v-if="active" icon="mingcute:safe-lock-line" :title="t('setting.twofactor.on.title')" :description="t('setting.twofactor.on.subtitle')">
       <template #action>
-        <span class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-primary text-primary-content rounded-bubble [--bubble-r:0.4rem]">
+        <span class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-primary text-primary-content rounded-[0.4rem]">
           {{ t('setting.twofactor.status.on') }}
         </span>
       </template>
@@ -69,7 +69,7 @@ function remove() {
 
     <Section v-else icon="mingcute:safe-lock-line" :title="t('setting.twofactor.off.title')" :description="t('setting.twofactor.off.subtitle')">
       <template #action>
-        <span class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-base-200 rounded-bubble [--bubble-r:0.4rem]">
+        <span class="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-base-200 rounded-[0.4rem]">
           {{ t('setting.twofactor.status.off') }}
         </span>
       </template>
@@ -79,14 +79,14 @@ function remove() {
           <div class="flex-1 min-w-0 flex flex-col gap-3">
             <div class="flex flex-col gap-0.5">
               <div class="text-sm font-medium">{{ t('setting.twofactor.step.scan.title') }}</div>
-              <div class="text-xs text-base-content/60">{{ t('setting.twofactor.step.scan.subtitle') }}</div>
+              <div class="text-xs text-base-content/70">{{ t('setting.twofactor.step.scan.subtitle') }}</div>
             </div>
             <div v-if="state.qrcode" class="flex sm:flex-row flex-col sm:items-end gap-3">
-              <div class="shrink-0 size-44 p-2 bg-white border border-base-200 rounded-bubble [--bubble-r:0.75rem] overflow-hidden">
+              <div class="shrink-0 size-44 p-2 bg-white border border-base-200 rounded-[0.75rem] overflow-hidden">
                 <img :src="state.qrcode" class="size-full" alt="" />
               </div>
               <div class="flex flex-col items-start gap-2">
-                <span class="text-xs text-base-content/60 max-w-60">{{ t('setting.twofactor.step.scan.again') }}</span>
+                <span class="text-xs text-base-content/70 max-w-60">{{ t('setting.twofactor.step.scan.again') }}</span>
                 <button class="btn btn-sm" :disabled="state.loading" @click="generate">
                   <span v-if="state.loading && !state.code" class="loading loading-xs" />
                   <Icon v-else icon="mingcute:refresh-2-line" />
@@ -94,7 +94,7 @@ function remove() {
                 </button>
               </div>
             </div>
-            <div v-else class="size-44 bg-base-200 rounded-bubble [--bubble-r:0.75rem] flex flex-col justify-center items-center gap-3">
+            <div v-else class="size-44 bg-base-200 rounded-[0.75rem] flex flex-col justify-center items-center gap-3">
               <Icon icon="mingcute:qrcode-line" class="text-5xl text-base-content/20" />
               <button class="btn btn-sm btn-primary" :disabled="state.loading" @click="generate">
                 <span v-if="state.loading" class="loading loading-xs" />
@@ -108,7 +108,7 @@ function remove() {
           <div class="flex-1 min-w-0 flex flex-col gap-3">
             <div class="flex flex-col gap-0.5">
               <label for="twofactor-code" class="text-sm font-medium">{{ t('setting.twofactor.step.code.title') }}</label>
-              <div class="text-xs text-base-content/60">{{ t('setting.twofactor.step.code.subtitle') }}</div>
+              <div class="text-xs text-base-content/70">{{ t('setting.twofactor.step.code.subtitle') }}</div>
             </div>
             <div class="w-full flex sm:flex-row flex-col gap-2">
               <input
@@ -134,7 +134,7 @@ function remove() {
       </ol>
     </Section>
 
-    <div class="flex items-start gap-2 px-1 text-xs text-base-content/60">
+    <div class="flex items-start gap-2 px-1 text-xs text-base-content/70">
       <Icon icon="mingcute:user-security-line" class="shrink-0 mt-px text-sm" />
       {{ t('setting.twofactor.operator') }}
     </div>

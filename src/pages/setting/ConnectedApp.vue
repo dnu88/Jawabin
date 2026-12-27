@@ -59,30 +59,30 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('connectedApp.title')" :description="t('setting.hint.connected_app')">
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/60">
+    <div class="w-full panel flex flex-col overflow-hidden">
+      <div class="px-5 py-3 flex items-center gap-2 text-xs text-base-content/70">
         <Icon icon="mingcute:time-line" class="shrink-0" />
         {{ t('connectedApp.ttl') }}
       </div>
 
       <div v-for="doc in state.data.docs" :key="doc._id" class="w-full flex items-start gap-3 px-5 py-3.5 border-t border-base-200">
-        <span class="shrink-0 size-10 rounded-bubble [--bubble-r:0.625rem] bg-base-200 overflow-hidden flex justify-center items-center font-semibold uppercase">
+        <span class="shrink-0 size-10 rounded-[0.625rem] bg-base-200 overflow-hidden flex justify-center items-center font-semibold uppercase">
           {{ doc.app?.name?.[0] }}
         </span>
         <div class="flex-1 min-w-0 flex flex-col gap-1.5">
           <div class="flex flex-col gap-0.5">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-sm font-medium line-clamp-1 break-all">{{ doc.app?.name }}</span>
-              <span v-if="doc.app?.isVerified" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-success/10 text-success rounded-bubble [--bubble-r:0.35rem]">
+              <span v-if="doc.app?.isVerified" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-success/10 text-success rounded-[0.35rem]">
                 <Icon icon="mingcute:certificate-line" />
                 {{ t('connectedApp.verified') }}
               </span>
-              <span v-else class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-warning/15 rounded-bubble [--bubble-r:0.35rem]">
+              <span v-else class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-warning/15 rounded-[0.35rem]">
                 <Icon icon="mingcute:warning-line" />
                 {{ t('connectedApp.unverified') }}
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-base-content/60">
+            <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-base-content/70">
               <span>{{ doc.operator?._id ? `${t('connectedApp.operator')} · ${doc.operator.name}` : t('connectedApp.mainAccount') }}</span>
               <span>·</span>
               <span :title="formatDate(doc.lastUsedAt)">{{ t('connectedApp.active', { time: formatRelative(doc.lastUsedAt) }) }}</span>
@@ -96,12 +96,12 @@ watch(() => state.data.page, load)
             <span
               v-for="scope in scopes(doc)"
               :key="scope.value"
-              class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-bubble [--bubble-r:0.35rem]"
+              class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-[0.35rem]"
               :title="scope.value"
             >
               <Icon :icon="scope.icon" />
               {{ scope.label }}
-              <Icon v-if="scope.isWrite" icon="mingcute:edit-2-line" class="text-base-content/60" />
+              <Icon v-if="scope.isWrite" icon="mingcute:edit-2-line" class="text-base-content/70" />
             </span>
           </div>
         </div>
@@ -118,7 +118,7 @@ watch(() => state.data.page, load)
       <div v-if="!state.loading && !state.data.docs.length" class="w-full flex flex-col justify-center items-center gap-2 px-5 py-16 border-t border-base-200 text-center">
         <Icon icon="mingcute:plugin-2-line" class="text-2xl" />
         <div class="text-sm font-medium">{{ t('connectedApp.empty.title') }}</div>
-        <p class="max-w-sm text-xs text-base-content/60">{{ t('connectedApp.empty.message') }}</p>
+        <p class="max-w-sm text-xs text-base-content/70">{{ t('connectedApp.empty.message') }}</p>
       </div>
 
       <div v-if="state.data.totalPages > 1" class="w-full flex justify-end p-4 border-t border-base-200">

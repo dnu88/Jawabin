@@ -92,7 +92,8 @@ function seedActivities() {
   }))
 }
 
-const hoursAgo = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString()
+const opened = Date.now()
+const hoursAgo = (h) => new Date(opened - h * 3600 * 1000).toISOString()
 
 function seed() {
   return {
@@ -675,6 +676,23 @@ export async function sendChatMessage(id, text) {
   Object.assign(chat, { lastMessageAt: message.createdAt, lastMessageText: text, unread: 0, pausedUntil: new Date(Date.now() + TAKEOVER_MS).toISOString() })
   sync()
   return { ...message, pausedUntil: chat.pausedUntil }
+}
+// Everything waiting for the owner, from every account.
+export async function getQueue() {
+  if (authEnabled) return request('GET', '/queue')
+  await wait()
+  const waiting = db.chats.map(chatDoc).filter((chat) => chat.canReply && chat.lastInboundAt >= chat.lastMessageAt && !(chat.doneAt >= chat.lastInboundAt))
+  const items = [
+    ...db.comments.filter((comment) => comment.status == 'pending').map(withAccount).map((comment) => ({ ...comment, kind: 'comment', person: comment.from, at: comment.createdAt })),
+    ...waiting.map((chat) => ({ ...chat, kind: 'chat', person: chat.participant, text: chat.lastMessageText, at: chat.lastInboundAt })),
+  ]
+  return { items: items.sort((a, b) => new Date(b.at) - new Date(a.at)), answered: db.comments.filter((comment) => comment.repliedBy == 'rule').length, next: null }
+}
+export async function finishChat(id, at) {
+  if (authEnabled) return request('PUT', `/chats/${id}/done`, { at })
+  await wait(300)
+  db.chats.find((item) => item._id == id).doneAt = at
+  sync()
 }
 export async function pauseChat(id, paused) {
   if (authEnabled) return request('PUT', `/chats/${id}/pause`, { paused })

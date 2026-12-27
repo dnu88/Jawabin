@@ -70,22 +70,22 @@ async function save() {
       <label
         v-for="source in sources"
         :key="source.key"
-        class="w-full flex items-start gap-3 p-3.5 border rounded-bubble [--bubble-r:0.75rem] cursor-pointer transition-colors"
+        class="w-full flex items-start gap-3 p-3.5 border rounded-[0.75rem] cursor-pointer transition-colors"
         :class="state.isProvided == source.value ? 'border-base-content bg-base-200/40' : 'border-base-300 hover:bg-base-200/60'"
       >
         <Icon :icon="source.icon" class="shrink-0 mt-0.5 text-lg" />
         <span class="flex-1 min-w-0 flex flex-col gap-0.5">
           <span class="text-sm font-medium">{{ t(`ai.form.${source.key}.title`) }}</span>
-          <span class="text-xs text-base-content/60">{{ t(`ai.form.${source.key}.subtitle`) }}</span>
+          <span class="text-xs text-base-content/70">{{ t(`ai.form.${source.key}.subtitle`) }}</span>
         </span>
         <input v-model="state.isProvided" type="radio" name="ai-source" class="shrink-0 radio radio-xs mt-1" :value="source.value" />
       </label>
     </div>
 
     <template v-if="state.isProvided">
-      <div class="w-full flex items-center gap-3 p-4 bg-base-200/60 rounded-bubble [--bubble-r:0.75rem]">
+      <div class="w-full flex items-center gap-3 p-4 bg-base-200/60 rounded-[0.75rem]">
         <div class="flex-1 min-w-0 flex flex-col gap-0.5">
-          <div class="text-xs text-base-content/60">{{ t('ai.form.balance') }}</div>
+          <div class="text-xs text-base-content/70">{{ t('ai.form.balance') }}</div>
           <div class="text-xl font-bold tabular-nums">
             {{ t('ai.form.tokens', { n: formatNumber(user.config.ai?.balance || 0) }) }}
           </div>
@@ -95,7 +95,7 @@ async function save() {
           {{ t('ai.form.buy') }}
         </button>
       </div>
-      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/60">
+      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/70">
         <li class="flex items-start gap-1.5">
           <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
           {{ t('ai.form.alert') }}
@@ -128,14 +128,14 @@ async function save() {
             :href="provider.keysUrl"
             target="_blank"
             rel="noopener"
-            class="flex items-center gap-1 text-xs underline underline-offset-2 text-base-content/70 hover:text-base-content"
+            class="flex items-center gap-1 py-1 text-xs underline underline-offset-2 text-base-content/70 hover:text-base-content"
           >
             {{ t('ai.form.getApiKey', { provider: provider.label }) }}
             <Icon icon="mingcute:external-link-line" />
           </a>
         </div>
         <label class="w-full input">
-          <Icon icon="mingcute:key-2-line" class="text-base-content/50" />
+          <Icon icon="mingcute:key-2-line" class="text-base-content/70" />
           <input
             id="ai-key"
             v-model.trim="state.token"
@@ -146,7 +146,7 @@ async function save() {
           />
           <button
             type="button"
-            class="cursor-pointer text-base-content/60 hover:text-base-content"
+            class="p-1.5 cursor-pointer text-base-content/70 hover:text-base-content"
             :aria-label="state.show ? t('ai.form.hide') : t('ai.form.show')"
             @click="state.show = !state.show"
           >
@@ -170,7 +170,7 @@ async function save() {
             :key="model"
             type="button"
             class="btn btn-xs font-mono font-normal"
-            :class="{ 'btn-primary': state.model == model }"
+            :class="{ 'btn-neutral': state.model == model }"
             @click="state.model = model"
           >
             {{ model }}
@@ -180,7 +180,7 @@ async function save() {
     </template>
 
     <div class="w-full flex sm:flex-row flex-col sm:items-center gap-3 pt-4 border-t border-base-200">
-      <p class="flex-1 text-xs text-base-content/60">
+      <p class="flex-1 text-xs text-base-content/70">
         <template v-if="!state.isProvided">{{ t('ai.form.test') }}</template>
       </p>
       <button class="btn btn-primary btn-sm" :disabled="state.loading" @click="save">

@@ -23,7 +23,7 @@ const payBefore = (doc) => formatTime(new Date(new Date(doc.createdAt).getTime()
 const statusClass = (status) => ({
   'bg-base-200': status == 'paid',
   'bg-warning/15': status == 'unpaid',
-  'border border-dashed border-base-300 text-base-content/60': status == 'canceled',
+  'border border-dashed border-base-300 text-base-content/70': status == 'canceled',
 })
 
 const detailRows = computed(() => {
@@ -68,31 +68,31 @@ watch(() => state.data.page, load)
 
 <template>
   <Page :title="t('transaction.title')" :description="t('setting.hint.transaction')">
-    <div class="w-full bg-base-100 rounded-md flex sm:flex-row flex-col sm:items-center gap-3 px-5 py-3">
+    <div class="w-full panel flex sm:flex-row flex-col sm:items-center gap-3 px-5 py-3">
       <label class="sm:w-64 w-full input">
-        <Icon icon="mingcute:search-line" class="text-base-content/50" />
+        <Icon icon="mingcute:search-line" class="text-base-content/70" />
         <input v-model="state.filter.search" type="search" class="w-full" :placeholder="t('transaction.search')" @keyup.enter="search" @search="search" />
       </label>
-      <div class="flex-1 flex items-start gap-1.5 text-xs text-base-content/60 sm:justify-end">
+      <div class="flex-1 flex items-start gap-1.5 text-xs text-base-content/70 sm:justify-end">
         <Icon icon="mingcute:time-line" class="shrink-0 mt-px" />
         {{ t('transaction.expire') }}
       </div>
     </div>
 
     <div v-if="state.loading || state.data.docs.length" class="w-full grid sm:grid-cols-2 grid-cols-1 gap-3">
-      <article v-for="doc in state.data.docs" :key="doc.identifierId" class="w-full bg-base-100 rounded-md p-4 flex flex-col gap-4">
+      <article v-for="doc in state.data.docs" :key="doc.identifierId" class="w-full panel p-4 flex flex-col gap-4">
         <button type="button" class="w-full flex items-start gap-3 text-left cursor-pointer group" @click="openDetail(doc)">
-          <span class="shrink-0 size-9 rounded-bubble [--bubble-r:0.5rem] bg-base-200 flex justify-center items-center">
+          <span class="shrink-0 size-9 rounded-[0.5rem] bg-base-200 flex justify-center items-center">
             <Icon :icon="icons[doc.type] || 'mingcute:bank-card-line'" />
           </span>
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
             <span class="text-sm font-medium line-clamp-1 group-hover:underline underline-offset-2">
               {{ describe(doc).name }}
-              <span class="font-normal text-base-content/60">· {{ describe(doc).quantity }}</span>
+              <span class="font-normal text-base-content/70">· {{ describe(doc).quantity }}</span>
             </span>
-            <span class="text-xs text-base-content/60 tabular-nums">{{ doc.identifierId }}</span>
+            <span class="text-xs text-base-content/70 tabular-nums">{{ doc.identifierId }}</span>
           </span>
-          <span class="shrink-0 flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-bubble [--bubble-r:0.4rem]" :class="statusClass(doc.status)">
+          <span class="shrink-0 flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-[0.4rem]" :class="statusClass(doc.status)">
             <span v-if="doc.status == 'unpaid'" class="size-1.5 rounded-full bg-warning" aria-hidden="true" />
             {{ t(`transaction.status.${doc.status}`) }}
           </span>
@@ -102,7 +102,7 @@ watch(() => state.data.page, load)
             <span class="text-lg font-bold tabular-nums" :class="{ 'line-through text-base-content/40': doc.status == 'canceled' }">
               {{ formatRupiah(doc.amount) }}
             </span>
-            <span class="text-xs text-base-content/60 tabular-nums">
+            <span class="text-xs text-base-content/70 tabular-nums">
               {{ doc.status == 'unpaid' ? t('transaction.payBefore', { time: payBefore(doc) }) : formatDate(doc.createdAt) }}
             </span>
           </div>
@@ -120,7 +120,7 @@ watch(() => state.data.page, load)
       </article>
 
       <template v-if="state.loading">
-        <div v-for="n in 6" :key="n" class="w-full bg-base-100 rounded-md p-4 flex flex-col gap-4">
+        <div v-for="n in 6" :key="n" class="w-full panel p-4 flex flex-col gap-4">
           <div class="w-full flex items-start gap-3">
             <div class="shrink-0 size-9 rounded-md skeleton" />
             <div class="flex-1 flex flex-col gap-2 pt-1">
@@ -140,12 +140,12 @@ watch(() => state.data.page, load)
       </template>
     </div>
 
-    <div v-else class="w-full bg-base-100 rounded-md flex flex-col justify-center items-center gap-1 py-16 px-5 text-center">
+    <div v-else class="w-full panel flex flex-col justify-center items-center gap-1 py-16 px-5 text-center">
       <Icon icon="mingcute:bank-card-line" class="text-2xl mb-1" />
       <div v-if="searched" class="text-sm font-medium">{{ t('transaction.noResult', { search: searched }) }}</div>
       <template v-else>
         <div class="text-sm font-medium">{{ t('transaction.empty') }}</div>
-        <div class="text-xs text-base-content/60">{{ t('transaction.emptyHint') }}</div>
+        <div class="text-xs text-base-content/70">{{ t('transaction.emptyHint') }}</div>
       </template>
     </div>
 
@@ -166,7 +166,7 @@ watch(() => state.data.page, load)
           <template v-if="state.selected.status == 'unpaid'"> · {{ t('transaction.payBefore', { time: payBefore(state.selected) }) }}</template>
         </span>
       </div>
-      <dl class="w-full flex flex-col bg-base-200/60 rounded-bubble [--bubble-r:0.75rem] px-4">
+      <dl class="w-full flex flex-col bg-base-200/60 rounded-[0.75rem] px-4">
         <div v-for="row in detailRows" :key="row.key" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-base-300/60 last:border-b-0 text-sm">
           <dt class="shrink-0 text-base-content/70">{{ t(`transaction.detail.${row.key}`) }}</dt>
           <dd class="min-w-0 font-medium tabular-nums text-right break-all">{{ row.value }}</dd>

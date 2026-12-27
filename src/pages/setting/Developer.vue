@@ -126,9 +126,9 @@ onMounted(load)
 
     <Section icon="mingcute:route-line" :title="t('developer.endpoint.title')" :description="t('developer.endpoint.subtitle')">
       <ul class="w-full flex flex-col gap-1.5">
-        <li v-for="item in endpoints" :key="item.key" class="w-full flex items-center gap-2 pl-3 pr-1 py-1 bg-base-200 rounded-bubble [--bubble-r:0.5rem]">
+        <li v-for="item in endpoints" :key="item.key" class="w-full flex items-center gap-2 pl-3 pr-1 py-1 bg-base-200 rounded-[0.5rem]">
           <span class="shrink-0 sm:w-28 w-20 text-xs text-base-content/70">{{ t(`developer.endpoint.${item.key}`) }}</span>
-          <span class="shrink-0 w-10 text-[11px] font-mono font-semibold text-base-content/60">{{ item.method }}</span>
+          <span class="shrink-0 w-10 text-[11px] font-mono font-semibold text-base-content/70">{{ item.method }}</span>
           <span class="flex-1 min-w-0 text-xs font-mono truncate" :title="item.url">{{ item.url }}</span>
           <button class="shrink-0 btn btn-xs btn-ghost btn-square" :aria-label="t('developer.copy')" :title="t('developer.copy')" @click="copy(item.url, t(`developer.endpoint.${item.key}`))">
             <Icon icon="mingcute:copy-2-line" />
@@ -136,7 +136,7 @@ onMounted(load)
         </li>
       </ul>
       <div class="w-full flex sm:flex-row flex-col sm:items-center gap-3 pt-4 border-t border-base-200">
-        <p class="flex-1 text-xs text-base-content/60">{{ t('developer.endpoint.hint') }}</p>
+        <p class="flex-1 text-xs text-base-content/70">{{ t('developer.endpoint.hint') }}</p>
         <a :href="docs" class="btn btn-sm">
           {{ t('developer.endpoint.docs') }}
           <Icon icon="mingcute:external-link-line" />
@@ -144,8 +144,8 @@ onMounted(load)
       </div>
     </Section>
 
-    <div class="w-full bg-base-100 rounded-md flex flex-col overflow-hidden">
-      <div class="px-5 py-3 flex items-center justify-between gap-2 text-xs text-base-content/60">
+    <div class="w-full panel flex flex-col overflow-hidden">
+      <div class="px-5 py-3 flex items-center justify-between gap-2 text-xs text-base-content/70">
         <span class="flex items-center gap-2">
           <Icon icon="mingcute:layout-grid-line" class="shrink-0" />
           {{ t('developer.list') }}
@@ -155,25 +155,25 @@ onMounted(load)
 
       <div v-for="doc in list.docs" :key="doc._id" class="w-full flex flex-col gap-4 px-5 py-4 border-t border-base-200">
         <div class="w-full flex items-start gap-3">
-          <span class="shrink-0 size-10 rounded-bubble [--bubble-r:0.625rem] bg-base-200 overflow-hidden flex justify-center items-center font-semibold uppercase">
+          <span class="shrink-0 size-10 rounded-[0.625rem] bg-base-200 overflow-hidden flex justify-center items-center font-semibold uppercase">
             {{ doc.name?.[0] }}
           </span>
           <div class="flex-1 min-w-0 flex flex-col gap-1">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-sm font-semibold line-clamp-1 break-all">{{ doc.name }}</span>
-              <span class="px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-bubble [--bubble-r:0.35rem]" :title="t(`developer.type.${doc.type}.hint`)">
+              <span class="px-1.5 py-px text-[11px] font-medium bg-base-200 rounded-[0.35rem]" :title="t(`developer.type.${doc.type}.hint`)">
                 {{ t(`developer.type.${doc.type}.label`) }}
               </span>
-              <span v-if="doc.isVerified" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-success/10 text-success rounded-bubble [--bubble-r:0.35rem]">
+              <span v-if="doc.isVerified" class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-success/10 text-success rounded-[0.35rem]">
                 <Icon icon="mingcute:certificate-line" />
                 {{ t('developer.verified') }}
               </span>
-              <span v-else class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-warning/15 rounded-bubble [--bubble-r:0.35rem]">
+              <span v-else class="flex items-center gap-1 px-1.5 py-px text-[11px] font-medium bg-warning/15 rounded-[0.35rem]">
                 <Icon icon="mingcute:warning-line" />
                 {{ t('developer.unverified') }}
               </span>
             </div>
-            <p v-if="doc.description" class="text-xs text-base-content/60 line-clamp-2">{{ doc.description }}</p>
+            <p v-if="doc.description" class="text-xs text-base-content/70 line-clamp-2">{{ doc.description }}</p>
           </div>
           <div class="shrink-0 flex items-center gap-1">
             <button class="btn btn-sm btn-square btn-ghost" :aria-label="t('developer.edit')" :title="t('developer.edit')" @click="openForm(doc)">
@@ -185,7 +185,7 @@ onMounted(load)
           </div>
         </div>
 
-        <div v-if="!doc.isVerified" class="w-full flex sm:flex-row flex-col sm:items-center gap-3 px-3 py-2.5 text-xs bg-warning/10 rounded-bubble [--bubble-r:0.5rem]">
+        <div v-if="!doc.isVerified" class="w-full flex sm:flex-row flex-col sm:items-center gap-3 px-3 py-2.5 text-xs bg-warning/10 rounded-[0.5rem]">
           <span class="flex-1 min-w-0">{{ t('developer.verify.hint') }}</span>
           <a :href="support" class="shrink-0 btn btn-sm">
             <Icon icon="mingcute:whatsapp-line" />
@@ -208,7 +208,7 @@ onMounted(load)
             <div v-if="doc.type == 'confidential'" class="w-full flex items-center gap-2">
               <input
                 type="text"
-                class="flex-1 min-w-0 input input-sm font-mono text-base-content/60"
+                class="flex-1 min-w-0 input input-sm font-mono text-base-content/70"
                 readonly
                 :value="`jwb_secret_••••${doc.clientSecretHint}`"
                 :aria-label="t('developer.clientSecret')"
@@ -218,14 +218,14 @@ onMounted(load)
                 <span class="sm:inline hidden">{{ t('developer.rotate.button') }}</span>
               </button>
             </div>
-            <p v-else class="text-xs text-base-content/60 py-1.5">{{ t('developer.noSecret') }}</p>
+            <p v-else class="text-xs text-base-content/70 py-1.5">{{ t('developer.noSecret') }}</p>
           </div>
         </div>
 
         <div class="w-full flex flex-col gap-1">
           <span class="text-xs text-base-content/70">{{ t('developer.form.redirect.label') }}</span>
           <ul class="w-full flex flex-col gap-1">
-            <li v-for="uri in doc.redirectUris" :key="uri" class="w-full px-2.5 py-1 bg-base-200 rounded-bubble [--bubble-r:0.4rem] text-xs font-mono break-all">{{ uri }}</li>
+            <li v-for="uri in doc.redirectUris" :key="uri" class="w-full px-2.5 py-1 bg-base-200 rounded-[0.4rem] text-xs font-mono break-all">{{ uri }}</li>
           </ul>
         </div>
       </div>
@@ -237,7 +237,7 @@ onMounted(load)
       <div v-if="!list.loading && !list.docs.length" class="w-full flex flex-col justify-center items-center gap-2 px-5 py-14 border-t border-base-200 text-center">
         <Icon icon="mingcute:code-line" class="text-2xl" />
         <div class="text-sm font-medium">{{ t('developer.empty.title') }}</div>
-        <p class="max-w-sm text-xs text-base-content/60">{{ t('developer.empty.message') }}</p>
+        <p class="max-w-sm text-xs text-base-content/70">{{ t('developer.empty.message') }}</p>
         <button class="btn btn-sm mt-2" @click="openForm()">
           <Icon icon="mingcute:add-line" />
           {{ t('developer.create') }}
@@ -260,7 +260,7 @@ onMounted(load)
           :placeholder="t('developer.form.name.placeholder')"
         />
         <span v-if="form.submitted && errors.name" class="text-xs text-error">{{ errors.name }}</span>
-        <p class="text-xs text-base-content/60">{{ t('developer.form.name.hint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('developer.form.name.hint') }}</p>
       </div>
       <div class="flex flex-col gap-1">
         <label for="developer-description" class="text-xs text-base-content/70">{{ t('developer.form.description.label') }}</label>
@@ -281,13 +281,13 @@ onMounted(load)
         <label
           v-for="type in ['confidential', 'public']"
           :key="type"
-          class="w-full flex items-start gap-3 p-3 border rounded-bubble [--bubble-r:0.625rem] cursor-pointer transition-colors"
+          class="w-full flex items-start gap-3 p-3 border rounded-[0.625rem] cursor-pointer transition-colors"
           :class="form.type == type ? 'border-primary bg-primary/5' : 'border-base-300'"
         >
           <input v-model="form.type" type="radio" name="developer-type" class="radio radio-sm mt-0.5" :value="type" />
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ t(`developer.type.${type}.label`) }}</span>
-            <span class="text-xs text-base-content/60">{{ t(`developer.type.${type}.hint`) }}</span>
+            <span class="text-xs text-base-content/70">{{ t(`developer.type.${type}.hint`) }}</span>
           </span>
         </label>
       </fieldset>
@@ -305,7 +305,7 @@ onMounted(load)
           />
           <button
             type="button"
-            class="btn btn-square shrink-0 text-base-content/60 hover:text-error"
+            class="btn btn-square shrink-0 text-base-content/70 hover:text-error"
             :title="t('developer.form.redirect.remove')"
             :aria-label="t('developer.form.redirect.remove')"
             @click="removeUri(index)"
@@ -316,10 +316,10 @@ onMounted(load)
         <button type="button" class="btn btn-sm btn-block border-dashed" :disabled="form.redirectUris.length >= MAX_URIS" @click="form.redirectUris.push('')">
           <Icon icon="mingcute:add-line" />
           {{ t('developer.form.redirect.add') }}
-          <span class="text-base-content/60">{{ form.redirectUris.length }}/{{ MAX_URIS }}</span>
+          <span class="text-base-content/70">{{ form.redirectUris.length }}/{{ MAX_URIS }}</span>
         </button>
         <span v-if="form.submitted && errors.redirect" class="text-xs text-error">{{ errors.redirect }}</span>
-        <p class="text-xs text-base-content/60">{{ t('developer.form.redirect.hint') }}</p>
+        <p class="text-xs text-base-content/70">{{ t('developer.form.redirect.hint') }}</p>
       </div>
       <div class="w-full flex items-center gap-3">
         <button type="button" class="btn flex-1" :disabled="form.loading" @click="form.open = false">{{ t('developer.form.button.cancel') }}</button>
@@ -333,7 +333,7 @@ onMounted(load)
 
   <UiModal v-model="secret.open" :title="t('developer.secret.title')">
     <div v-if="secret.app" class="w-full flex flex-col gap-5">
-      <div class="w-full flex items-start gap-2 px-3 py-2 text-xs bg-warning/10 rounded-bubble [--bubble-r:0.5rem]">
+      <div class="w-full flex items-start gap-2 px-3 py-2 text-xs bg-warning/10 rounded-[0.5rem]">
         <Icon icon="mingcute:warning-line" class="shrink-0 mt-px text-warning" />
         <span>{{ t('developer.secret.warning') }}</span>
       </div>
@@ -352,7 +352,7 @@ onMounted(load)
           <input type="text" class="flex-1 min-w-0 input font-mono" readonly :value="secret.value" :aria-label="t('developer.clientSecret')" />
           <button
             class="btn btn-square"
-            :class="{ 'btn-primary': !secret.copied }"
+            :class="{ 'btn-neutral': !secret.copied }"
             :aria-label="t('developer.copy')"
             :title="t('developer.copy')"
             @click="copy(secret.value, t('developer.clientSecret')); secret.copied = true"
@@ -361,7 +361,7 @@ onMounted(load)
           </button>
         </div>
       </div>
-      <button class="btn w-full" :class="{ 'btn-primary': secret.copied }" @click="secret.open = false">{{ t('developer.secret.done') }}</button>
+      <button class="btn w-full" :class="{ 'btn-neutral': secret.copied }" @click="secret.open = false">{{ t('developer.secret.done') }}</button>
     </div>
   </UiModal>
 </template>

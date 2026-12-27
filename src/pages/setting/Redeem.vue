@@ -66,13 +66,13 @@ async function submit() {
           {{ t('redeem.button') }}
         </button>
       </div>
-      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/60">
+      <ul class="w-full flex flex-col gap-1.5 text-xs text-base-content/70">
         <li v-for="note in ['time', 'dynamic', 'once', 'affiliate']" :key="note" class="flex items-start gap-1.5">
           <Icon icon="mingcute:information-line" class="shrink-0 mt-px" />
           {{ t(`redeem.note.${note}`) }}
         </li>
       </ul>
-      <div class="w-full pt-4 border-t border-base-200 text-xs text-base-content/60">
+      <div class="w-full pt-4 border-t border-base-200 text-xs text-base-content/70">
         {{ t('redeem.question.text') }}
         <a :href="support" class="inline-flex items-center gap-1 font-medium text-base-content underline underline-offset-2">
           <Icon icon="mingcute:whatsapp-line" />

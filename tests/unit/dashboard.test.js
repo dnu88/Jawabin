@@ -8,7 +8,7 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({ from: (table) => state.client.from(table), auth: { getUser: async () => ({}) } }),
 }))
 
-const { getDashboard } = await import('../../server/routes/dashboard.js')
+const { getDashboard, getQueue } = await import('../../server/routes/dashboard.js')
 
 const HOUR = 3600000
 // Pinned to midday UTC: with the real clock this suite ran into the UTC date
@@ -16,8 +16,8 @@ const HOUR = 3600000
 // every count legitimately drops to zero.
 const now = new Date('2026-11-16T12:00:00Z').getTime()
 
-function fakeDb({ comments = [], accounts = 0, usage = [] } = {}) {
-  const rows = { comments, accounts: Array.from({ length: accounts }, (_, i) => ({ id: `a${i}`, user_id: 'user-1' })), ai_usage: usage }
+function fakeDb({ comments = [], accounts = 0, usage = [], ...tables } = {}) {
+  const rows = { ...tables, comments, accounts: Array.from({ length: accounts }, (_, i) => ({ id: `a${i}`, user_id: 'user-1' })), ai_usage: usage }
   return {
     from(table) {
       const q = {
@@ -40,6 +40,7 @@ function fakeDb({ comments = [], accounts = 0, usage = [] } = {}) {
           q.filters.push((row) => values.includes(row[column]))
           return q
         },
+        order: () => q,
         limit() {
           return q
         },
@@ -163,5 +164,29 @@ describe('GET /dashboard', () => {
     })
     const body = await (await getDashboard({ id: 'user-1' })).json()
     expect(body.autoRate).toBe(0.667)
+  })
+})
+
+describe('GET /queue', () => {
+  const ago = (hours) => new Date(now - hours * HOUR).toISOString()
+  const chat = (over = {}) => ({ id: 'dm', user_id: 'user-1', account_id: 'a2', waiting: true, participant_username: 'rina', last_message_text: 'COD?', last_inbound_at: ago(2), accounts: { username: 'toko', platform: 'instagram' }, ...over })
+  const queue = async (tables) => {
+    state.client = fakeDb(tables)
+    return (await getQueue({ id: 'user-1' })).json()
+  }
+
+  it('mixes comments and chats of every account, newest first', async () => {
+    const { items } = await queue({
+      comments: [comment({ id: 'c1', account_id: 'a1', from_username: 'budi', text: 'Ready?', created_at: ago(1) }), comment({ id: 'answered', status: 'resolved' }), comment({ id: 'theirs', user_id: 'user-2' })],
+      chats: [chat(), chat({ id: 'answered', waiting: false }), chat({ id: 'closed', last_inbound_at: ago(25) }), chat({ id: 'theirs', user_id: 'user-2' })],
+    })
+    expect(items.map((item) => [item.kind, item._id, item.person, item.accountId])).toEqual([['comment', 'c1', 'budi', 'a1'], ['chat', 'dm', 'rina', 'a2']])
+  })
+  it('counts only delivered replies of the last day and the accounts of the next post', async () => {
+    const log = (over) => ({ user_id: 'user-1', status: 'success', action: 'reply', created_at: ago(3), ...over })
+    const post = (publish_at, status = 'scheduled') => ({ user_id: 'user-1', status, publish_at })
+    const body = await queue({ automation_logs: [log(), log({ status: 'failed' }), log({ action: 'hide' }), log({ created_at: ago(30) })], scheduled_posts: [post('t1'), post('t1', 'ready'), post('t2'), post('t1', 'draft')] })
+    expect(body.answered).toBe(1)
+    expect(body.next).toEqual({ at: 't1', posts: 2 })
   })
 })

@@ -5,13 +5,10 @@ Hanya berisi yang sedang dan akan dikerjakan. Tujuan produk ada di [`docs/PRD.md
 
 ## Sekarang
 
-1. **Tampilan sendiri.** Beranda jadi antrean kerja lintas akun, aturan tampil sebagai contoh percakapan, dan warna, sudut, serta font yang
-   sama dengan Repliz diganti. Selesai bila semua halaman memakai gaya baru di HP dan desktop, dan Beranda menampilkan komentar serta DM yang
-   menunggu dari semua akun.
-2. **Membuktikan yang belum terbukti di akun nyata** (tabel di bawah).
-3. **App Review Meta.** Selesai bila orang di luar daftar tester bisa menghubungkan Instagram dan komentarnya terjawab.
+1. **Membuktikan yang belum terbukti di akun nyata** (tabel di bawah).
+2. **App Review Meta.** Selesai bila orang di luar daftar tester bisa menghubungkan Instagram dan komentarnya terjawab.
 
-Setelah tiga ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna nyata.
+Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna nyata.
 
 ## Bukti di akun nyata
 

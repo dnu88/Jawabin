@@ -95,6 +95,9 @@ export function phoneMore(signedIn = false) {
   return [...groups.flatMap((group) => group.items), ...extras].filter((item) => !phoneTabs.some((tab) => tab.path == item.path))
 }
 
+const platformIcons = { facebook: 'facebook', threads: 'threads', youtube: 'youtube' }
+export const platformIcon = (platform) => `mingcute:${platformIcons[platform] || 'instagram'}-line`
+
 export const supportLinks = [
   { key: 'support', path: 'mailto:danubudiarto88@gmail.com?subject=Sosmio', icon: 'mingcute:mail-line' },
   { key: 'privacy', path: '/privacy', icon: 'mingcute:shield-line' },

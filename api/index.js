@@ -2,8 +2,8 @@ import { HttpError, json } from '../server/http.js'
 import { requireUser } from '../server/db.js'
 import { getAi, getUsage, getUsageSummary, putAi } from '../server/routes/ai.js'
 import { accountPosts, accountsHealth, allAccountsHealth, deleteAccount, instagramAuthorize, instagramCallback, listAccounts } from '../server/routes/accounts.js'
-import { getDashboard } from '../server/routes/dashboard.js'
-import { getChat, listChats, pauseChat, sendChatMessage } from '../server/routes/chats.js'
+import { getDashboard, getQueue } from '../server/routes/dashboard.js'
+import { finishChat, getChat, listChats, pauseChat, sendChatMessage } from '../server/routes/chats.js'
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
 import { createKnowledge, deleteKnowledge, listKnowledge, updateKnowledge } from '../server/routes/knowledge.js'
@@ -27,6 +27,7 @@ import { CALLBACK_LIMIT, LIMITS, clientIp, rateLimit } from '../server/ratelimit
 // The optional fourth entry [module, action] records the call in the activity log.
 const routes = [
   ['GET', 'dashboard', getDashboard],
+  ['GET', 'queue', getQueue],
   ['GET', 'profile', getProfile],
   ['PUT', 'profile/notification', putNotification, ['setting', 'update_notification']],
   ['POST', 'profile/delete', deleteProfile],
@@ -50,6 +51,7 @@ const routes = [
   ['GET', 'chats/:id', getChat],
   ['POST', 'chats/:id/messages', sendChatMessage, ['chat', 'send_message']],
   ['PUT', 'chats/:id/pause', pauseChat, ['chat', 'pause']],
+  ['PUT', 'chats/:id/done', finishChat, ['chat', 'done']],
   ['GET', 'reports', listReports],
   ['GET', 'contacts', listContacts],
   ['GET', 'posts', listPosts],

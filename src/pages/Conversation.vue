@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import Bubble from '../components/Bubble.vue'
 import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import UiPagination from '../components/UiPagination.vue'
@@ -101,8 +102,8 @@ watch(() => state.page, (page) => loadList(page))
 </script>
 
 <template>
-  <Page :title="t('chat.title')" :description="t('chat.hint')" back="">
-    <div class="w-full bg-base-100 rounded-md flex overflow-hidden min-h-[65vh]">
+  <Page :title="t('chat.title')" :description="t('chat.hint')" back="" wide>
+    <div class="w-full panel flex overflow-hidden min-h-[65vh]">
       <aside
         class="w-full lg:w-72 shrink-0 flex flex-col border-base-200 lg:border-r overflow-y-auto"
         :class="state.selected ? 'hidden lg:flex' : 'flex'"
@@ -110,7 +111,7 @@ watch(() => state.page, (page) => loadList(page))
         <div v-if="state.loading" class="p-3 flex flex-col gap-2">
           <RowSkeleton v-for="n in 4" :key="n" />
         </div>
-        <p v-else-if="!state.list.length" class="p-5 text-sm text-base-content/60">{{ t('chat.empty') }}</p>
+        <p v-else-if="!state.list.length" class="p-5 text-sm text-base-content/70">{{ t('chat.empty') }}</p>
         <template v-else>
           <button
             v-for="item in state.list"
@@ -125,9 +126,9 @@ watch(() => state.page, (page) => loadList(page))
             <span class="flex-1 min-w-0 flex flex-col">
               <span class="flex items-center gap-2">
                 <span class="text-sm font-medium truncate">{{ item.participant }}</span>
-                <span class="ml-auto shrink-0 text-[11px] text-base-content/50">{{ formatRelative(item.lastMessageAt) }}</span>
+                <span class="ml-auto shrink-0 text-[11px] text-base-content/70">{{ formatRelative(item.lastMessageAt) }}</span>
               </span>
-              <span class="text-xs text-base-content/60 truncate">{{ item.lastMessageText || t('chat.attachment') }}</span>
+              <span class="text-xs text-base-content/70 truncate">{{ item.lastMessageText || t('chat.attachment') }}</span>
               <span class="flex items-center gap-1 mt-0.5">
                 <span v-if="item.unread" class="badge badge-primary badge-xs">{{ item.unread }}</span>
                 <span v-if="!item.canReply" class="badge badge-ghost badge-xs">{{ t('chat.closed') }}</span>
@@ -141,7 +142,7 @@ watch(() => state.page, (page) => loadList(page))
         </template>
       </aside>
 
-      <section class="flex-1 min-w-0 flex flex-col">
+      <section class="flex-1 min-w-0 flex flex-col" :class="{ 'max-lg:hidden': !state.selected }">
         <template v-if="state.loadingThread">
           <div class="p-3 flex flex-col gap-2"><RowSkeleton v-for="n in 5" :key="n" /></div>
         </template>
@@ -153,7 +154,7 @@ watch(() => state.page, (page) => loadList(page))
             </button>
             <div class="flex-1 min-w-0">
               <div class="text-sm font-semibold truncate">{{ state.chat.participant }}</div>
-              <div class="text-xs text-base-content/60 truncate">@{{ state.chat.account?.username || 'instagram' }}</div>
+              <div class="text-xs text-base-content/70 truncate">@{{ state.chat.account?.username || 'instagram' }}</div>
             </div>
           </header>
 
@@ -161,16 +162,11 @@ watch(() => state.page, (page) => loadList(page))
             <div
               v-for="message in state.messages"
               :key="message._id"
-              class="max-w-[85%] flex flex-col gap-0.5"
+              class="w-full flex flex-col gap-0.5"
               :class="message.direction == 'out' ? 'self-end items-end' : 'self-start items-start'"
             >
-              <p
-                class="rounded-bubble [--bubble-r:0.875rem] px-3 py-2 text-sm whitespace-pre-wrap break-words"
-                :class="message.direction == 'out' ? 'bg-primary text-primary-content' : 'bg-base-200'"
-              >
-                {{ message.text || t('chat.attachment') }}
-              </p>
-              <span class="text-[11px] text-base-content/50">
+              <Bubble :mine="message.direction == 'out'">{{ message.text || t('chat.attachment') }}</Bubble>
+              <span class="text-[11px] text-base-content/70">
                 {{ formatTime(message.createdAt) }}
                 <template v-if="message.direction == 'out' && message.repliedBy">{{ ' · ' + t(`chat.by.${message.repliedBy}`) }}</template>
               </span>
@@ -179,7 +175,7 @@ watch(() => state.page, (page) => loadList(page))
           </div>
 
           <div class="p-3 border-t border-base-200 flex flex-col gap-2">
-            <p v-if="!state.chat.canReply" class="text-xs text-base-content/60">{{ t('chat.windowClosed') }}</p>
+            <p v-if="!state.chat.canReply" class="text-xs text-base-content/70">{{ t('chat.windowClosed') }}</p>
             <div v-else class="flex items-center justify-between gap-3 text-xs text-base-content/70" role="status">
               <span>{{ state.chat.pausedUntil ? t('chat.takeover.on', { time: formatTime(state.chat.pausedUntil) }) : t('chat.takeover.off') }}</span>
               <button class="btn btn-xs shrink-0" :disabled="state.switching" @click="takeOver(!state.chat.pausedUntil)">{{ t(state.chat.pausedUntil ? 'chat.takeover.resume' : 'chat.takeover.start') }}</button>
@@ -200,7 +196,7 @@ watch(() => state.page, (page) => loadList(page))
           </div>
         </template>
 
-        <div v-else class="flex-1 flex justify-center items-center p-5 text-sm text-base-content/60">
+        <div v-else class="flex-1 flex justify-center items-center p-5 text-sm text-base-content/70">
           {{ t('chat.pick') }}
         </div>
       </section>
