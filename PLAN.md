@@ -22,6 +22,10 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 | YouTube: balasan komentar otomatis | Belum |
 | Ambil alih dari aplikasi Instagram | Terbukti 2026-12-27: balasan pemilik dikenali dan jeda 1 jam tercatat |
 | Jawaban AI dan Bekal AI | Belum: belum ada kunci AI |
+| Reaksi emoji pemilik mengeluarkan chat dari antrean | Terbukti 2026-12-27 |
+| Pembuka DM | Membaca dari Instagram terbukti; menyimpan dan menjawab belum, menunggu teks dari pemilik |
+| Mention di story | Belum: butuh akun lain yang menyebut akun kita |
+| Komentar lama | Mencari terbukti 2026-12-27; membalas belum |
 | Pengingat link dan pertanyaan email atau nomor HP | Belum: butuh akun lain yang mengetuk tombol |
 | Wajib follow sebelum link | Belum: butuh akun yang belum follow |
 | Video di Instagram, Threads, dan Facebook | Belum |

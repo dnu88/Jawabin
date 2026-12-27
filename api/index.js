@@ -2,7 +2,7 @@ import { HttpError, json } from '../server/http.js'
 import { requireUser } from '../server/db.js'
 import { getAi, getUsage, getUsageSummary, putAi } from '../server/routes/ai.js'
 import { accountPosts, accountsHealth, allAccountsHealth, deleteAccount, instagramAuthorize, instagramCallback, listAccounts } from '../server/routes/accounts.js'
-import { getDashboard, getQueue } from '../server/routes/dashboard.js'
+import { getDashboard, getQueue, getReacted } from '../server/routes/dashboard.js'
 import { finishChat, getChat, listChats, pauseChat, sendChatMessage } from '../server/routes/chats.js'
 import { listComments, replyComment, updateComment } from '../server/routes/comments.js'
 import { createRule, deleteRule, listRules, updateRule } from '../server/routes/rules.js'
@@ -31,6 +31,7 @@ import { CALLBACK_LIMIT, LIMITS, clientIp, rateLimit } from '../server/ratelimit
 const routes = [
   ['GET', 'dashboard', getDashboard],
   ['GET', 'queue', getQueue],
+  ['POST', 'queue/reactions', getReacted],
   ['GET', 'profile', getProfile],
   ['PUT', 'profile/notification', putNotification, ['setting', 'update_notification']],
   ['POST', 'profile/delete', deleteProfile],

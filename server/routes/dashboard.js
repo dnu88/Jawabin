@@ -1,7 +1,7 @@
 import { json } from '../http.js'
 import { db, check } from '../db.js'
 import { WINDOW_MS } from '../chat.js'
-import { withoutReacted } from '../reactions.js'
+import { finishReacted } from '../reactions.js'
 
 const DAY = 86400000
 
@@ -78,8 +78,15 @@ export async function getQueue(user) {
   const item = (kind, row, rest) => ({ _id: row.id, kind, accountId: row.account_id, account: row.accounts, ...rest })
   const items = [
     ...check(comments).map((row) => item('comment', row, { person: row.from_username, text: row.text, at: row.created_at, error: row.error })),
-    ...(await withoutReacted(user, check(chats))).map((row) => item('chat', row, { person: row.participant_username || row.platform_chat_id, text: row.last_message_text, at: row.last_inbound_at, error: '' })),
+    ...check(chats).map((row) => item('chat', row, { person: row.participant_username || row.platform_chat_id, text: row.last_message_text, at: row.last_inbound_at, error: '' })),
   ].sort((a, b) => new Date(b.at) - new Date(a.at))
   const next = check(posts)
   return json({ items, answered, followUps, next: next.length ? { at: next[0].publish_at, posts: next.filter((post) => post.publish_at == next[0].publish_at).length } : null })
+}
+
+// Asked for after the queue is on screen, because Meta takes seconds to answer.
+export async function getReacted(user) {
+  const since = new Date(Date.now() - WINDOW_MS).toISOString()
+  const chats = check(await db().from('chats').select('*').eq('user_id', user.id).eq('waiting', true).gte('last_inbound_at', since).order('last_inbound_at', { ascending: false }).limit(QUEUE_LIMIT))
+  return json({ ids: await finishReacted(user, chats) })
 }

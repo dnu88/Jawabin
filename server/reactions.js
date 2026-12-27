@@ -5,11 +5,12 @@ import { reactedByUs } from './instagram.js'
 const LOOKUPS = 10
 
 // The owner can answer with just an emoji reaction, which no webhook reports.
-// Such chats are marked done. Never throws: an unread reaction only leaves the chat listed.
-export async function withoutReacted(user, chats) {
+// Such chats are marked done and their ids returned. Never throws: an unread
+// reaction only leaves the chat listed.
+export async function finishReacted(user, chats) {
   try {
     const recent = chats.slice(0, LOOKUPS)
-    if (!recent.length) return chats
+    if (!recent.length) return []
     const accounts = check(await db().from('accounts').select('*').eq('user_id', user.id).eq('platform', 'instagram')) || []
     const done = await Promise.all(recent.map(async (chat) => {
       try {
@@ -23,9 +24,9 @@ export async function withoutReacted(user, chats) {
         return ''
       }
     }))
-    return chats.filter((chat) => !done.includes(chat.id))
+    return done.filter(Boolean)
   } catch (error) {
     console.warn('reactions unreadable', error.message)
-    return chats
+    return []
   }
 }

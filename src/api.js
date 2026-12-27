@@ -719,6 +719,10 @@ export async function getQueue() {
   ]
   return { items: items.sort((a, b) => new Date(b.at) - new Date(a.at)), answered: db.comments.filter((comment) => comment.repliedBy == 'rule').length, followUps: people().filter(isDue).length, next: null }
 }
+// Chats the owner already answered with an emoji reaction in Instagram.
+export async function getReacted() {
+  return authEnabled ? (await request('POST', '/queue/reactions')).ids : []
+}
 export async function finishChat(id, at) {
   if (authEnabled) return request('PUT', `/chats/${id}/done`, { at })
   await wait(300)

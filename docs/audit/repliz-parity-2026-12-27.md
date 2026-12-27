@@ -21,8 +21,9 @@ Keenamnya dibuat 2026-12-27 (migrasi 0020 sampai 0022), begitu juga tampilan sen
 
 ## Berikutnya
 
-Duplikat jadwal ke akun lain, pertanyaan pembuka DM dan link chat, jawab mention story, carousel DM, proses komentar lama (sinkron), template
-aturan, broadcast ke chat yang masih dalam 24 jam, operator, lalu TikTok, LinkedIn, dan Google Business Profile.
+Pertanyaan pembuka DM, mention story, dan komentar lama Instagram dibuat 2026-12-27 (migrasi 0023). Sisanya: template aturan, duplikat jadwal
+ke akun lain, link chat, carousel DM, broadcast ke chat yang masih dalam 24 jam, operator, komentar lama di platform lain, lalu TikTok,
+LinkedIn, dan Google Business Profile.
 
 Membalas DM sampai 7 hari memakai fitur Human Agent Meta, yang perlu diajukan di App Review.
 

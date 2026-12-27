@@ -5,7 +5,7 @@ import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import Answer from './dashboard/Answer.vue'
 import { formatDate, formatRelative, t } from '../i18n'
-import { finishChat, getAccounts, getQueue, setCommentStatus } from '../api'
+import { finishChat, getAccounts, getQueue, getReacted, setCommentStatus } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
 
@@ -34,6 +34,10 @@ async function load() {
     showToast(error.message, 'error')
   }
   state.loading = false
+  if (!state.items.some((item) => item.kind == 'chat')) return
+  // Never takes away an item the owner has opened; a failure only leaves it listed.
+  const ids = await getReacted().catch(() => [])
+  state.items = state.items.filter((item) => item._id == state.open || !ids.includes(item._id))
 }
 
 // Leaves the list; a wide screen goes straight on to the one below it.
