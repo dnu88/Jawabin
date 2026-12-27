@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — dokumen dirapikan
+
+- Baru: `docs/PRD.md` dan `README.md`. `CLAUDE.md` belum dibuat karena menunggu izin pemilik; aturan kode sementara tetap di arsip, bagian
+  Konvensi.
+- `PLAN.md` ditulis ulang jadi satu halaman. Isi lamanya utuh di `docs/archive/plan-2026-12-27.md`.
+
 ## 2026-12-27 — ambil alih chat dan Bekal AI
 
 - Begitu pemilik membalas DM, dari Sosmio atau dari aplikasi Instagram, aturan berhenti menjawab di chat itu selama 1 jam. Bisa dimulai atau

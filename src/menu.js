@@ -110,7 +110,7 @@ export const helpLinks = [
   { key: 'changelog', path: '#changelog', icon: 'mingcute:history-line' },
 ]
 
-// Settings pages that still render mock data (PLAN.md step 4). While a real
+// Settings pages that still render mock data. While a real
 // session is active they are hidden from the settings menu, so demo rows never
 // look like the signed-in user's own data. Demo mode keeps showing all of them.
 export const mockSettingKeys = [
