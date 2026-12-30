@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — bahan App Review disesuaikan
+
+- Naskah rekaman dan isi formulir memakai nama menu yang sekarang, menyebut pengelola akun dan kreator, dan menjelaskan ambil alih, pengingat
+  link, serta pertanyaan email atau nomor HP.
+- Verifikasi bisnis: Meta meminta dokumen yang memuat nomor telepon.
+
 ## 2026-12-27 — nama operator
 
 - Situs menyebut "Sosmio dioperasikan oleh Danu Luwih Budiarto", sama dengan nama di NIB.

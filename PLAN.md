@@ -18,8 +18,8 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 | Instagram, Threads, Facebook: satu gambar terjadwal sekaligus | Terbukti 2026-12-27 |
 | Threads dan Facebook: balasan komentar otomatis | Terbukti 2026-12-26 |
 | YouTube: koneksi dan baca komentar | Terbukti 2026-12-27 |
-| YouTube: video terjadwal | Menunggu MS102, 2026-12-27 pukul 16.00 WIB |
-| YouTube: balasan komentar otomatis | Belum |
+| YouTube: video terjadwal | Terbukti 2026-12-27 (MS102) |
+| YouTube: balasan komentar otomatis | Belum: aturan "Tes balasan YouTube" aktif di video MS102 sejak 2026-12-30, matikan setelah tes |
 | Ambil alih dari aplikasi Instagram | Terbukti 2026-12-27: balasan pemilik dikenali dan jeda 1 jam tercatat |
 | Jawaban AI dan Bekal AI | Belum: belum ada kunci AI |
 | Reaksi emoji pemilik mengeluarkan chat dari antrean | Terbukti 2026-12-27 |
@@ -37,7 +37,7 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 
 | Yang ditunggu | Untuk | Rujukan |
 | --- | --- | --- |
-| Verifikasi bisnis Meta (NIB sudah terbit, belum diajukan) | App Review | [verifikasi bisnis](docs/meta-business-verification.md) |
+| Verifikasi bisnis Meta: diminta dokumen yang memuat nama resmi dan nomor telepon | App Review | [verifikasi bisnis](docs/meta-business-verification.md) |
 | Rekaman layar tiap izin, dibuat pemilik | App Review | [naskah video](docs/meta-review-video-script.md), [isi formulir](docs/meta-app-review.md) |
 | Verifikasi app Google | YouTube untuk umum; sebelum itu koneksi putus tiap 7 hari | [`SETUP.md`](SETUP.md) |
 

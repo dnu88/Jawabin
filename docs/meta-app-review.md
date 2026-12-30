@@ -13,10 +13,11 @@ Requirements below were read from Meta's documentation on 2026-12-24:
 
 ### App description
 
-> Sosmio is a web app for small businesses that sell through Instagram. The business owner signs in to Sosmio, connects their own
-> Instagram professional account, and sees the comments and direct messages customers send to it in one inbox. The owner replies by
-> hand, or writes rules that answer common questions such as price or opening hours. Sosmio does not contact people who have not
-> commented on or messaged the business, and it does not sell data or use it for advertising.
+> Sosmio is a web app for people who manage Instagram professional accounts: social media managers, creators and small businesses.
+> The account owner signs in to Sosmio, connects their own Instagram professional account, and sees the comments and direct messages
+> waiting for an answer in one place. The owner replies by hand, or writes rules that answer common questions such as price or opening
+> hours. When the owner answers a conversation, the rules stop there for one hour. Sosmio does not contact people who have not
+> interacted with the account first, and it does not sell data or use it for advertising.
 
 ### `instagram_basic`
 
@@ -37,7 +38,8 @@ Requirements below were read from Meta's documentation on 2026-12-24:
 > Sosmio uses instagram_manage_messages to show direct messages customers send to the connected account and to send the owner's
 > replies. Under Inbox → DMs the owner opens a conversation, reads the message and replies. The owner can also write a keyword
 > rule that answers common questions, and can turn it off at any time. A rule can also send one private reply to a person who
-> commented on the business's post. Sosmio only messages people who commented on or messaged the business first, and the reply box is
+> commented on the business's post. If the owner turns it on, a rule can ask for an email or phone number before sending a link, and
+> send one reminder about an unopened link inside the 24-hour window. Sosmio only messages people who commented on or messaged the business first, and the reply box is
 > disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
 
 ### `public_profile`
@@ -66,8 +68,9 @@ Replace the bracketed part first. Put credentials only in Meta's credential fiel
 >    page, click Reply, write an answer and click Send. The reply appears on Instagram.
 > 6. instagram_manage_messages: from another Instagram account, send a direct message to the connected account. Open Inbox → DMs,
 >    select it, write a reply and click Send. The reply arrives in Instagram.
-> 7. Optional: in Automation Content, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save.
->    Send a message containing the keyword to receive the automatic reply.
+> 7. Optional: rules pause for one hour in a conversation you answered by hand, so first click "Hand back to the bot" there. Then open
+>    Automation, click New rule, set Reply to "Direct messages", enter a keyword and a reply, turn on Active and save. Send a message
+>    containing the keyword to receive the automatic reply.
 
 ## 3. Data handling questions: facts
 
@@ -102,7 +105,8 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
 
 ## 5. Open before submission
 
-1. **Business verification.** The NIB was issued on 2026-12-27; verification at Meta has not been submitted yet. See [`meta-business-verification.md`](meta-business-verification.md).
+1. **Business verification.** Submitted on 2026-12-27 with the NIB. Read on 2026-12-30: Meta needs more information, because the
+   document does not prove the phone number. See [`meta-business-verification.md`](meta-business-verification.md).
 2. **Demo account.** Reviewers need a working login. The owner's account holds real customers' DMs, so do not share it. One Instagram
    account can belong to only one Sosmio user, so the reviewer login needs its own Instagram Business account. Candidate:
    `@dapur.motion`: accepted as Instagram Tester on 2026-12-26, and the Sosmio demo user exists. It is **not connected**: Meta's
@@ -111,7 +115,7 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
    owner's Facebook was given it. **Connected to the Sosmio demo user on 2026-12-26**; webhook fields and scopes were read back. This account is
    also used for selling: new customer DMs will be visible to reviewers. A real comment, DM and button tap were proven on it the same day. Still open: one manual reply to a typed DM.
 3. **Recent API calls.** Meta wants one successful call per permission within 30 days before submission, and logging can take two days.
-   The last comment reply was 2026-11-16, so it is too old; recording video 2 renews it.
+   Rules replied to a comment and sent a DM on 2026-12-26. The last comment reply by hand was 2026-11-16; recording video 2 renews it.
 4. **Page permissions: not forced by the login configuration.** Meta's reference lists Page permissions as dependencies, but creating a
    configuration with the Instagram permissions on 2026-12-26 added none of them. Sosmio does not request or use them. The App Review form
    itself has not been opened yet; check it there too.

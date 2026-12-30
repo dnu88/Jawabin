@@ -3,6 +3,12 @@
 App: `1128649916573434` (Jawabin Testing). Verifikasi bisnis diminta Meta sebelum Advanced Access
 untuk messaging biasanya diproses, dan antreannya harian — jadi ini yang paling awal harus jalan.
 
+## Status
+
+Dikirim 2026-12-27 dengan NIB. Dibaca 2026-12-30: **Needs more information**. Meta memeriksa nomor telepon, dan dokumennya harus memuat
+nama resmi **dan** nomor telepon itu. Yang diterima menurut layar Meta: akta, izin usaha, rekening koran atau surat bank, dan tagihan air,
+gas, listrik, atau telepon. Lanjutkan lewat **Security Centre → Learn more → Continue**.
+
 ## Dokumen
 
 **NIB perorangan sudah terbit 2026-12-27** (usaha mikro, KBLI 62199, Sertifikat Standar terbit otomatis). Berkasnya disimpan pemilik.
@@ -10,8 +16,7 @@ Repo ini publik: jangan tulis nomor NIB, alamat, atau telepon di sini.
 
 - Nama resmi di NIB: **Danu Luwih Budiarto**. "Sosmio" tidak tercantum, jadi hanya dipakai sebagai merek.
 - NIB memuat dua alamat berbeda, alamat kantor dan lokasi usaha; pemilik memastikan keduanya benar. Pakai **alamat kantor**.
-- Kolom telepon di NIB kosong. [Meta](https://www.facebook.com/business/help/159334372093366) meminta dokumen yang membuktikan nama resmi
-  dan alamat **atau** telepon, jadi alamatnya yang harus cocok.
+- Kolom telepon di NIB kosong. Karena itu NIB saja ditolak; butuh NIB yang sudah memuat telepon atau dokumen lain di atas.
 - Meta menyarankan menutup data pribadi yang tidak diperlukan sebelum dokumen diunggah.
 
 ## Isian

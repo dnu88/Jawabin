@@ -11,6 +11,7 @@ Acuan: [panduan rekaman Meta](https://developers.facebook.com/docs/app-review/su
   dan data mereka tidak boleh ikut terekam.
 - Siapkan satu akun Instagram lain sebagai "pelanggan", dibuka di HP. Pemiliknya harus setuju nama akunnya terlihat.
 - Akun demo punya minimal satu postingan.
+- Matikan semua aturan lain di akun demo, supaya tidak ada balasan otomatis yang ikut muncul di rekaman.
 - Bahasa Inggris: klik **en** di kanan atas halaman login Sosmio. Atur juga Facebook dan Instagram ke English.
 - Matikan notifikasi. Jangan rekam kata sandi yang terlihat, kode 2FA, atau email pribadi; potong atau blur bagian itu.
 - Mulai dalam keadaan **logout dari Sosmio**.
@@ -20,8 +21,8 @@ Acuan: [panduan rekaman Meta](https://developers.facebook.com/docs/app-review/su
 
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
-| A1 | Buka `https://sosmio.my.id`, diam 3 detik | `Sosmio: one inbox for Instagram comments and direct messages` |
-| A2 | Buka halaman login, isi email dan kata sandi, klik **Log in** | `The business owner logs in with a Sosmio email and password (not a Meta login)` |
+| A1 | Buka `https://sosmio.my.id`, diam 3 detik | `Sosmio: one place to answer Instagram comments and direct messages` |
+| A2 | Buka halaman login, isi email dan kata sandi, klik **Log in** | `The account owner logs in with a Sosmio email and password (not a Meta login)` |
 | A3 | Klik **Account Integration** di sidebar | `Account Integration: where the owner connects an Instagram professional account` |
 | A4 | Klik **Connect Instagram** | `"Connect Instagram" opens Facebook Login for Business` |
 | A5 | Di jendela Meta: login, pilih bisnis, pilih akun Instagram demo. Jangan dipercepat | `The owner selects the business and the Instagram account to share` |
@@ -35,7 +36,7 @@ Bagian A, lalu:
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
 | 1 | Zoom ke baris akun: foto, `@username`, nama | `instagram_basic: Sosmio reads the username, name, profile picture and account ID` |
-| 2 | Buka **Automation Content → New rule**, buka pilihan **Account**, tunjukkan username, lalu **Cancel** | `The username lets the owner choose which account a rule applies to` |
+| 2 | Buka **Automation → New rule**, buka pilihan **Account**, tunjukkan username, lalu **Cancel** | `The username lets the owner choose which account a rule applies to` |
 
 ## Video 2 — `instagram_manage_comments`
 
@@ -44,7 +45,7 @@ Bagian A, lalu:
 | # | Yang dilakukan | Caption |
 | --- | --- | --- |
 | 1 | Di HP pelanggan, tulis komentar di postingan demo: `Hi, is this still available?` | `A customer comments on the business's Instagram post` |
-| 2 | Di Sosmio buka **Inbox**, muat ulang sampai komentarnya muncul | `instagram_manage_comments: Sosmio reads the new comment` |
+| 2 | Di Sosmio buka **Inbox** (tab **Comments**), muat ulang sampai komentarnya muncul | `instagram_manage_comments: Sosmio reads the new comment` |
 | 3 | Klik **Reply**, ketik `Yes, it is available. Thank you!`, klik **Send** | `The owner writes a reply and sends it from Sosmio` |
 | 4 | Tunjukkan label **Replied** dan **Replied by you** | `Sosmio marks the comment as replied` |
 | 5 | Buka postingan di Instagram, tunjukkan balasannya | `The same reply is now visible on Instagram` |
@@ -59,8 +60,8 @@ Bagian A, lalu. Meta meminta pengiriman dan penerimaan pesan terlihat **dalam re
 | 2 | Di Sosmio buka **Inbox → DMs**, klik percakapannya | `instagram_manage_messages: Sosmio shows the incoming message` |
 | 3 | Ketik `We are open from 9 AM to 5 PM.`, klik **Send**, tunjukkan **Sent by you** | `The owner replies from Sosmio within the 24-hour window` |
 | 4 | Tunjukkan DM di Instagram pelanggan menerima balasan itu | `The customer receives the reply in Instagram` |
-| 5 | **Automation Content → New rule**: Name `Price question`, Reply to **Direct messages**, Reply with **Keyword**, Account akun demo, Keywords `price`, Reply `Our prices start at Rp50,000.`, nyalakan **Active**, **Save** | `Optional: the owner writes a keyword rule for common questions` |
-| 6 | Pelanggan kirim `What is the price?`, tunjukkan balasan di Instagram dan label **Sent by a rule** di Sosmio | `The rule the owner wrote answers automatically` |
+| 5 | Di percakapan yang sama klik **Hand back to the bot**, karena bot berhenti 1 jam setelah balasan manual. Lalu **Automation → New rule**: Name `Price question`, Reply to **Direct messages**, Reply with **Keyword**, Account akun demo, Keywords `price`, Reply `Our prices start at Rp50,000.`, nyalakan **Active**, **Save** | `Optional: the owner writes a keyword rule for common questions` |
+| 6 | Kembali ke **Inbox → DMs**. Pelanggan kirim `What is the price?`, tunjukkan balasan di Instagram dan label **Sent by a rule** di Sosmio | `The rule the owner wrote answers automatically` |
 | 7 | Matikan aturannya | `The owner can turn the rule off at any time` |
 
 Layar HP bisa direkam dengan perekam layar bawaan lalu disambung, atau buka Instagram pelanggan di jendela browser terpisah.
