@@ -24,7 +24,7 @@ function flowFields(rule = {}) {
 const view = ref('rules')
 const facts = ref(null)
 const state = reactive({ loading: true, docs: [], accounts: [] })
-const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, exactMatch: false, exclude: '', publicReply: true, dmReply: '', hideComment: false, ...flowFields() })
+const form = reactive({ open: false, id: '', loading: false, error: '', name: '', type: 'keyword', channel: 'comment', keywords: '', reply: '', prompt: '', accountId: '', isActive: true, match: 'word', exclude: '', publicReply: true, dmReply: '', hideComment: false, ...flowFields() })
 const delays = [0, 10, 30, 60, 300, 900, 1800, 3600]
 const reminders = [0, 30, 60, 180, 360, 720, 1380]
 const duration = (minutes) => (minutes < 60 ? t('automation.form.minutes', { n: minutes }) : t('automation.form.hours', { n: minutes / 60 }))
@@ -36,7 +36,7 @@ const accountName = (id) => {
   const account = state.accounts.find((item) => item._id == id)
   return account ? `@${account.username}` : t('automation.all')
 }
-const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, ...flowFields(rule) })
+const values = (rule) => ({ name: rule.name, type: rule.type, channel: rule.channel || 'comment', keywords: rule.keywords, reply: rule.reply, prompt: rule.prompt, accountId: rule.accountId, isActive: rule.isActive, exactMatch: rule.exactMatch, wholeWord: rule.wholeWord, exclude: rule.exclude, publicReply: rule.publicReply, dmReply: rule.dmReply, hideComment: rule.hideComment, ...flowFields(rule) })
 
 async function load() {
   state.loading = true
@@ -54,7 +54,7 @@ function openForm(rule = null) {
     open: true, id: rule?._id || '', loading: false, error: '',
     name: rule?.name || '', type: rule?.type || 'keyword', channel: rule?.channel || 'comment', keywords: (rule?.keywords || []).join(', '),
     reply: rule?.reply || '', prompt: rule?.prompt || '', accountId: rule?.accountId || '', isActive: rule?.isActive ?? true,
-    exactMatch: !!rule?.exactMatch, exclude: (rule?.exclude || []).join(', '), publicReply: rule?.publicReply ?? true,
+    match: !rule || rule.wholeWord ? 'word' : rule.exactMatch ? 'exact' : 'contains', exclude: (rule?.exclude || []).join(', '), publicReply: rule?.publicReply ?? true,
     dmReply: rule?.dmReply || '', hideComment: !!rule?.hideComment, ...flowFields(rule || {}),
   })
 }
@@ -80,7 +80,7 @@ async function submit() {
   if (form.error) return
   form.loading = true
   try {
-    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.exactMatch, exclude: split(form.exclude), publicReply, dmReply, hideComment, ...flow })
+    await saveRule(form.id, { name: form.name.trim(), type: form.type, channel: form.channel, keywords, reply: form.reply.trim(), prompt: form.prompt.trim(), accountId: form.accountId, isActive: form.isActive, exactMatch: form.match == 'exact', wholeWord: form.match == 'word', exclude: split(form.exclude), publicReply, dmReply, hideComment, ...flow })
     showToast(t('automation.toast.saved'), 'success')
     form.open = false
     load()
@@ -241,10 +241,13 @@ onMounted(load)
           <input id="rule-keywords" v-model="form.keywords" type="text" class="w-full input" placeholder="harga, price, berapa" />
           <p class="text-xs text-base-content/70">{{ t('automation.form.keywordsHint') }}</p>
         </div>
-      <label class="flex items-center justify-between gap-3 text-sm cursor-pointer">
-        {{ t('automation.form.exact') }}
-        <input v-model="form.exactMatch" type="checkbox" class="toggle toggle-sm" />
-      </label>
+        <div class="flex flex-col gap-1">
+          <label for="rule-match" class="text-xs text-base-content/70">{{ t('automation.form.match') }}</label>
+          <select id="rule-match" v-model="form.match" class="w-full select">
+            <option v-for="key in ['word', 'contains', 'exact']" :key="key" :value="key">{{ t(`automation.form.matches.${key}`) }}</option>
+          </select>
+          <p class="text-xs text-base-content/70">{{ t(`automation.form.matchHint.${form.match}`) }}</p>
+        </div>
       </template>
       <div v-if="form.channel != 'mention'" class="flex flex-col gap-1">
         <label for="rule-exclude" class="text-xs text-base-content/70">{{ t('automation.form.exclude') }}</label>

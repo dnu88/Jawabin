@@ -52,7 +52,7 @@ async function exportAll() {
       docs.push(...data.docs)
       pages = data.totalPages
     }
-    const columns = ['name', 'platform', 'account', 'stage', 'tags', 'email', 'phone', 'note', 'followUpAt', 'followUpNote', 'comments', 'lastAt']
+    const columns = ['name', 'platform', 'account', 'stage', 'tags', 'email', 'phone', 'dmStopped', 'note', 'followUpAt', 'followUpNote', 'comments', 'lastAt']
     download('sosmio-kontak.csv', toCsv([columns, ...docs.map((doc) => columns.map((key) => (key == 'tags' ? doc.tags.join(', ') : doc[key])))]))
   } catch (error) {
     showToast(error.message, 'error')
@@ -87,6 +87,7 @@ watch(() => state.data.page, load)
             <span v-if="doc.stage != 'new'" class="badge badge-sm badge-neutral">{{ t(`contact.stages.${doc.stage}`) }}</span>
             <span v-for="tag in doc.tags" :key="tag" class="badge badge-sm">{{ tag }}</span>
           </span>
+          <span v-if="doc.dmStopped" class="text-xs text-base-content/70">{{ t('contact.dmStopped') }}</span>
           <span v-if="doc.followUpAt" class="text-xs" :class="isDue(doc) ? 'text-error font-medium' : 'text-base-content/70'">{{ t('contact.followUpAt', { time: formatDate(doc.followUpAt) }) }}{{ doc.followUpNote ? `: ${doc.followUpNote}` : '' }}</span>
         </div>
         <RouterLink v-if="doc.chatId" :to="{ path: '/user/conversation', query: { chat: doc.chatId } }" class="btn btn-xs relative">{{ t('contact.chat') }}</RouterLink>

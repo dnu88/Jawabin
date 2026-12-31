@@ -9,6 +9,7 @@ import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import UiPagination from '../components/UiPagination.vue'
 import { formatRelative, formatTime, t } from '../i18n'
+import { explain } from '../platformerror'
 import { getChat, getChats, pauseChat, sendChatMessage } from '../api'
 import { showToast } from '../toast'
 
@@ -194,7 +195,7 @@ watch(() => state.page, (page) => loadList(page))
                 {{ formatTime(message.createdAt) }}
                 <template v-if="message.direction == 'out' && message.repliedBy">{{ ' · ' + t(`chat.by.${message.repliedBy}`) }}</template>
               </span>
-              <span v-if="message.error" class="text-[11px] text-error">{{ t('chat.failed', { message: message.error }) }}</span>
+              <span v-if="message.error" class="text-[11px] text-error">{{ t('chat.failed', { message: explain(message.error) }) }}</span>
             </div>
           </div>
 

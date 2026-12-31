@@ -39,7 +39,7 @@ Requirements below were read from Meta's documentation on 2026-12-24:
 > replies. Under Inbox → DMs the owner opens a conversation, reads the message and replies. The owner can also write a keyword
 > rule that answers common questions, and can turn it off at any time. A rule can also send one private reply to a person who
 > commented on the business's post. If the owner turns it on, a rule can ask for an email or phone number before sending a link, and
-> send one reminder about an unopened link inside the 24-hour window. Sosmio only messages people who commented on or messaged the business first, and the reply box is
+> send one reminder about an unopened link inside the 24-hour window. Anyone who sends STOP gets no more automatic messages. Sosmio only messages people who commented on or messaged the business first, and the reply box is
 > disabled once the 24-hour window closes. Sosmio does not send bulk or promotional messages.
 
 ### `public_profile`

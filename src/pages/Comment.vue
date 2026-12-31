@@ -7,6 +7,7 @@ import Page from '../components/Page.vue'
 import UiPagination from '../components/UiPagination.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import { t, formatRelative, formatDate } from '../i18n'
+import { explain } from '../platformerror'
 import { getComments, replyComment, setCommentStatus } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
@@ -121,7 +122,7 @@ watch(() => state.data.page, load)
         <p v-if="doc.hidden" class="sm:ml-12 text-xs text-base-content/70">{{ t('comment.hidden') }}</p>
         <p v-if="doc.error" class="sm:ml-12 flex items-start gap-1.5 text-xs text-error">
           <Icon icon="mingcute:warning-line" class="shrink-0 mt-px" />
-          {{ t('comment.failed', { message: doc.error }) }}
+          {{ t('comment.failed', { message: explain(doc.error) }) }}
         </p>
 
         <form v-if="state.open == doc._id" class="sm:ml-12 flex items-end gap-2" @submit.prevent="send(doc)">

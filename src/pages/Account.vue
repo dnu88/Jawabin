@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import { t, formatRelative, formatDate, formatDay } from '../i18n'
+import { explain } from '../platformerror'
 import { getAccounts, getAccountsHealth, removeAccount, getFacebookAuthorizeUrl, getInstagramAuthorizeUrl, getThreadsAuthorizeUrl, getYoutubeAuthorizeUrl } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
@@ -118,7 +119,7 @@ onMounted(() => {
           </div>
           <div v-if="state.health[doc._id] && doc.expiry?.level != 'expired'" class="text-xs line-clamp-2">
             <span v-if="state.health[doc._id].error" class="text-error">
-              {{ t('account.webhook.failed', { message: state.health[doc._id].error }) }}
+              {{ t('account.webhook.failed', { message: explain(state.health[doc._id].error) }) }}
             </span>
             <span v-else-if="['threads', 'youtube'].includes(doc.platform)" class="text-success">{{ t('threads.checked') }}</span>
             <span v-else-if="state.health[doc._id].subscribed" class="text-success">

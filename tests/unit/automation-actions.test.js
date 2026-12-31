@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ rules: [], logs: [], recent: [], update: null, calls: [], fail: {} }))
+const state = vi.hoisted(() => ({ rules: [], logs: [], recent: [], update: null, calls: [], fail: {}, stopped: false }))
 
 vi.mock('../../server/db.js', () => ({
   check: ({ data, error }) => { if (error) throw new Error(error.message); return data },
@@ -10,6 +10,7 @@ vi.mock('../../server/db.js', () => ({
         select: () => q, eq: () => q, gte: () => q,
         order: async () => ({ data: state.rules }),
         limit: async () => ({ data: state.recent }),
+        maybeSingle: async () => ({ data: state.stopped ? { dm_stopped_at: '2026-12-30' } : null }),
         insert: async (row) => { state.logs.push(row); return {} },
         update: (row) => { state.update = { table, ...row }; return { eq: async () => ({ data: null }) } },
       }
@@ -33,7 +34,7 @@ const rule = (over = {}) => ({ id: 'r1', name: 'Harga', type: 'keyword', keyword
 const account = { id: 'acc-1', user_id: 'user-1' }
 const comment = { id: 'c1', platform_comment_id: '99', text: 'harga?', from_id: '7', from_username: 'rina' }
 
-beforeEach(() => Object.assign(state, { rules: [], logs: [], recent: [], update: null, calls: [], fail: {} }))
+beforeEach(() => Object.assign(state, { rules: [], logs: [], recent: [], update: null, calls: [], fail: {}, stopped: false }))
 
 describe('renderTemplate', () => {
   it('fills the name and picks one variation', () => {
@@ -49,6 +50,23 @@ describe('matching', () => {
     const exact = rule({ exact_match: true, keywords: ['Link'] })
     expect(matchRule([exact], { text: ' LINK ' })?.id).toBe('r1')
     expect(matchRule([exact], { text: 'minta link' })).toBeUndefined()
+  })
+  it.each([
+    ['bisa COD kak?', true], ['cod', true], ['codnya gimana', true], ['#cod', true], ['ini barcode apa', false], ['code dong', false],
+    ['harganya berapa?', true], ['berharga banget', false], ['c++ dong', true], ['bagus❤️', true], ['', false],
+  ])('finds whole words only: "%s"', (text, found) => {
+    expect(Boolean(matchRule([rule({ whole_word: true, keywords: ['cod', 'harga', 'c++', '❤️'] })], { text }))).toBe(found)
+  })
+  it('still finds a keyword anywhere for rules made before that, and applies whole words to exceptions', () => {
+    expect(matchRule([rule({ keywords: ['cod'] })], { text: 'ini barcode apa' })?.id).toBe('r1')
+    const picky = rule({ whole_word: true, exclude: ['cod'] })
+    expect(matchRule([picky], { text: 'harga barcode' })?.id).toBe('r1')
+    expect(matchRule([picky], { text: 'harga cod' })).toBeUndefined()
+  })
+  it('answers publicly but sends no DM to someone who asked to stop', async () => {
+    Object.assign(state, { stopped: true, rules: [rule({ dm_reply: 'Ini link-nya' })] })
+    await autoReply(account, comment)
+    expect(state.calls.map(([name]) => name)).toEqual(['reply'])
   })
   it('checks exceptions first and lets the next rule answer', () => {
     const rules = [rule({ exclude: ['spam'] }), rule({ id: 'all', type: 'text' })]

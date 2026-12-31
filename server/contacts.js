@@ -22,3 +22,14 @@ export async function knows(account, personId, kind) {
   const row = check(await db().from('contact_details').select('*').eq('user_id', account.user_id).eq('account_id', account.id).eq('person_id', personId).maybeSingle())
   return Boolean(row?.[kind])
 }
+
+// People stop automatic DMs by sending one of these words on its own, and get
+// them back the same way. Answers the owner types are not affected.
+const STOP = ['stop', 'berhenti', 'unsubscribe']
+const START = ['start', 'mulai']
+export async function noteDmChoice(account, personId, text) {
+  const word = String(text || '').toLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')
+  if (STOP.includes(word)) await saveDetails(account, personId, { dm_stopped_at: new Date().toISOString() })
+  if (START.includes(word)) check(await db().from('contact_details').update({ dm_stopped_at: null }).eq('user_id', account.user_id).eq('account_id', account.id).eq('person_id', personId))
+}
+export const stoppedDms = async (account, personId) => Boolean(personId) && knows(account, personId, 'dm_stopped_at')

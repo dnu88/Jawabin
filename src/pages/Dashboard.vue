@@ -5,6 +5,7 @@ import Page from '../components/Page.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import Answer from './dashboard/Answer.vue'
 import { formatDate, formatRelative, t } from '../i18n'
+import { explain } from '../platformerror'
 import { finishChat, getAccounts, getQueue, getReacted, setCommentStatus } from '../api'
 import { platformIcon } from '../menu'
 import { showToast } from '../toast'
@@ -105,7 +106,7 @@ onUnmounted(() => media.removeEventListener('change', resize))
               <Icon :icon="platformIcon(item.account?.platform)" class="shrink-0" />
               <span class="truncate">{{ t(`queue.${item.kind}`, { account: item.account?.username }) }}</span>
             </p>
-            <p v-if="item.error" class="text-xs text-error wrap-anywhere">{{ t('comment.failed', { message: item.error }) }}</p>
+            <p v-if="item.error" class="text-xs text-error wrap-anywhere">{{ t('comment.failed', { message: explain(item.error) }) }}</p>
             <Answer v-if="!wide && current == item" :item="item" focus @sent="leave(item)" />
             <div class="relative flex gap-2">
               <button v-if="!wide && current != item" class="btn btn-sm btn-primary" @click="state.open = item._id">{{ t('comment.reply') }}</button>

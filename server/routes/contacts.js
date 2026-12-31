@@ -5,7 +5,7 @@ import { STAGES, readAnswer, saveDetails } from '../contacts.js'
 export const contactDoc = (row, account) => ({
   _id: `${row.account_id}:${row.person_id}`, accountId: row.account_id, personId: row.person_id, name: row.username || row.person_id,
   comments: row.comments, chatId: row.chat_id || '', lastAt: row.last_at, account: account?.username || '', platform: account?.platform || '',
-  stage: row.stage, tags: row.tags, email: row.email, phone: row.phone, note: row.note, followUpAt: row.follow_up_at || '', followUpNote: row.follow_up_note,
+  stage: row.stage, tags: row.tags, email: row.email, phone: row.phone, note: row.note, followUpAt: row.follow_up_at || '', followUpNote: row.follow_up_note, dmStopped: !!row.dm_stopped_at,
 })
 
 // Everyone who commented on or messaged a connected account.

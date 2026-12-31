@@ -48,6 +48,7 @@ function finishFollowUp() {
   <UiModal :model-value="!!contact" :title="contact?.name" @close="emit('close')">
     <form class="flex flex-col gap-4" @submit.prevent="submit">
       <p class="-mt-3 text-xs text-base-content/70">@{{ contact.account }}, {{ t('contact.comments', { count: contact.comments }) }}</p>
+      <p v-if="contact.dmStopped" class="text-sm">{{ t('contact.dmStopped') }}</p>
       <fieldset>
         <legend class="mb-1 text-xs text-base-content/70">{{ t('contact.stage') }}</legend>
         <div class="flex flex-wrap gap-1.5">

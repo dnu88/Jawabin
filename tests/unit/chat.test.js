@@ -156,6 +156,7 @@ beforeEach(() => {
   state.chats = []
   state.messages = []
   state.rules = []
+  state.contact_details = []
   state.failInsert = null
   vi.resetAllMocks()
   sendMessage.mockResolvedValue({ message_id: 'sent-1' })
@@ -221,6 +222,18 @@ describe('receiveMessage', () => {
     expect((await receiveMessage(account, inbound())).replied).toBe(true)
     expect(state.messages).toHaveLength(2)
     spy.mockRestore()
+  })
+
+  it('stops automatic DMs after STOP and starts again after MULAI', async () => {
+    state.rules = [keywordRule(), keywordRule({ id: 'r2', type: 'text', keywords: [], reply: 'Halo' })]
+    const say = async (mid, text) => (await receiveMessage(account, inbound({ message: { mid, text } }))).replied
+    expect(await say('m1', 'jangan stop dulu')).toBe(true)
+    expect(await say('m2', 'Berhenti!')).toBe(false)
+    expect(await say('m3', 'bisa cod?')).toBe(false)
+    expect(sendMessage).toHaveBeenCalledTimes(1)
+    expect(state.messages.filter((row) => row.direction == 'in')).toHaveLength(3)
+    expect(await say('m4', 'MULAI')).toBe(true)
+    expect(await say('m5', 'bisa cod?')).toBe(true)
   })
 
   it('ignores a delivery Meta sent twice', async () => {

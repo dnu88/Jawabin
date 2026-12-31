@@ -4,13 +4,18 @@ import { sendPrivateReply } from './instagram.js'
 import { hasMessages, hideComment, isFacebook, mediaCaption, replyToComment } from './platform.js'
 import { enqueue } from './queue.js'
 import { limitReached, logAction } from './automationlog.js'
+import { stoppedDms } from './contacts.js'
 import { renderTemplate } from './template.js'
 import { trackedUrl } from './links.js'
 
 const ROLE = 'You reply to comments on a business social media account. Write one short, friendly reply in the same language as the comment.'
 
 const normal = (value) => String(value || '').trim().toLowerCase()
-const contains = (words, text) => (words || []).some((word) => normal(word) && text.includes(normal(word)))
+// Indonesian endings still count as the same word ("harga" finds "harganya"),
+// and an edge that is no letter or digit, such as an emoji, needs no boundary.
+const wholeWord = (word) => new RegExp(
+  (/^[\p{L}\p{N}]/u.test(word) ? '(?<![\\p{L}\\p{N}])' : '') + word.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&') + (/[\p{L}\p{N}]$/u.test(word) ? '(?:nya|kah|lah|pun)*(?![\\p{L}\\p{N}])' : ''), 'u')
+const contains = (words, text, whole) => (words || []).some((word) => normal(word) && (whole ? wholeWord(normal(word)).test(text) : text.includes(normal(word))))
 
 // Rules for one post win over rules for the whole account. Within each group
 // keyword rules win; otherwise the oldest rule that answers everything (fixed
@@ -24,9 +29,9 @@ export function matchRule(rules, comment, channel = 'comment') {
       rule.is_active &&
       (!rule.account_id || rule.account_id == comment.account_id) &&
       ((rule.channel || 'comment') == channel || (rule.channel == 'both' && ['comment', 'chat'].includes(channel))) &&
-      !contains(rule.exclude, text),
+      !contains(rule.exclude, text, rule.whole_word),
   )
-  const keywordHit = (rule) => rule.type == 'keyword' && (rule.exact_match ? (rule.keywords || []).some((word) => normal(word) && normal(word) == text) : contains(rule.keywords, text))
+  const keywordHit = (rule) => rule.type == 'keyword' && (rule.exact_match ? (rule.keywords || []).some((word) => normal(word) && normal(word) == text) : contains(rule.keywords, text, rule.whole_word))
   const pick = (list) => list.find(keywordHit) || list.find((rule) => rule.type != 'keyword')
   return pick(usable.filter((rule) => rule.media_id && rule.media_id == comment.media_id)) || pick(usable.filter((rule) => !rule.media_id))
 }
@@ -59,6 +64,7 @@ export async function autoReply(account, comment) {
 // Each action stands alone: a refused DM must not undo or block the public reply.
 export async function runCommentRule(account, comment, rule) {
   if (await limitReached(rule, comment.from_id)) return
+  const wantsDm = rule.dm_reply && !(await stoppedDms(account, comment.from_id))
   const update = {}
   const errors = []
   // Facebook gives a person's name, which is not something to put an @ before.
@@ -88,7 +94,7 @@ export async function runCommentRule(account, comment, rule) {
       return message
     })
   }
-  if (rule.dm_reply) {
+  if (wantsDm) {
     await run('dm', 'DM: ', async () => {
       const message = renderTemplate(rule.dm_reply, context)
       await sendPrivateReply(account, comment.platform_comment_id, message, await dmButton(account, rule, comment))

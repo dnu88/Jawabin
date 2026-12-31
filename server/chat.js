@@ -7,7 +7,7 @@ import { linkAddress, trackedUrl } from './links.js'
 import { sentByUs } from './sent.js'
 import { enqueue } from './queue.js'
 import { limitReached, logAction } from './automationlog.js'
-import { knows, readAnswer, saveDetails } from './contacts.js'
+import { knows, noteDmChoice, readAnswer, saveDetails, stoppedDms } from './contacts.js'
 import { renderTemplate } from './template.js'
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000
@@ -235,6 +235,8 @@ export async function receiveMessage(account, value) {
   if (message.is_unsupported && !text) return { ignored: true }
   const at = value.timestamp ? new Date(Number(value.timestamp)).toISOString() : new Date().toISOString()
 
+  // Before storing: if this fails, Meta delivers the message again.
+  await noteDmChoice(account, sender, text)
   const chat = await openChat(account, sender, at, text)
   const stored = await insertMessage({
     user_id: account.user_id,
@@ -289,6 +291,7 @@ export async function runChatRule(account, chat, rule, message) {
 
 // Sends one automatic DM and records it in the report and the conversation.
 async function deliver(account, chat, rule, { channel, incoming, repliedBy, button, link, step = false, compose }) {
+  if (await stoppedDms(account, chat.participant_id)) return false
   const entry = { channel, action: 'dm', step, person_id: chat.participant_id, person_name: chat.participant_username || '', incoming }
   const row = { user_id: account.user_id, chat_id: chat.id, direction: 'out', replied_by: repliedBy }
   let shown = ''

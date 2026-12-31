@@ -4,6 +4,7 @@ import { Icon } from '@iconify/vue'
 import Page from '../components/Page.vue'
 import UiModal from '../components/UiModal.vue'
 import { t, formatDayLong, formatTime, toLocal } from '../i18n'
+import { explain } from '../platformerror'
 import { getAccounts, getInstagramAuthorizeUrl, getPosts, getRules, removePost, savePost, uploadPostFile } from '../api'
 import { authEnabled } from '../auth'
 import { MAX_STORY_BYTES, prepareFile } from '../media'
@@ -202,7 +203,7 @@ onMounted(load)
               <span>{{ t(`schedule.kind.${post.kind}`) }} · @{{ username(post.accountId) }}{{ platformLabel(state.accounts.find((account) => account._id == post.accountId)) }}</span>
             </div>
             <p class="text-sm line-clamp-2 whitespace-pre-line wrap-anywhere">{{ post.caption || t('schedule.noCaption') }}</p>
-            <p v-if="post.error" class="text-xs text-error wrap-anywhere">{{ post.error }}</p>
+            <p v-if="post.error" class="text-xs text-error wrap-anywhere">{{ explain(post.error) }}</p>
             <a v-if="post.permalink" :href="post.permalink" target="_blank" rel="noopener" class="link text-xs">{{ t('threads.view') }}</a>
           </div>
           <div class="shrink-0 flex items-center gap-1">

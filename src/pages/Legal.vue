@@ -52,7 +52,7 @@ const sections = computed(() =>
         },
         {
           title: 'Masa penyimpanan dan penghapusan',
-          body: 'Anda dapat memutuskan akun Instagram kapan saja dari halaman Integrasi Akun, dan menghapus akun Sosmio beserta seluruh datanya dari Pengaturan → Profil → Hapus akun, atau dengan menghubungi kami (lihat halaman Penghapusan Data). Setelah pemutusan, token akses dihapus sehingga Sosmio tidak bisa lagi membaca komentar atau pesan baru.',
+          body: 'Anda dapat memutuskan akun Instagram kapan saja dari halaman Integrasi Akun, dan menghapus akun Sosmio beserta seluruh datanya dari Pengaturan → Profil → Hapus akun, atau dengan menghubungi kami (lihat halaman Penghapusan Data). Setelah pemutusan, token akses dihapus sehingga Sosmio tidak bisa lagi membaca komentar atau pesan baru. Orang yang mengirim STOP atau BERHENTI lewat DM ke akun yang terhubung tidak lagi menerima DM otomatis dari akun itu, sampai ia mengirim MULAI.',
         },
         {
           title: 'Kontak',

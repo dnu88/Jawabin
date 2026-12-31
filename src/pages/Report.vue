@@ -5,6 +5,7 @@ import Page from '../components/Page.vue'
 import UiPagination from '../components/UiPagination.vue'
 import RowSkeleton from '../components/RowSkeleton.vue'
 import { t, formatNumber, formatRelative, formatDate } from '../i18n'
+import { explain } from '../platformerror'
 import { getDashboard, getReports } from '../api'
 import { showToast } from '../toast'
 
@@ -108,7 +109,7 @@ watch(() => state.data.page, load)
         </div>
         <p class="text-sm wrap-anywhere"><span class="font-medium">{{ doc.person }}</span>: {{ doc.incoming }}</p>
         <p v-if="doc.outgoing" class="px-3 py-2 bg-base-200/60 rounded-[0.625rem] text-sm whitespace-pre-wrap wrap-anywhere">{{ doc.outgoing }}</p>
-        <p v-if="doc.error" class="text-xs text-error wrap-anywhere">{{ doc.error }}</p>
+        <p v-if="doc.error" class="text-xs text-error wrap-anywhere">{{ explain(doc.error) }}</p>
         <p v-if="doc.rule" class="text-xs text-base-content/70">{{ t('report.rule', { name: doc.rule }) }}</p>
       </div>
       <template v-if="state.loading"><RowSkeleton v-for="n in 6" :key="n" /></template>

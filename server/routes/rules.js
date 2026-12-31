@@ -5,7 +5,7 @@ import { MAX_TEXT_BYTES, textBytes } from '../chat.js'
 const ruleDoc = (row) => ({
   _id: row.id, accountId: row.account_id || '', name: row.name, type: row.type, keywords: row.keywords,
   reply: row.reply, prompt: row.prompt, channel: row.channel || 'comment', isActive: row.is_active, createdAt: row.created_at,
-  exactMatch: !!row.exact_match, exclude: row.exclude || [], publicReply: row.public_reply !== false,
+  exactMatch: !!row.exact_match, wholeWord: !!row.whole_word, exclude: row.exclude || [], publicReply: row.public_reply !== false,
   dmReply: row.dm_reply || '', hideComment: !!row.hide_comment, limitCount: row.limit_count || 1, limitHours: row.limit_hours || 0,
   mediaId: row.media_id || '', mediaLabel: row.media_label || '', delaySeconds: row.delay_seconds || 0, useCaption: !!row.use_caption,
   buttonText: row.button_text || '', linkText: row.link_text || '', linkTitle: row.link_title || '', linkUrl: row.link_url || '',
@@ -32,6 +32,7 @@ async function clean(user, body) {
     channel,
     keywords: type == 'keyword' ? words(body.keywords) : [],
     exact_match: type == 'keyword' && body.exactMatch === true,
+    whole_word: type == 'keyword' && body.wholeWord === true,
     exclude: words(body.exclude),
     // Only a comment can be handled without a public answer; a DM needs the reply itself.
     public_reply: channel != 'comment' || body.publicReply !== false,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 — kata utuh, STOP, dan pesan gagal yang jelas
+
+- Aturan baru mencocokkan **kata utuh**: "cod" tidak lagi kena "barcode", sedangkan "harga" tetap kena "harganya". Pilihan lain: di mana saja
+  dalam teks, atau seluruh teks. Aturan lama tidak berubah. Pengecualian mengikuti cara yang sama.
+- Orang yang mengirim **STOP** atau **BERHENTI** lewat DM tidak lagi menerima DM otomatis, termasuk dari aturan komentar, sampai mengirim
+  **MULAI**. Balasan komentar publik dan balasan manual tetap jalan. Statusnya terlihat di Kontak.
+- Kegagalan dari Meta tampil sebagai kalimat yang bisa ditindaklanjuti, dengan kodenya. Pesan yang belum dikenal tampil apa adanya.
+- Migrasi 0024. Ide dari [perbandingan dengan Postiz](../audit/postiz-2026-12-30.md); kodenya ditulis sendiri.
+
 ## 2026-12-30 — bahan App Review disesuaikan
 
 - Naskah rekaman dan isi formulir memakai nama menu yang sekarang, menyebut pengelola akun dan kreator, dan menjelaskan ambil alih, pengingat

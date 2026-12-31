@@ -31,6 +31,7 @@ Setelah dua ini selesai, buka pendaftaran. Fitur baru menunggu masukan pengguna 
 | Wajib follow sebelum link | Belum: butuh akun yang belum follow |
 | Video di Instagram, Threads, dan Facebook | Belum |
 | Unggah video lewat formulir | Belum: browser uji tertutup saat mengunggah, penyebab belum diketahui |
+| STOP dan MULAI lewat DM | Belum: butuh akun lain yang mengirim DM |
 | Hapus akun | Belum dicoba dengan akun percobaan |
 
 ## Menunggu pihak lain
