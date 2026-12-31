@@ -1,13 +1,8 @@
 <script setup>
-import { ref } from 'vue'
 import { authEnabled } from '../auth'
+import { locale } from '../i18n'
+import LocaleSwitch from '../components/LocaleSwitch.vue'
 import Logo from '../components/Logo.vue'
-
-const lang = ref(localStorage.getItem('lang') || 'id')
-const setLang = (next) => {
-  lang.value = next
-  localStorage.setItem('lang', next)
-}
 
 const copy = {
   id: {
@@ -19,7 +14,7 @@ const copy = {
     steps: [
       'Anda membuat akun Sosmio dengan email dan kata sandi.',
       'Anda menghubungkan akun Instagram profesional melalui login resmi Meta (Facebook atau Instagram).',
-      'Sosmio hanya meminta izin membaca profil, komentar, dan pesan langsung untuk akun yang Anda hubungkan.',
+      'Sosmio meminta izin membaca profil, komentar, dan pesan langsung akun yang Anda hubungkan, serta mengirim balasan atas nama akun itu. Izin menerbitkan postingan Instagram hanya diminta kalau Anda memakai jadwal posting.',
       'Sosmio menyimpan balasan dan menampilkannya di dasbor Anda; Anda bisa memutuskan koneksi kapan saja.',
     ],
     data: 'Apa yang kami akses',
@@ -46,7 +41,7 @@ const copy = {
     steps: [
       'You create a Sosmio account with an email address and password.',
       'You connect your professional Instagram account through Meta’s official login (Facebook or Instagram).',
-      'Sosmio only requests permission to read your profile, comments and direct messages for the account you connect.',
+      'Sosmio requests permission to read the profile, comments and direct messages of the account you connect, and to send replies on its behalf. Permission to publish Instagram posts is requested only if you use scheduled posts.',
       'Sosmio stores replies and shows them in your dashboard; you can disconnect at any time.',
     ],
     data: 'What we access',
@@ -65,7 +60,7 @@ const copy = {
     demo: 'Try demo mode without an account',
   },
 }
-const text = () => copy[lang.value]
+const text = () => copy[locale.value]
 </script>
 
 <template>
@@ -75,10 +70,7 @@ const text = () => copy[lang.value]
         <Logo class="size-9 text-base-content" />
         <span class="text-lg font-semibold">{{ text().kicker }}</span>
       </div>
-      <div class="flex items-center gap-1 text-sm">
-        <button class="btn btn-ghost btn-sm" @click="setLang('id')" :class="{ 'font-semibold': lang === 'id' }">ID</button>
-        <button class="btn btn-ghost btn-sm" @click="setLang('en')" :class="{ 'font-semibold': lang === 'en' }">EN</button>
-      </div>
+      <LocaleSwitch />
     </header>
 
     <main class="mt-8 space-y-8">

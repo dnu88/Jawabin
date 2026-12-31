@@ -25,7 +25,7 @@ Baca `docs/PRD.md` sebelum menambah fitur, dan `PLAN.md` untuk urutan kerja. Fit
 ## Tampilan
 
 - Data hanya lewat `src/api.js`, dengan cabang server dan cabang demo. Bila `seed()` berubah, naikkan `VERSION`.
-- Teks lewat `t()` dengan versi Indonesia dan Inggris di `src/i18n.js`.
+- Teks lewat `t()` dengan versi Indonesia dan Inggris di `src/i18n.js`. Teks legal ada di `src/legal.js`; ubah kedua bahasa bersamaan, juga tanggalnya di `src/pages/Legal.vue`.
 - Dipakai terutama dari HP: cek lebar 390 px. Tab bawah maksimal lima; halaman lain masuk ke Lainnya.
 - Halaman baru didaftarkan di `builtPages` (`src/menu.js`).
 - Jangan menyalin teks, tata letak, atau gaya dari produk lain.

@@ -84,7 +84,8 @@ Meta may ask these after business verification. The owner answers; these are the
 | Account email | Resend sends confirmation and reset emails to Sosmio users; no Instagram data |
 | AI provider | Only if the owner of an account configures one with their own key; none is configured today |
 | Security | Instagram tokens and AI keys encrypted; per-user database access rules; HTTPS |
-| Deletion | Self-service in Settings → Profile, or by email within 30 days: https://sosmio.my.id/data-deletion |
+| Deletion | Self-service in Settings → Profile, or by email within 30 days: https://sosmio.my.id/data-deletion?lang=en |
+| Legal pages in English | https://sosmio.my.id/privacy?lang=en and https://sosmio.my.id/terms?lang=en |
 | Contact details | Optional: a rule may ask the person for an email or phone number after they tap a button; the typed answer is stored for that account owner only and never sent to Meta |
 | Sale or advertising use | None |
 
@@ -123,7 +124,7 @@ Hiding a comment and story-reply rules are still unproven on Instagram; prove ea
    says it is no longer required (read 2026-12-24). Business verification still is.
 6. **Reference text mismatch.** Meta's entry for `instagram_manage_comments` describes publishing a photo, which belongs to another
    permission. Follow whatever the submission form itself asks.
-7. **Legal pages are only in Indonesian.** Add English versions before submitting.
+7. **Legal pages: English versions added on 2026-12-31.** Use the `?lang=en` links in the form; the texts live in `src/legal.js`.
 8. **Safe Browsing.** Run `python3 scripts/review-readiness.py` right before submitting. The new domain was still code 6 (no verdict)
    on 2026-12-23. Stop if any browser warning appears.
 9. **Do not change app settings after submitting**; Meta says that may require another review.

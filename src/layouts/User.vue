@@ -48,7 +48,6 @@ function toggleTheme() {
   applyTheme()
 }
 applyTheme()
-document.documentElement.lang = locale.value
 
 // Comments and DMs share one menu entry, which points at the comments.
 const here = computed(() => (route.path == '/user/conversation' ? '/user/comment' : route.path))

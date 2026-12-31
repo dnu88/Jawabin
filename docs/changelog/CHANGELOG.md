@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31 — halaman legal berbahasa Inggris
+
+- Kebijakan Privasi, Ketentuan Layanan, dan Penghapusan Data punya versi Inggris dengan tombol ID/EN. Link seperti `/privacy?lang=en`
+  langsung terbuka dalam bahasa Inggris.
+- Pilihan bahasa di beranda sekarang sama dengan bahasa aplikasi, jadi terbawa ke halaman lain.
+- Beranda menyebut izin mengirim balasan dan menerbitkan postingan; sebelumnya tertulis hanya izin membaca.
+- Kebijakan Privasi menyebut Vercel, Supabase, Cloudflare, dan Resend, serta caption yang dikirim ke AI bila diizinkan.
+
 ## 2026-12-30 — kata utuh, STOP, dan pesan gagal yang jelas
 
 - Aturan baru mencocokkan **kata utuh**: "cod" tidak lagi kena "barcode", sedangkan "harga" tetap kena "harganya". Pilihan lain: di mana saja

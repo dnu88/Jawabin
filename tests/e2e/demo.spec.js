@@ -105,6 +105,20 @@ test.describe('demo mode', () => {
     }
   })
 
+  test('legal pages open in English from a link and keep the language chosen on the home page', async ({ page }) => {
+    for (const [path, title] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service'], ['/data-deletion', 'Data Deletion']]) {
+      await page.goto(`${path}?lang=en`)
+      await expect(page.locator('h1')).toHaveText(title)
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    }
+    await page.goto('/')
+    await page.getByRole('button', { name: 'en', exact: true }).click()
+    await page.getByRole('link', { name: 'Privacy Policy' }).click()
+    await expect(page.locator('h1')).toHaveText('Privacy Policy')
+    await page.getByRole('button', { name: 'id', exact: true }).click()
+    await expect(page.locator('h1')).toHaveText('Kebijakan Privasi')
+  })
+
   test('the report shows real counters, not placeholders', async ({ page }) => {
     await page.goto('/user/report')
     // Six numbers rendered from src/api.js demo data.

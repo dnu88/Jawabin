@@ -413,7 +413,10 @@ function stored(key, fallback) {
   }
 }
 
-export const locale = ref(stored('locale', 'id'))
+// A link can ask for a language (/privacy?lang=en), so a reviewer needs no switch.
+const asked = new URLSearchParams(globalThis.location?.search).get('lang')
+export const locale = ref(['id', 'en'].includes(asked) ? asked : stored('locale', 'id'))
+if (globalThis.document?.documentElement) document.documentElement.lang = locale.value
 
 export function setLocale(value) {
   locale.value = value
